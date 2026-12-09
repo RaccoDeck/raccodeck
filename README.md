@@ -143,15 +143,6 @@ extension loaded from a different directory may receive a different ID and its
 own storage; do not uninstall the old installation as a rename step. See the
 [release guide](docs/RELEASE.md) for the identity and upgrade checks.
 
-### Portable Chrome beta for colleagues
-
-Use the separate [portable package workflow](docs/CHROME_PORTABLE_PACKAGE.md)
-to produce a ready-to-load Chrome ZIP with an English guide and **all features
-off on a fresh installation**. Standard build/store archives retain their normal
-manifest defaults; they are not interchangeable with this opt-in package.
-The [English recipient guide](docs/guides/CHROME_PORTABLE_GUIDE.md) needs no
-development tools. Existing explicit settings remain intact during an update.
-
 ### Test the actual browser builds
 
 See [browser qualification](docs/BROWSER_QUALIFICATION.md) for isolated Chrome/Firefox smoke tests, source and bundle fingerprints, and the limits of those tests. These tests do not use an authenticated account or a personal browser profile.
