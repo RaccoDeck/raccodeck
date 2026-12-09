@@ -1,0 +1,33 @@
+// Local EN/FR copy is lazy and portable. The shared Studio translator supplies
+// the active language; no account dictionary or network lookup is needed.
+export const filterCopy={
+ criteria:['Search criteria','Critères de recherche'],filter:['Filter','Filtre'],operator:['Operator','Opérateur'],value:['Value','Valeur'],join:['And / Or','Et / Ou'],actions:['Actions','Actions'],not:['Not','Non'],and:['AND','ET'],or:['OR','OU'],
+ expressions:['Use expressions','Utiliser les expressions'],expressionHelp:['Parentheses retain the original groups. AND has precedence over OR.','Les parenthèses conservent les groupes d’origine. ET est prioritaire sur OU.'],
+ add:['Add criterion','Ajouter un critère'],addGroup:['Add group','Ajouter un groupe'],group:['Group','Groupe'],edit:['Edit criterion','Modifier le critère'],formula:['Formula','Formule'],field:['Field ID','ID du champ'],kind:['Filter type','Type de filtre'],fieldKind:['Record field','Champ d’enregistrement'],
+ text:['Text','Texte'],numeric:['Numeric','Numérique'],date:['Date','Date'],datetime:['Date and time','Date et heure'],currency:['Currency','Devise'],percent:['Percent','Pourcentage'],
+ valueKind:['Value type','Type de valeur'],literal:['Text value','Valeur texte'],dynamic:['FSM expression','Expression FSM'],json:['JSON values','Valeurs JSON'],checkbox:['Yes / No (T/F)','Oui / Non (T/F)'],yes:['Yes','Oui'],no:['No','Non'],inactive:['Inactive','Inactif'],internalid:['Internal ID','ID interne'],name:['Name','Nom'],
+ sql:['SQL formula','Formule SQL'],sqlHelp:['The formula and FSM expression are stored as text and are never executed here.','La formule et l’expression FSM sont conservées comme texte et ne sont jamais exécutées ici.'],
+ jsonHelp:['Enter the list of values as JSON. Nested searches, arrays, numbers and booleans retain their types.','Saisissez la liste des valeurs en JSON. Recherches imbriquées, tableaux, nombres et booléens conservent leur type.'],
+ raw:['Edit raw structure','Modifier la structure brute'],visual:['Return to criteria','Revenir aux critères'],unsupported:['This filter structure is not recognized. Use the raw structure or Source; no logic has been inferred.','Cette structure de filtre n’est pas reconnue. Utilisez la structure brute ou Source ; aucune logique n’a été déduite.'],
+ empty:['No criteria','Aucun critère'],deleteTitle:['Delete this criterion or group?','Supprimer ce critère ou ce groupe ?'],moveHelp:['Move whole criteria or groups. AND/OR connectors stay in their positions; review the resulting expression.','Déplacez des critères ou groupes complets. Les liaisons ET/OU gardent leur position ; vérifiez l’expression obtenue.'],
+ noValues:['No values','Aucune valeur'],advanced:['Advanced JSON','JSON avancé'],apply:['Apply criterion','Appliquer le critère'],invalidField:['Enter a field ID or a non-empty formula.','Saisissez un ID de champ ou une formule non vide.'],invalidValues:['Enter a valid JSON array of values without duplicate keys.','Saisissez un tableau JSON de valeurs valide, sans clés dupliquées.'],
+ opIs:['is','est'],opIsnot:['is not','n’est pas'],opAnyof:['is any of','est parmi'],opNoneof:['is none of','n’est pas parmi'],opContains:['contains','contient'],opDoesnotcontain:['does not contain','ne contient pas'],opStartswith:['starts with','commence par'],opIsempty:['is empty','est vide'],opIsnotempty:['is not empty','n’est pas vide'],opEqualto:['equals','égal à'],opNotequalto:['does not equal','différent de'],opGreaterthan:['greater than','supérieur à'],opLessthan:['less than','inférieur à'],opBetween:['between','entre'],opWithin:['within','dans la période'],
+ opDoesnotstartwith:["does not start with","ne commence pas par"],
+ opHaskeywords:["has keywords","contient les mots-clés"],
+ opGreaterthanorequalto:["greater than or equal to","supérieur ou égal à"],
+ opLessthanorequalto:["less than or equal to","inférieur ou égal à"],
+ opNotbetween:["not between","hors intervalle"],
+ opNotwithin:["not within","hors période"],
+ opOn:["on","le"],
+ opNoton:["not on","sauf le"],
+ opOnorafter:["on or after","le ou après"],
+ opOnorbefore:["on or before","le ou avant"],
+ opAfter:["after","après"],
+ opBefore:["before","avant"],
+ opAllof:["is all of","correspond à tous"],
+ opNotallof:["is not all of","ne correspond pas à tous"],
+ opAny:["any","toute valeur"],
+ opNotafter:["not after","pas après"],
+ opNotbefore:["not before","pas avant"],
+} as const;
+export type FilterCopyKey=keyof typeof filterCopy;

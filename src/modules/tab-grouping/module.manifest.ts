@@ -1,0 +1,58 @@
+import type { ModuleManifest } from '../../core/feature-contract';
+import { moduleContributors } from './module.contributors';
+
+export const tabGroupingManifest: ModuleManifest = {
+  experimental: false,
+  groupKey: 'navigation',
+  iconKey: 'layout',
+  keywords: ["tab-grouping","navigation","categoryNavigation"],
+  recommended: false,
+  surface: undefined,
+  requiredFeatureIds: [],
+  id: 'tab-grouping',
+  version: '0.1.1',
+  author: 'RaccoDeck maintainers',
+  contributors: moduleContributors,
+  license: 'MIT',
+  nameKey: 'featureTabGroupingName',
+  descriptionKey: 'featureTabGroupingDescription',
+  categoryKey: 'categoryNavigation',
+  pack: 'navigation',
+  type: 'auto',
+  runtime: 'background',
+  defaultEnabled: false,
+  riskLevel: 'session',
+  netSuiteApis: ['url'],
+  uiSupport: {
+    classic: 'supported',
+    redwood: 'supported',
+    next: 'supported',
+  },
+  requiredUiCapabilities: [],
+  browserSupport: { chromium: true, firefox: false, safari: false },
+  cleanupRequired: true,
+  optionalPermissions: ['tabGroups'],
+  settings: [
+    {
+      key: 'detachNonNetSuiteTabs',
+      labelKey: 'settingTabGroupingDetachNonNetSuiteTabsLabel',
+      descriptionKey: 'settingTabGroupingDetachNonNetSuiteTabsDescription',
+      control: 'toggle',
+      defaultValue: false,
+    },
+    {
+      key: 'useAccountInitials',
+      labelKey: 'settingTabGroupingUseAccountInitialsLabel',
+      descriptionKey: 'settingTabGroupingUseAccountInitialsDescription',
+      control: 'toggle',
+      defaultValue: true,
+    },
+    {
+      key: 'sortGroupsAlphabetically',
+      labelKey: 'settingTabGroupingSortGroupsAlphabeticallyLabel',
+      descriptionKey: 'settingTabGroupingSortGroupsAlphabeticallyDescription',
+      control: 'toggle',
+      defaultValue: true,
+    },
+  ],
+};

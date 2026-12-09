@@ -1,0 +1,16 @@
+{
+  "columns": [
+    "id",
+    "name",
+    "scriptid",
+    "scripttype"
+  ],
+  "rows": [
+    {
+      "id": "12",
+      "name": "Order synchronization",
+      "scriptid": "customscript_order_sync",
+      "scripttype": "SCHEDULED"
+    }
+  ]
+}

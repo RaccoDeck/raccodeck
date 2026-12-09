@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <body data-page-theme="next" data-ns-ui="next">
+    <div data-widget="ApplicationShell">
+      <main data-ns-next-ui>
+        <section aria-label="Sales order summary">
+          <label data-field-id="entity" for="entity">Customer</label>
+          <input id="entity" value="Acme Next Native" />
+          <label data-field-id="trandate" for="trandate">Date</label>
+          <span id="trandate_val">8/19/2026</span>
+        </section>
+        <section data-ns-sublist-id="item" aria-label="Items">
+          <div role="row">
+            <span role="columnheader" data-ns-column-id="item">Item</span>
+            <span role="columnheader" data-ns-column-id="quantity">Quantity</span>
+          </div>
+          <div role="row" data-row-type="data">
+            <span>Widget</span>
+            <span>2</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

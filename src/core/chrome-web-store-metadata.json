@@ -1,0 +1,475 @@
+{
+  "code-of-the-north-toolbox": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "Code of the North - NetSuite Toolbox"
+  },
+  "field-finder": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "netsuitefieldfilter@gmail.com",
+    "offeredBy": "Eric Lackey",
+    "rating": 4.8,
+    "ratingCount": 25,
+    "status": "available",
+    "storeName": "NetSuite Field Finder",
+    "updated": "2025-09-25",
+    "userCount": 10000,
+    "userCountLabel": "10,000",
+    "version": "0.35"
+  },
+  "html-script-notes": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite: HTML Script Notes"
+  },
+  "jobin-jismi-portlet-refresher": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "Jobin & Jismi NetSuite Portlet Refresher"
+  },
+  "netsuite-advanced-field-help": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "marcel@marcelpestana.com",
+    "offeredBy": "Marcel Pestana",
+    "rating": 4.4,
+    "ratingCount": 52,
+    "status": "available",
+    "storeName": "NetSuite Advanced Field Help",
+    "updated": "2026-04-08",
+    "userCount": 20000,
+    "userCountLabel": "20,000",
+    "version": "4.3"
+  },
+  "netsuite-advanced-template-friend": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Advanced Template PDF/HTML Friend"
+  },
+  "netsuite-copy-fields": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "gustavo@gustavodona.com",
+    "offeredBy": "Gustavo Doná",
+    "status": "available",
+    "storeName": "NetSuite Copy Fields",
+    "updated": "2026-09-25",
+    "userCount": 46,
+    "userCountLabel": "46",
+    "version": "2.5.0"
+  },
+  "netsuite-csv-template-generator": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite CSV Template Generator"
+  },
+  "netsuite-dark-mode": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "timsayles35@gmail.com",
+    "offeredBy": "timsaymhi",
+    "rating": 2,
+    "ratingCount": 1,
+    "status": "available",
+    "storeName": "NetSuite Dark Mode",
+    "updated": "2025-01-18",
+    "userCount": 219,
+    "userCountLabel": "219",
+    "version": "1.1.2"
+  },
+  "netsuite-excel-format-upgrader": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Excel Format Upgrader"
+  },
+  "netsuite-export-tables-and-lists": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "martin.clavell@gmail.com",
+    "offeredBy": "Martin Clavell",
+    "rating": 5,
+    "ratingCount": 3,
+    "status": "available",
+    "storeName": "NetSuite Export Tables and Lists",
+    "updated": "2025-03-23",
+    "userCount": 202,
+    "userCountLabel": "202",
+    "version": "1.7.1"
+  },
+  "netsuite-field-explorer": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "micholi@gmail.com",
+    "offeredBy": "Michoel Chaikin",
+    "rating": 5,
+    "ratingCount": 32,
+    "status": "available",
+    "storeName": "NetSuite Field Explorer",
+    "updated": "2024-08-08",
+    "userCount": 40000,
+    "userCountLabel": "40,000",
+    "version": "1.0.0"
+  },
+  "netsuite-field-id-helper": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "lirigoyendesign@gmail.com",
+    "offeredBy": "Luciano Irigoyen",
+    "status": "available",
+    "storeName": "NetSuite Field ID Helper",
+    "updated": "2025-10-02",
+    "userCount": 147,
+    "userCountLabel": "147",
+    "version": "1.0.0"
+  },
+  "netsuite-field-id-revealer": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "info@rocketme.ai",
+    "offeredBy": "JCA",
+    "status": "available",
+    "storeName": "NetSuite - Field ID Revealer",
+    "updated": "2025-02-27",
+    "userCount": 42,
+    "userCountLabel": "42",
+    "version": "1.0"
+  },
+  "netsuite-fixed-sublist-headers": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Fixed Sublist Headers"
+  },
+  "netsuite-full-tools": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Full Tools",
+    "updated": "2026-11-05",
+    "userCount": 1000,
+    "userCountLabel": "1,000",
+    "version": "7.4.0"
+  },
+  "netsuite-record-explorer": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Record Explorer"
+  },
+  "netsuite-record-scripts": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Record Scripts"
+  },
+  "netsuite-recursive-bom-tree": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "offeredBy": "AMDGLabs",
+    "status": "available",
+    "storeName": "NetSuite Recursive BOM Tree",
+    "updated": "2026-08-13",
+    "userCount": 36,
+    "userCountLabel": "36",
+    "version": "1.0.0"
+  },
+  "netsuite-related-records": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "offeredBy": "Shubham Kaila",
+    "rating": 4,
+    "ratingCount": 7,
+    "status": "available",
+    "storeName": "NetSuite Related Records Pro",
+    "updated": "2026-04-30",
+    "userCount": 516,
+    "userCountLabel": "516",
+    "version": "2.5.3"
+  },
+  "netsuite-rest-log-exporter": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite REST Log Exporter"
+  },
+  "netsuite-scripted-records": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Scripted Records"
+  },
+  "netsuite-scripted-records-aviran-yosefi": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "aviran5600@gmail.com",
+    "offeredBy": "aviranyone1",
+    "rating": 5,
+    "ratingCount": 10,
+    "status": "available",
+    "storeName": "NetSuite Scripted Records",
+    "updated": "2025-04-12",
+    "userCount": 3000,
+    "userCountLabel": "3,000",
+    "version": "1.4"
+  },
+  "netsuite-splitview": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "howell.manongsong.dev@gmail.com",
+    "offeredBy": "Howell Manongsong",
+    "rating": 5,
+    "ratingCount": 6,
+    "status": "available",
+    "storeName": "NetSuite SplitView",
+    "updated": "2024-12-15",
+    "userCount": 2000,
+    "userCountLabel": "2,000",
+    "version": "0.0.0.8"
+  },
+  "netsuite-stock-lens": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Stock Lens"
+  },
+  "netsuite-transaction-developer-toolkit": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "VocaScript",
+    "updated": "2026-10-06",
+    "userCount": 641,
+    "userCountLabel": "641",
+    "version": "3.3"
+  },
+  "netsuite-transaction-tree": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "khalidwaleed875@gmail.com",
+    "offeredBy": "khalidwaleed875",
+    "rating": 4.5,
+    "ratingCount": 8,
+    "status": "available",
+    "storeName": "NetSuite Transaction Tree",
+    "updated": "2024-11-06",
+    "userCount": 2000,
+    "userCountLabel": "2,000",
+    "version": "2.4.1"
+  },
+  "netsuite-utilities": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "bernsteinmatt17@gmail.com",
+    "offeredBy": "Matthew Bernstein",
+    "rating": 5,
+    "ratingCount": 4,
+    "status": "available",
+    "storeName": "NetSuite Utilities",
+    "updated": "2026-03-24",
+    "userCount": 579,
+    "userCountLabel": "579",
+    "version": "0.0.7"
+  },
+  "netsuite-utils": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "georgeharr1996@gmail.com",
+    "offeredBy": "George Harrington",
+    "rating": 5,
+    "ratingCount": 32,
+    "status": "available",
+    "storeName": "NetSuite Utils",
+    "updated": "2026-05-14",
+    "userCount": 10000,
+    "userCountLabel": "10,000",
+    "version": "3.10.0"
+  },
+  "netsuite-wb-ds-query-export-to-ss-2-x": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "nathan.j.fiedler@gmail.com",
+    "offeredBy": "Nathan Fiedler",
+    "status": "available",
+    "storeName": "NetSuite :: WB/DS Query Export to SS 2.x",
+    "updated": "2023-11-06",
+    "userCount": 631,
+    "userCountLabel": "631",
+    "version": "0.2.0"
+  },
+  "noresca-netsweet": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "Noresca NetSweet"
+  },
+  "ns-quick-actions": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "offeredBy": "VerdeOS",
+    "rating": 5,
+    "ratingCount": 2,
+    "status": "available",
+    "storeName": "NS Quick Actions",
+    "updated": "2025-09-27",
+    "userCount": 22,
+    "userCountLabel": "22",
+    "version": "1.0.2"
+  },
+  "portlet-refresher": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "caleb.j.moore1984@gmail.com",
+    "offeredBy": "Caleb Moore",
+    "rating": 5,
+    "ratingCount": 4,
+    "status": "available",
+    "storeName": "NetSuite Portlet Refresher",
+    "updated": "2025-08-20",
+    "userCount": 2000,
+    "userCountLabel": "2,000",
+    "version": "2025.02"
+  },
+  "quick-access-for-netsuite": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "phudit@outlook.com",
+    "offeredBy": "PetOnion",
+    "rating": 5,
+    "ratingCount": 1,
+    "status": "available",
+    "storeName": "Quick Access for NetSuite",
+    "updated": "2026-09-29",
+    "userCount": 413,
+    "userCountLabel": "413",
+    "version": "2026.2.002"
+  },
+  "quicksearch-pro": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "howell.manongsong.dev@gmail.com",
+    "offeredBy": "Howell Manongsong",
+    "rating": 5,
+    "ratingCount": 5,
+    "status": "available",
+    "storeName": "NetSuite QuickSearch Pro",
+    "updated": "2026-05-02",
+    "userCount": 516,
+    "userCountLabel": "516",
+    "version": "0.1.9"
+  },
+  "record-data": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "scgagliardi2@gmail.com",
+    "offeredBy": "scgagliardi2",
+    "rating": 5,
+    "ratingCount": 1,
+    "status": "available",
+    "storeName": "NetSuite Record Data",
+    "updated": "2025-11-06",
+    "userCount": 750,
+    "userCountLabel": "750",
+    "version": "2.1"
+  },
+  "record-export": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Record Export",
+    "updated": "2025-07-04",
+    "userCount": 503,
+    "userCountLabel": "503",
+    "version": "1.1.1"
+  },
+  "registros-personalizados-netsuite": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "joseedev20@gmail.com",
+    "rating": 5,
+    "ratingCount": 3,
+    "status": "available",
+    "storeName": "Registros Personalizados (Netsuite)",
+    "updated": "2026-03-09",
+    "userCount": 52,
+    "userCountLabel": "52",
+    "version": "1.0.2"
+  },
+  "saved-search-export-to-ss-2-x": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "nathan.j.fiedler@gmail.com",
+    "offeredBy": "Nathan Fiedler",
+    "rating": 5,
+    "ratingCount": 2,
+    "status": "available",
+    "storeName": "NetSuite :: Saved Search Export to SS 2.x",
+    "updated": "2026-03-04",
+    "userCount": 4000,
+    "userCountLabel": "4,000",
+    "version": "0.4.0"
+  },
+  "script-analyzer": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "davidnahum92@gmail.com",
+    "offeredBy": "David Nahum",
+    "rating": 5,
+    "ratingCount": 1,
+    "status": "available",
+    "storeName": "NetSuite Script Analyzer",
+    "updated": "2025-11-19",
+    "userCount": 255,
+    "userCountLabel": "255",
+    "version": "1.4.0"
+  },
+  "shopify-order-lookup-for-netsuite": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "Shopify Order Lookup for NetSuite"
+  },
+  "show-netsuite-field-ids": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "offeredBy": "WebPublishers",
+    "rating": 5,
+    "ratingCount": 2,
+    "status": "available",
+    "storeName": "Show Netsuite Field IDs",
+    "updated": "2025-01-09",
+    "userCount": 1000,
+    "userCountLabel": "1,000",
+    "version": "1.0.1"
+  },
+  "suiteadvanced-for-netsuite": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "SuiteAdvanced™ for NetSuite",
+    "updated": "November 3, 2025FeaturesOffers in-app purchases",
+    "userCount": 3000,
+    "userCountLabel": "3,000",
+    "version": "31.2.1"
+  },
+  "suitelook-record-viewer": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "Suitelook: NetSuite Record Viewer"
+  },
+  "suitepreferences-for-netsuite": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "SuitePreferences™ for NetSuite",
+    "updated": "November 7, 2026FeaturesOffers in-app purchases",
+    "userCount": 951,
+    "userCountLabel": "951",
+    "version": "2.4.3"
+  },
+  "suitescript-explorer": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "felipenahuelviera@gmail.com",
+    "offeredBy": "felipenahuelviera",
+    "status": "available",
+    "storeName": "Netsuite SuiteScript Explorer",
+    "updated": "2023-07-15",
+    "userCount": 2000,
+    "userCountLabel": "2,000",
+    "version": "0.1.3"
+  },
+  "suitewise-performance-analyser": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "mario.ivanovthor@gmail.com",
+    "status": "available",
+    "storeName": "SuiteWise - NetSuite Performance Analyser",
+    "updated": "2026-07-07",
+    "userCount": 17,
+    "userCountLabel": "17",
+    "version": "1.0.0"
+  },
+  "teknuro-power-tools": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "status": "available",
+    "storeName": "NetSuite Power Tools & Celigo – Teknuro",
+    "updated": "2026-10-25",
+    "userCount": 690,
+    "userCountLabel": "690",
+    "version": "2.1.1.3"
+  },
+  "zookeeper-oracle-netsuite-extension": {
+    "checkedAt": "2026-11-07T20:19:25.057Z",
+    "developerEmail": "scgagliardi2@gmail.com",
+    "offeredBy": "scgagliardi2",
+    "rating": 5,
+    "ratingCount": 2,
+    "status": "available",
+    "storeName": "ZooKeeper (Oracle NetSuite Extension)",
+    "updated": "2025-11-07",
+    "userCount": 453,
+    "userCountLabel": "453",
+    "version": "2.0.3"
+  }
+}

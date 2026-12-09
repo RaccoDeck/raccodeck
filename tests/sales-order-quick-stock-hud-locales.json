@@ -1,0 +1,20 @@
+[
+  ["quickStockCompactAvailable", "Avail", "Dispo"],
+  ["quickStockInventoryLocation", "Inventory location", "Emplacement de stock"],
+  ["quickStockDetailsTitle", "Stock details", "Détails du stock"],
+  ["quickStockDetailsAction", "Show stock details", "Afficher les détails du stock"],
+  ["quickStockMissingAvailability", "No visible available quantity on this line.", "Aucune quantité disponible visible sur cette ligne."],
+  ["quickStockInvalidAvailability", "The available quantity cannot be read unambiguously in the page language.", "La quantité disponible est ambiguë ou illisible dans la langue de la page."],
+  ["quickStockInvalidRequest", "The requested quantity is missing or cannot be read unambiguously.", "La quantité demandée est absente, ambiguë ou illisible."],
+  ["quickStockAmbiguousColumns", "The line has ambiguous quantity columns.", "Les colonnes de quantités de cette ligne sont ambiguës."],
+  ["quickStockContextChanged", "Item, location or units changed. Waiting for a new visible availability observation.", "L’article, l’emplacement ou l’unité a changé. En attente d’une nouvelle observation de disponibilité affichée."],
+  ["quickStockStale", "This observation is stale. Current availability is unknown.", "Cette observation est périmée. La disponibilité actuelle est inconnue."],
+  ["quickStockUnverified", "Current availability cannot be established from this line.", "Cette ligne ne permet pas d’établir la disponibilité actuelle."],
+  ["quickStockPageAvailable", "Page avail", "Dispo affichée"],
+  ["quickStockUnavailableShort", "Stock: unknown", "Stock : inconnu"],
+  ["quickStockVisibleOnly", "Visible line quantities only; server stock, unit conversion and deliverability are not verified.", "Quantités visibles de la ligne uniquement ; stock serveur, conversion d’unités et possibilité de livraison non vérifiés."],
+  ["quickStockRequested", "Requested", "Demandé"],
+  ["quickStockLineLocation", "Line location", "Emplacement de la ligne"],
+  ["quickStockLineUnits", "Line units", "Unités de la ligne"],
+  ["quickStockObservedAt", "Read from page", "Lecture de la page"]
+]

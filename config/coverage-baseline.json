@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "scope": [
+    "src/core/background-orchestrator.ts",
+    "src/core/browser/content-script-reinjection.ts",
+    "src/core/feature-activation-consent.ts",
+    "src/core/feature-activation-policy.ts",
+    "src/core/feature-activation-service.ts",
+    "src/core/feature-launch-service.ts",
+    "src/core/permissions/**/*.ts",
+    "src/core/storage/browser-session-storage.ts",
+    "src/core/storage/feature-storage-background.ts",
+    "src/core/ui-kit/overlay-layer-manager.ts",
+    "src/modules/browser-context-menu/module.entry.ts",
+    "src/modules/netsuite-preferences-tab/module.entry.ts",
+    "src/modules/tab-grouping/module.entry.ts",
+    "src/modules/tab-grouping/ownership.ts",
+    "src/ui/components/OptionsApp.tsx",
+    "src/ui/components/PopupApp.tsx"
+  ],
+  "thresholds": {
+    "lines": 84.17,
+    "branches": 75.98,
+    "functions": 77.84,
+    "statements": 82.03
+  }
+}

@@ -1,0 +1,19 @@
+<head><title>Saved search results — synthetic fixture</title></head>
+<body data-page-theme="classic">
+  <div class="uir-page-title"><span class="title">Sales search results</span></div>
+  <!-- Sanitized native structure, not copied extension code. Handler values are
+       opaque fixture data; tests model browser handler availability separately. -->
+  <form id="searchfilters" action="/app/common/search/savedsearchresults.nl?searchid=12">
+    <div class="uir-filters-body">
+      <label for="status">Status</label>
+      <select id="status" name="status" onchange="/* original status handler */">
+        <option value="open">Open</option><option value="closed">Closed</option>
+      </select>
+      <label for="owner">Owner</label>
+      <select id="owner" name="owner" onchange=" /* original owner handler */ ">
+        <option value="me">Me</option><option value="all">All</option>
+      </select>
+    </div>
+  </form>
+  <table id="div__bodytab"><tbody><tr><td>Unchanged native result</td></tr></tbody></table>
+</body>

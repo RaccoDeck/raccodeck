@@ -1,0 +1,2 @@
+#!/bin/sh
+node tools/check-owner-identity.mjs --index --message "$1"

@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head></head>
+  <body data-page-theme="redwood">
+    <form id="main_form">
+      <div
+        class="uir-field-wrapper"
+        data-field-type="textarea"
+        data-field-name="mCharData"
+        data-field-context="body"
+        data-mode="edit"
+      >
+        <span class="smallgraytextnolink uir-label" data-nsps-type="field_label">
+          <span id="mCharData_fs_lbl" class="uir-label-span labelSpanEdit smallgraytextnolink">Content</span>
+        </span>
+        <span
+          class="uir-field uir-user-styled uir-resizable"
+          data-nsps-type="field_input"
+          data-field-type="textarea"
+        >
+          <span
+            id="mCharData_fs"
+            class="effectStatic uir-field-input"
+            data-fieldtype="textarea"
+            data-helperbutton-count="0"
+            style="white-space: nowrap;"
+          >
+            <div class="uir-text-area-wrapper uir-resizable-element">
+              <div style="position: relative; width: 100%; height: auto; display: inline-block;">
+                <textarea
+                  id="mCharData"
+                  name="mCharData"
+                  rows="30"
+                  cols="140"
+                  class="input textarea uir-input-text-area"
+                  wrap="VIRTUAL"
+                  aria-labelledby="mCharData_fs_lbl"
+                  style="display: none;"
+                >define(['N/record', 'SuiteScripts/shared/example'], function (record, example) {
+  return { execute: example.run };
+});</textarea>
+                <pre></pre>
+                <div
+                  id="uif40"
+                  class="uif14 uif17 uif18"
+                  data-widget="Code"
+                  data-editable="true"
+                  data-language="javascript"
+                  data-display="block"
+                  data-highlight="true"
+                  data-status="none"
+                  style="width: 1024px; height: 650px;"
+                >
+                  <div class="cm-editor">
+                    <div class="cm-announced" aria-live="polite"></div>
+                    <div class="cm-scroller" tabindex="-1">
+                      <div class="cm-gutters" aria-hidden="true">
+                        <div class="cm-gutter cm-lineNumbers">
+                          <div class="cm-gutterElement cm-activeLineGutter">1</div>
+                          <div class="cm-gutterElement">2</div>
+                          <div class="cm-gutterElement">3</div>
+                        </div>
+                      </div>
+                      <div
+                        class="cm-content"
+                        role="textbox"
+                        aria-multiline="true"
+                        contenteditable="true"
+                        spellcheck="false"
+                        data-language="javascript"
+                      >
+                        <div class="cm-activeLine cm-line">define(['N/record', 'SuiteScripts/shared/example'],</div>
+                        <div class="cm-line">function (record, example) {</div>
+                        <div class="cm-line">  return { execute: example.run };</div>
+                        <div class="cm-line">});</div>
+                      </div>
+                      <div class="cm-layer cm-cursorLayer" aria-hidden="true"></div>
+                      <div class="cm-layer cm-selectionLayer" aria-hidden="true"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="uir-text-area-toolbar"></div>
+              <div class="uir-text-area-counter"></div>
+              <div class="uir-resizable-element-resizer" data-resize="both"></div>
+            </div>
+          </span>
+        </span>
+      </div>
+    </form>
+    <div class="uir-buttons-bottom uir-secondary-buttons" data-alignment="left">
+      <input type="button" value="Save" id="secondarysubmitter" name="secondarysubmitter">
+      <input type="button" value="Cancel" id="secondaryclose" name="secondaryclose">
+    </div>
+  </body>
+</html>

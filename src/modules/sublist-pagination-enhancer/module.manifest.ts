@@ -1,0 +1,72 @@
+import type { ModuleManifest } from '../../core/feature-contract';
+import { NETSUITE_MATCH_PATTERNS } from '../../core/netsuite/hosts';
+import { moduleContributors } from './module.contributors';
+import { moduleInspirations } from './module.inspirations';
+
+export const sublistPaginationEnhancerManifest: ModuleManifest = {
+  experimental: false,
+  groupKey: 'ui-enhancements',
+  iconKey: 'unfold',
+  keywords: ['sublist', 'pagination', 'lines', 'rows', 'expand', 'all', 'pager'],
+  recommended: true,
+  surface: 'inline',
+  requiredFeatureIds: [],
+  id: 'sublist-pagination-enhancer',
+  version: '1.0.0',
+  author: 'RaccoDeck maintainers',
+  contributors: moduleContributors,
+  inspirations: moduleInspirations,
+  license: 'MIT',
+  nameKey: 'featureSublistPaginationEnhancerName',
+  descriptionKey: 'featureSublistPaginationEnhancerDescription',
+  categoryKey: 'categoryUi',
+  pack: 'sublist',
+  type: 'auto',
+  runtime: 'content',
+  contentLifecycle: true,
+  uiIsolation: 'native-bridge',
+  defaultEnabled: false,
+  riskLevel: 'write',
+  netSuiteApis: ['dom'],
+  uiSupport: { classic: 'supported', redwood: 'supported', next: 'limited' },
+  requiredUiCapabilities: ['content-document'],
+  settings: [
+    {
+      key: 'autoExpand',
+      labelKey: 'settingSublistPaginationAutoExpandLabel',
+      descriptionKey: 'settingSublistPaginationAutoExpandDesc',
+      control: 'toggle',
+      defaultValue: true,
+    },
+    {
+      key: 'defaultPageSize',
+      labelKey: 'settingSublistPaginationDefaultPageSizeLabel',
+      descriptionKey: 'settingSublistPaginationDefaultPageSizeDesc',
+      control: 'select',
+      defaultValue: 'all',
+      options: [
+        { value: 'all', labelKey: 'settingSublistPaginationOptionAll' },
+        { value: '100', labelKey: 'settingSublistPaginationOption100' },
+        { value: '50', labelKey: 'settingSublistPaginationOption50' },
+        { value: '25', labelKey: 'settingSublistPaginationOption25' },
+      ],
+    },
+    {
+      key: 'maxSafeLines',
+      labelKey: 'settingSublistPaginationMaxSafeLinesLabel',
+      descriptionKey: 'settingSublistPaginationMaxSafeLinesDesc',
+      control: 'number',
+      defaultValue: 500,
+    },
+    {
+      key: 'showAdHocControl',
+      labelKey: 'settingSublistPaginationShowAdHocControlLabel',
+      descriptionKey: 'settingSublistPaginationShowAdHocControlDesc',
+      control: 'toggle',
+      defaultValue: true,
+    },
+  ],
+  browserSupport: { chromium: true, firefox: true, safari: true },
+  cleanupRequired: true,
+  matchPatterns: NETSUITE_MATCH_PATTERNS,
+};

@@ -1,0 +1,61 @@
+import type { ModuleManifest } from '../../core/feature-contract';
+import { NETSUITE_MATCH_PATTERNS } from '../../core/netsuite/hosts';
+import { moduleContributors } from './module.contributors';
+
+export const roleAccountSwitcherManifest: ModuleManifest = {
+  experimental: true,
+  groupKey: 'navigation',
+  iconKey: 'list-tree',
+  keywords: ['role', 'account', 'switch', 'environment', 'sandbox'],
+  recommended: false,
+  surface: 'inline',
+  requiredFeatureIds: [],
+  id: 'role-account-switcher',
+  version: '0.1.0',
+  author: 'RaccoDeck maintainers',
+  contributors: moduleContributors,
+  license: 'MIT',
+  nameKey: 'featureRoleAccountSwitcherName',
+  descriptionKey: 'featureRoleAccountSwitcherDescription',
+  categoryKey: 'categoryNavigation',
+  pack: 'navigation',
+  type: 'auto',
+  runtime: 'content',
+  uiIsolation: 'shadow-with-native-bridge',
+  riskLevel: 'session',
+  netSuiteApis: ['dom', 'url', 'rest'],
+  browserSupport: { chromium: true, firefox: true, safari: false },
+  cleanupRequired: true,
+  matchPatterns: NETSUITE_MATCH_PATTERNS,
+  uiSupport: { classic: 'supported', redwood: 'supported', next: 'limited' },
+  requiredUiCapabilities: ['host-document', 'overlay-host'],
+  defaultEnabled: false,
+  settings: [
+    {
+      key: 'configJson',
+      labelKey: 'settingAccountSwitcherGroupingConfigJsonLabel',
+      descriptionKey: 'settingAccountSwitcherGroupingConfigJsonDescription',
+      control: 'textarea',
+      defaultValue: '',
+    },
+    {
+      key: 'defaultCollapseMode',
+      labelKey: 'settingAccountSwitcherCollapseDefaultModeLabel',
+      control: 'select',
+      defaultValue: 'current-context',
+      options: [
+        { value: 'current-context', labelKey: 'settingAccountSwitcherCollapseModeCurrentContextLabel' },
+        { value: 'all-collapsed', labelKey: 'settingAccountSwitcherCollapseModeAllCollapsedLabel' },
+        { value: 'favorites-open', labelKey: 'settingAccountSwitcherCollapseModeFavoritesOpenLabel' },
+        { value: 'all-expanded', labelKey: 'settingAccountSwitcherCollapseModeAllExpandedLabel' },
+      ],
+    },
+    {
+      key: 'collapsePolicyJson',
+      labelKey: 'settingAccountSwitcherCollapsePolicyJsonLabel',
+      descriptionKey: 'settingAccountSwitcherCollapsePolicyJsonDescription',
+      control: 'textarea',
+      defaultValue: '',
+    },
+  ] as const,
+};

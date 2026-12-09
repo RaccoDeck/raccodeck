@@ -1,0 +1,35 @@
+import { moduleContributors } from './module.contributors';
+import { moduleInspirations } from './module.inspirations';
+import type { ModuleManifest } from '../../core/feature-contract';
+import { NETSUITE_MATCH_PATTERNS } from '../../core/netsuite/hosts';
+
+export const sublistShiftRangeSelectManifest: ModuleManifest = {
+  experimental: false,
+  groupKey: 'record-editing',
+  iconKey: 'check',
+  keywords: ['sublist', 'checkbox', 'shift', 'range', 'select'],
+  recommended: true,
+  surface: 'inline',
+  requiredFeatureIds: [],
+  id: 'sublist-shift-range-select',
+  version: '1.0.0',
+  author: 'RaccoDeck maintainers',
+  license: 'MIT',
+  nameKey: 'featureSublistShiftRangeSelectName',
+  descriptionKey: 'featureSublistShiftRangeSelectDescription',
+  categoryKey: 'categoryUi',
+  pack: 'sublist',
+  type: 'auto',
+  runtime: 'content',
+  contentLifecycle: true,
+  defaultEnabled: true,
+  riskLevel: 'write',
+  netSuiteApis: ['dom'],
+  uiSupport: { classic: 'supported', redwood: 'supported', next: 'supported' },
+  requiredUiCapabilities: ['content-document'],
+  browserSupport: { chromium: true, firefox: true, safari: true },
+  cleanupRequired: true,
+  matchPatterns: NETSUITE_MATCH_PATTERNS,
+  contributors: moduleContributors,
+  inspirations: moduleInspirations,
+};

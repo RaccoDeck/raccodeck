@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+  <body>
+    <input type="hidden" name="_csrf" value="fixture-token" />
+    <input type="hidden" name="ScriptNote_TYPE" value="ERROR" />
+    <a href="/app/common/scripting/script.nl?id=123">Open script</a>
+    <form id="scriptnote_main_form">
+      <div id="scriptnote_scriptnoterange_fs">
+        <label for="ScriptNote_RANGE">Range</label>
+        <select id="ScriptNote_RANGE" name="ScriptNote_RANGE">
+          <option value="TODAY">Today</option>
+          <option value="ALL" selected>All</option>
+        </select>
+      </div>
+      <div class="uir-list-control-bar">
+        <table>
+          <tbody>
+            <tr></tr>
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </body>
+</html>

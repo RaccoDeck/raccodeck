@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Local-only reminder: never pushes or changes Git history.
+branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" || exit 0
+upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)"
+
+if [ -z "$upstream" ]; then
+  printf '\n[git reminder] %s stays local pending the identity migration.\n' "$branch"
+  exit 0
+fi
+
+ahead="$(git rev-list --count "${upstream}..HEAD" 2>/dev/null)"
+if [ "${ahead:-0}" -gt 0 ]; then
+  printf '\n[git reminder] %s is %s commit(s) ahead of %s. Publication remains blocked by the identity policy.\n' "$branch" "$ahead" "$upstream"
+fi
