@@ -1,0 +1,97 @@
+import type { ModuleManifest } from '../../core/feature-contract';
+import { NETSUITE_MATCH_PATTERNS } from '../../core/netsuite/hosts';
+import { moduleContributors } from './module.contributors';
+import { moduleInspirations } from './module.inspirations';
+
+export const colorThemeManifest: ModuleManifest = {
+  experimental: false,
+  groupKey: 'qol',
+  iconKey: 'sparkles',
+  keywords: ["color-theme","suitepreferences-clean-room","categoryUi"],
+  recommended: false,
+  surface: 'inline',
+  requiredFeatureIds: [],
+  id: 'color-theme',
+  version: '0.1.0',
+  author: 'RaccoDeck maintainers',
+  contributors: moduleContributors,
+  inspirations: moduleInspirations,
+  license: 'MIT',
+  nameKey: 'featureColorThemeName',
+  descriptionKey: 'featureColorThemeDescription',
+  categoryKey: 'categoryUi',
+  pack: 'suitepreferences-clean-room',
+  type: 'auto',
+  runtime: 'content',
+  uiIsolation: 'document-theme',
+  frameSupport: 'all',
+  defaultEnabled: false,
+  riskLevel: 'read',
+  netSuiteApis: ['dom', 'url'],
+  uiSupport: {
+    classic: 'supported',
+    redwood: 'supported',
+    next: 'needs-uat',
+  },
+  requiredUiCapabilities: ['content-document', 'host-document', 'overlay-host'],
+  browserSupport: {
+    chromium: true,
+    firefox: true,
+    safari: false,
+  },
+  cleanupRequired: true,
+  matchPatterns: NETSUITE_MATCH_PATTERNS,
+  settings: [
+    {
+      key: 'themeMode',
+      labelKey: 'settingColorThemeModeLabel',
+      control: 'select',
+      defaultValue: 'system',
+      options: [
+        { value: 'system', labelKey: 'settingColorThemeModeSystemLabel' },
+        { value: 'dark', labelKey: 'settingColorThemeModeDarkLabel' },
+        { value: 'light', labelKey: 'settingColorThemeModeLightLabel' },
+      ],
+    },
+    {
+      key: 'themePalette',
+      labelKey: 'settingColorThemePaletteLabel',
+      control: 'select',
+      defaultValue: 'graphite',
+      options: [
+        { value: 'graphite', labelKey: 'settingColorThemePaletteGraphiteLabel' },
+        { value: 'graphiteLight', labelKey: 'settingColorThemePaletteGraphiteLightLabel' },
+        { value: 'redwoodGraphite', labelKey: 'settingColorThemePaletteRedwoodGraphiteLabel' },
+        { value: 'redwoodGraphiteLight', labelKey: 'settingColorThemePaletteRedwoodGraphiteLightLabel' },
+        { value: 'slateMist', labelKey: 'settingColorThemePaletteSlateMistLabel' },
+        { value: 'slateMistLight', labelKey: 'settingColorThemePaletteSlateMistLightLabel' },
+        { value: 'amberConsole', labelKey: 'settingColorThemePaletteAmberConsoleLabel' },
+        { value: 'amberConsoleLight', labelKey: 'settingColorThemePaletteAmberConsoleLightLabel' },
+        { value: 'warm', labelKey: 'settingColorThemePaletteWarmLabel' },
+        { value: 'warmLight', labelKey: 'settingColorThemePaletteWarmLightLabel' },
+        { value: 'highContrast', labelKey: 'settingColorThemePaletteHighContrastLabel' },
+        { value: 'highContrastLight', labelKey: 'settingColorThemePaletteHighContrastLightLabel' },
+      ],
+    },
+    {
+      key: 'summaryPlacement',
+      labelKey: 'settingColorThemeSummaryPlacementLabel',
+      control: 'select',
+      defaultValue: 'floating',
+      options: [
+        { value: 'floating', labelKey: 'settingColorThemeSummaryPlacementFloatingLabel' },
+        { value: 'static', labelKey: 'settingColorThemeSummaryPlacementStaticLabel' },
+      ],
+    },
+    {
+      key: 'actionBarPlacement',
+      labelKey: 'settingColorThemeActionBarPlacementLabel',
+      control: 'select',
+      defaultValue: 'static',
+      options: [
+        { value: 'static', labelKey: 'settingColorThemeActionBarPlacementStaticLabel' },
+        { value: 'floating', labelKey: 'settingColorThemeActionBarPlacementFloatingLabel' },
+      ],
+    },
+  ],
+};

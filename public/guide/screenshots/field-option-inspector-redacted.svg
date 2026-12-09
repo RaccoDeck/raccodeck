@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Sanitized field option inspector screenshot</title>
+  <desc id="desc">A redacted NetSuite record page with an extension inspector panel showing generic field option metadata.</desc>
+  <rect width="960" height="540" fill="#ffffff"/>
+  <rect x="0" y="0" width="960" height="52" fill="#ffffff" stroke="#d8dee9"/>
+  <text x="22" y="34" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#111827">Oracle NetSuite</text>
+  <rect x="0" y="52" width="960" height="40" fill="#58739a"/>
+  <text x="36" y="78" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#ffffff">Lists</text>
+  <text x="112" y="78" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#ffffff">Reports</text>
+  <text x="210" y="78" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#ffffff">Customization</text>
+  <text x="28" y="134" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#344054">Account</text>
+  <text x="28" y="166" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#667085">REDACTED RECORD</text>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="28" y="212" font-size="12" fill="#667085">NUMBER *</text>
+    <rect x="28" y="222" width="274" height="28" fill="#ffffff" stroke="#b8c2d4"/>
+    <text x="28" y="274" font-size="12" fill="#667085">NAME *</text>
+    <rect x="28" y="284" width="274" height="28" fill="#ffffff" stroke="#b8c2d4"/>
+    <text x="356" y="212" font-size="12" fill="#667085">DESCRIPTION</text>
+    <rect x="356" y="222" width="282" height="98" fill="#ffffff" stroke="#b8c2d4"/>
+    <text x="678" y="212" font-size="12" fill="#667085">SUBSIDIARIES *</text>
+    <rect x="678" y="222" width="244" height="104" fill="#ffffff" stroke="#b8c2d4"/>
+    <rect x="684" y="228" width="232" height="18" fill="#6b84a8"/>
+    <text x="690" y="241" font-size="11" fill="#ffffff">redacted option</text>
+    <text x="690" y="266" font-size="11" fill="#344054">redacted option</text>
+    <text x="690" y="290" font-size="11" fill="#344054">redacted option</text>
+  </g>
+  <rect x="122" y="126" width="548" height="362" rx="8" fill="#ffffff" stroke="#b8c2d4"/>
+  <rect x="122" y="126" width="548" height="46" rx="8" fill="#243b5a"/>
+  <text x="148" y="155" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#ffffff">Field Option Inspector</text>
+  <rect x="148" y="196" width="476" height="34" rx="5" fill="#ffffff" stroke="#b8c2d4"/>
+  <text x="162" y="218" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#667085">Search visible field options...</text>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="148" y="254" width="476" height="42" rx="5" fill="#f9fafc" stroke="#d8dee9"/>
+    <text x="166" y="279" font-size="13" font-weight="700" fill="#1f2937">subsidiary</text>
+    <text x="432" y="279" font-size="12" fill="#667085">3 visible options</text>
+    <rect x="148" y="308" width="476" height="42" rx="5" fill="#f9fafc" stroke="#d8dee9"/>
+    <text x="166" y="333" font-size="13" font-weight="700" fill="#1f2937">department</text>
+    <text x="432" y="333" font-size="12" fill="#667085">0 visible options</text>
+    <rect x="148" y="362" width="476" height="42" rx="5" fill="#f9fafc" stroke="#d8dee9"/>
+    <text x="166" y="387" font-size="13" font-weight="700" fill="#1f2937">class</text>
+    <text x="432" y="387" font-size="12" fill="#667085">values redacted</text>
+  </g>
+  <rect x="148" y="432" width="132" height="30" rx="6" fill="#2769aa"/>
+  <text x="172" y="452" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#ffffff">Copy JSON</text>
+</svg>

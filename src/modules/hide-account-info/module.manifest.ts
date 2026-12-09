@@ -1,0 +1,35 @@
+import { moduleContributors } from './module.contributors';
+import { moduleInspirations } from './module.inspirations';
+import type { ModuleManifest } from '../../core/feature-contract';
+
+export const hideAccountInfoManifest: ModuleManifest = {
+  experimental: false,
+  keywords: ["hide-account-info","categoryUi"],
+  recommended: false,
+  requiredFeatureIds: [],
+  id: 'hide-account-info',
+  version: '1.0.0',
+  author: 'RaccoDeck',
+  license: 'MIT',
+  nameKey: 'featureHideAccountInfoName',
+  descriptionKey: 'featureHideAccountInfoDescription',
+  categoryKey: 'categoryUi',
+  type: 'manual',
+  runtime: 'content',
+  contentLifecycle: true,
+  uiIsolation: 'native-bridge',
+  nativeImportantBudget: 2,
+  nativeImportantJustification: 'Overrides the native account header display state.',
+  defaultEnabled: false,
+  riskLevel: 'read',
+  netSuiteApis: ['dom'],
+  uiSupport: { classic: 'needs-uat', redwood: 'supported', next: 'supported' },
+  requiredUiCapabilities: ['host-document'],
+  browserSupport: { chromium: true, firefox: true, safari: true },
+  cleanupRequired: true,
+  groupKey: 'qol',
+  surface: 'inline',
+  iconKey: 'shield',
+  contributors: moduleContributors,
+  inspirations: moduleInspirations,
+};

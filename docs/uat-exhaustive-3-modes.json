@@ -1,0 +1,5820 @@
+[
+  {
+    "id": "account-badge-colors",
+    "name": "Account Badge Colors",
+    "folder": "account-badge-colors",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "account-badges",
+    "name": "Account Badges",
+    "folder": "account-badges",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "account-id-display",
+    "name": "Account ID Display",
+    "folder": "account-id-display",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "account-switcher-collapse",
+    "name": "Account Switcher Collapse (Consolidé)",
+    "folder": "account-switcher-collapse",
+    "isAbsorbed": true,
+    "absorbedBy": "role-account-switcher",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "account-switcher-grouping",
+    "name": "Account Switcher Grouping (Consolidé)",
+    "folder": "account-switcher-grouping",
+    "isAbsorbed": true,
+    "absorbedBy": "role-account-switcher",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "active-scripts-hud",
+    "name": "Active Scripts & Workflows HUD",
+    "folder": "active-scripts-hud",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "advanced-field-help-panel",
+    "name": "Advanced Field Help Panel",
+    "folder": "advanced-field-help-panel",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "advanced-pdf-bfo-linter",
+    "name": "Advanced PDF / BFO Linter",
+    "folder": "advanced-pdf-bfo-linter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "advanced-pdf-editor-enhancements",
+    "name": "Advanced PDF Editor Enhancements (Consolidé)",
+    "folder": "advanced-pdf-editor-enhancements",
+    "isAbsorbed": true,
+    "absorbedBy": "advanced-pdf-template-documenter",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "advanced-pdf-formatter-diff",
+    "name": "Advanced PDF Formatter & Diff",
+    "folder": "advanced-pdf-formatter-diff",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "advanced-pdf-template-documenter",
+    "name": "Advanced PDF / HTML Template Documenter",
+    "folder": "advanced-pdf-template-documenter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "automated-string-ids",
+    "name": "Automated String IDs",
+    "folder": "automated-string-ids",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "better-page-titles",
+    "name": "Better Page Titles",
+    "folder": "better-page-titles",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "bin-form-organizer",
+    "name": "Bin Form Organizer",
+    "folder": "bin-form-organizer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "browser-context-menu",
+    "name": "Browser Context Menu",
+    "folder": "browser-context-menu",
+    "isAbsorbed": false,
+    "surface": "unknown",
+    "type": "auto",
+    "groupKey": "core-surfaces",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "bulk-admin-studio",
+    "name": "Bulk Admin Studio",
+    "folder": "bulk-admin-studio",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "bundle-dropdown-enhancer",
+    "name": "Bundle Dropdown Enhancer",
+    "folder": "bundle-dropdown-enhancer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "bundle-folder-names",
+    "name": "Bundle Folder Names",
+    "folder": "bundle-folder-names",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "file-cabinet",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "bundle-suiteapp-inventory",
+    "name": "Bundle / SuiteApp Inventory",
+    "folder": "bundle-suiteapp-inventory",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "cache-invalidation-checklist",
+    "name": "Cache Invalidation Checklist",
+    "folder": "cache-invalidation-checklist",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "cancel-button-override",
+    "name": "Cancel Button Override",
+    "folder": "cancel-button-override",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "code-field-viewer",
+    "name": "Code Field Viewer",
+    "folder": "code-field-viewer",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "color-theme",
+    "name": "Color Theme",
+    "folder": "color-theme",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "coloured-field-groups",
+    "name": "Coloured Field Groups (Consolidé)",
+    "folder": "coloured-field-groups",
+    "isAbsorbed": true,
+    "absorbedBy": "fixed-sublist-headers",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "supported",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "command-palette",
+    "name": "Command Palette",
+    "folder": "command-palette",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "core-surfaces",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "compatibility-matrix",
+    "name": "Compatibility Matrix",
+    "folder": "compatibility-matrix",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "config-page-exporter",
+    "name": "Config Page Exporter",
+    "folder": "config-page-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "console-module-loader",
+    "name": "Console Module Loader",
+    "folder": "console-module-loader",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "debug",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "blocked"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "contextual-actions-toolbar",
+    "name": "Contextual Actions Toolbar",
+    "folder": "contextual-actions-toolbar",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "core-surfaces",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "copy-record-id",
+    "name": "Copy Record ID",
+    "folder": "copy-record-id",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "copy-smart-link",
+    "name": "Copy Smart Link",
+    "folder": "copy-smart-link",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "csv-import-status-exporter",
+    "name": "CSV Import Status Exporter",
+    "folder": "csv-import-status-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "csv-response-viewer",
+    "name": "CSV Response Viewer (Consolidé)",
+    "folder": "csv-response-viewer",
+    "isAbsorbed": true,
+    "absorbedBy": "csv-import-status-exporter",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "csv-template-generator",
+    "name": "CSV Template Generator",
+    "folder": "csv-template-generator",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "custom-record-list-enhancer",
+    "name": "Custom Record List Enhancer",
+    "folder": "custom-record-list-enhancer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "customization-dependency-map",
+    "name": "Customization Dependency Map",
+    "folder": "customization-dependency-map",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "customization-quick-finder",
+    "name": "Customization Quick Finder",
+    "folder": "customization-quick-finder",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "dashboard-portlet-refresher",
+    "name": "Dashboard Portlet Refresher",
+    "folder": "dashboard-portlet-refresher",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "dataset-workbook-report-exporter",
+    "name": "Dataset, Workbook, and Report Exporter",
+    "folder": "dataset-workbook-report-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "datetime-format-assistant",
+    "name": "`datetime-format-assistant`",
+    "folder": "datetime-format-assistant",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "desktop-draft-guardian",
+    "name": "Desktop Draft Guardian",
+    "folder": "desktop-draft-guardian",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "edit-record-hotkey",
+    "name": "Edit Record Hotkey",
+    "folder": "edit-record-hotkey",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "email-template-documenter",
+    "name": "Email Template Documenter",
+    "folder": "email-template-documenter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "environment-context-banner",
+    "name": "Environment Context Banner",
+    "folder": "environment-context-banner",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "erd-schema-visualizer",
+    "name": "`erd-schema-visualizer`",
+    "folder": "erd-schema-visualizer",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "excel-export-styler",
+    "name": "Excel Export Styler",
+    "folder": "excel-export-styler",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "export-history-audit",
+    "name": "Export History Audit",
+    "folder": "export-history-audit",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "external-order-lookup",
+    "name": "External Order Lookup",
+    "folder": "external-order-lookup",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "feature-credits-center",
+    "name": "Feature Credits Center",
+    "folder": "feature-credits-center",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "core-surfaces",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "field-highlighter",
+    "name": "Field Highlighter",
+    "folder": "field-highlighter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "field-id-overlay",
+    "name": "Field ID Overlay",
+    "folder": "field-id-overlay",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "field-maxlength-counter",
+    "name": "Field Maxlength Counter",
+    "folder": "field-maxlength-counter",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "ui-enhancements",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "field-option-inspector",
+    "name": "Field Option Inspector",
+    "folder": "field-option-inspector",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "field-sublist-metadata",
+    "name": "Field/Sublist Metadata",
+    "folder": "field-sublist-metadata",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-drag-drop",
+    "name": "File Cabinet Drag & Drop",
+    "folder": "file-cabinet-drag-drop",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "file-cabinet",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-editor-layout",
+    "name": "File Cabinet Editor Layout",
+    "folder": "file-cabinet-editor-layout",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "file-cabinet",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-explorer",
+    "name": "File Cabinet Explorer",
+    "folder": "file-cabinet-explorer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "file-cabinet",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-folder-download",
+    "name": "File Cabinet Folder Download",
+    "folder": "file-cabinet-folder-download",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "file-cabinet",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-navigator",
+    "name": "File Cabinet Navigator",
+    "folder": "file-cabinet-navigator",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "file-cabinet",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-permalinks",
+    "name": "File Cabinet Permalinks",
+    "folder": "file-cabinet-permalinks",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "file-cabinet",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "file-cabinet-write-lab",
+    "name": "File Cabinet Write Lab",
+    "folder": "file-cabinet-write-lab",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "file-cabinet",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "filing-cabinet-upload",
+    "name": "Filing Cabinet Upload",
+    "folder": "filing-cabinet-upload",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "file-cabinet",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "fixed-sublist-column",
+    "name": "Fixed Sublist Column (Consolidé)",
+    "folder": "fixed-sublist-column",
+    "isAbsorbed": true,
+    "absorbedBy": "fixed-sublist-headers",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "fixed-sublist-columns",
+    "name": "Fixed Sublist Columns",
+    "folder": "fixed-sublist-columns",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "fixed-sublist-headers",
+    "name": "Fixed Sublist Headers",
+    "folder": "fixed-sublist-headers",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "fixed-tabs",
+    "name": "Fixed Tabs (Consolidé)",
+    "folder": "fixed-tabs",
+    "isAbsorbed": true,
+    "absorbedBy": "fixed-sublist-headers",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "focus-mode",
+    "name": "Focus Mode",
+    "folder": "focus-mode",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "form-field-documentation-generator",
+    "name": "Form/Field Documentation Generator",
+    "folder": "form-field-documentation-generator",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "form-switcher-readonly",
+    "name": "Form Switcher Read-only",
+    "folder": "form-switcher-readonly",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "formula-helper-documenter",
+    "name": "Formula Helper/Documenter",
+    "folder": "formula-helper-documenter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "gl-impact-live-simulator",
+    "name": "Live GL Impact Simulator",
+    "folder": "gl-impact-live-simulator",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "gl-impact-quick-view",
+    "name": "GL Impact Quick View",
+    "folder": "gl-impact-quick-view",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "global-shortcuts-manager",
+    "name": "Global Shortcuts Manager",
+    "folder": "global-shortcuts-manager",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "help-center-enhancer",
+    "name": "Help Center Enhancer",
+    "folder": "help-center-enhancer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "hide-account-info",
+    "name": "Hide Account Info",
+    "folder": "hide-account-info",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "in-search-preview",
+    "name": "In Search Preview",
+    "folder": "in-search-preview",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "integration-log-reporting",
+    "name": "Integration Log Reporting",
+    "folder": "integration-log-reporting",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "json-field-inspector",
+    "name": "JSON Field Inspector",
+    "folder": "json-field-inspector",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "json-pretty-viewer",
+    "name": "JSON Pretty Viewer",
+    "folder": "json-pretty-viewer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "line-id-overlay",
+    "name": "Line ID Overlay",
+    "folder": "line-id-overlay",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "load-n-module",
+    "name": "Load N Module (Consolidé)",
+    "folder": "load-n-module",
+    "isAbsorbed": true,
+    "absorbedBy": "console-module-loader",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "debug",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "mass-update-documenter",
+    "name": "Mass Update Documenter",
+    "folder": "mass-update-documenter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "menu-path-copier",
+    "name": "`menu-path-copier`",
+    "folder": "menu-path-copier",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "mfa-trust-device",
+    "name": "MFA Trust Device",
+    "folder": "mfa-trust-device",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "more-record-actions",
+    "name": "More Record Actions (Consolidé)",
+    "folder": "more-record-actions",
+    "isAbsorbed": true,
+    "absorbedBy": "contextual-actions-toolbar",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "multiselect-hierarchy-tree",
+    "name": "Multiselect Hierarchy Tree",
+    "folder": "multiselect-hierarchy-tree",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "multiselect-resizer",
+    "name": "Multiselect Resizer",
+    "folder": "multiselect-resizer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "native-code-editor",
+    "name": "Native Code Editor",
+    "folder": "native-code-editor",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "nav-manager",
+    "name": "Navigation Manager",
+    "folder": "nav-manager",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "netsuite-preferences-tab",
+    "name": "NetSuite Preferences Tab",
+    "folder": "netsuite-preferences-tab",
+    "isAbsorbed": false,
+    "surface": "options",
+    "type": "auto",
+    "groupKey": "core-surfaces",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "new-search-favorites",
+    "name": "New Search Favorites",
+    "folder": "new-search-favorites",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "next-compact-density",
+    "name": "Next compact density",
+    "folder": "next-compact-density",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "nextservice-config-json",
+    "name": "FSM Configuration Studio",
+    "folder": "nextservice-config-json",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "oauth2-setup-guide",
+    "name": "OAuth2 Setup Guide",
+    "folder": "oauth2-setup-guide",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "open-popups-as-tabs",
+    "name": "Open Popups as Tabs",
+    "folder": "open-popups-as-tabs",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "page-diagnostics",
+    "name": "Page Diagnostics",
+    "folder": "page-diagnostics",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "page-local-index",
+    "name": "Page Local Index",
+    "folder": "page-local-index",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "page-snapshot-exporter",
+    "name": "Page Snapshot Exporter",
+    "folder": "page-snapshot-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "popup-window-auto-resizer",
+    "name": "Popup Window Auto Resizer",
+    "folder": "popup-window-auto-resizer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "presentation-mode",
+    "name": "Presentation Mode",
+    "folder": "presentation-mode",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "print-template-open-helper",
+    "name": "Print Template Open Helper",
+    "folder": "print-template-open-helper",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "production-submission-guard",
+    "name": "Production Submission Guard",
+    "folder": "production-submission-guard",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "quick-cash-application-helper",
+    "name": "Quick Cash Application Helper",
+    "folder": "quick-cash-application-helper",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "quick-load-record",
+    "name": "Quick Load Record (Consolidé)",
+    "folder": "quick-load-record",
+    "isAbsorbed": true,
+    "absorbedBy": "record-direct-navigator",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "quick-search-creation",
+    "name": "Quick Search Creation",
+    "folder": "quick-search-creation",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "quick-search-palette",
+    "name": "Quick Search Palette",
+    "folder": "quick-search-palette",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "recent-netsuite-pages",
+    "name": "Recent NetSuite Pages",
+    "folder": "recent-netSuite-pages",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "record-direct-navigator",
+    "name": "Direct Record Navigator",
+    "folder": "record-direct-navigator",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "record-editor-power-mode",
+    "name": "Record Editor Power Mode",
+    "folder": "record-editor-power-mode",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "record-exporter",
+    "name": "Record Exporter",
+    "folder": "record-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "record-inspector",
+    "name": "Record Inspector",
+    "folder": "record-inspector",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "record-script-workflow-viewer",
+    "name": "Record Scripts & Workflows",
+    "folder": "record-script-workflow-viewer",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "record-tab-presets",
+    "name": "Record Tab Presets",
+    "folder": "record-tab-presets",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "record-to-console",
+    "name": "Record To Console (Consolidé)",
+    "folder": "record-to-console",
+    "isAbsorbed": true,
+    "absorbedBy": "console-module-loader",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "debug",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "record-visual-tagger",
+    "name": "Record Visual Tagger",
+    "folder": "record-visual-tagger",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "record-xml-viewer",
+    "name": "Record XML Viewer",
+    "folder": "record-xml-viewer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "recursive-bom-tree",
+    "name": "Visible BOM inspection (legacy ID: recursive-bom-tree)",
+    "folder": "recursive-bom-tree",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "related-records-tree-lite",
+    "name": "Related Records Tree Lite",
+    "folder": "related-records-tree-lite",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "report-column-resize-helper",
+    "name": "Report Column Resize Helper",
+    "folder": "report-column-resize-helper",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "required-field-checklist",
+    "name": "Required Field Checklist",
+    "folder": "required-field-checklist",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "rest-log-exporter",
+    "name": "REST Log Exporter",
+    "folder": "rest-log-exporter",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "role-account-feature-exclusions",
+    "name": "Role/Account Feature Exclusions",
+    "folder": "role-account-feature-exclusions",
+    "isAbsorbed": false,
+    "surface": "options",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "role-account-switcher",
+    "name": "Role & Account Switcher",
+    "folder": "role-account-switcher",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "role-finder",
+    "name": "Role Finder (Consolidé)",
+    "folder": "role-finder",
+    "isAbsorbed": true,
+    "absorbedBy": "role-account-switcher",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "role-permission-diff-viewer",
+    "name": "Role Permission Diff Viewer",
+    "folder": "role-permission-diff-viewer",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "role-permission-exporter",
+    "name": "Role Permission Exporter",
+    "folder": "role-permission-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "role-permission-inspector",
+    "name": "Role & Permission Inspector",
+    "folder": "role-permission-inspector",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "sales-order-quick-stock-hud",
+    "name": "Sales Order Quick Stock HUD",
+    "folder": "sales-order-quick-stock-hud",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "save-and-edit-button",
+    "name": "Save & Edit Button",
+    "folder": "save-and-edit-button",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-batch-filters",
+    "name": "Saved Search Batch Filters",
+    "folder": "saved-search-batch-filters",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-draft-editor",
+    "name": "Saved Search Draft Editor",
+    "folder": "saved-search-draft-editor",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-exporter",
+    "name": "Saved Search Exporter",
+    "folder": "saved-search-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "saved-search-filter-permalinks",
+    "name": "Saved Search Filter Permalinks",
+    "folder": "saved-search-filter-permalinks",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-formula-debugger",
+    "name": "Saved Search Formula Debugger",
+    "folder": "saved-search-formula-debugger",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-native-actions",
+    "name": "Saved Search Native Actions",
+    "folder": "saved-search-native-actions",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-split-view",
+    "name": "Saved Search Split View (Consolidé)",
+    "folder": "saved-search-split-view",
+    "isAbsorbed": true,
+    "absorbedBy": "in-search-preview",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "saved-search-summary-mass-setter",
+    "name": "`saved-search-summary-mass-setter`",
+    "folder": "saved-search-summary-mass-setter",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "saved-search-templates",
+    "name": "Saved Search Templates (Consolidé)",
+    "folder": "saved-search-templates",
+    "isAbsorbed": true,
+    "absorbedBy": "saved-search-exporter",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "script-analyzer-lite",
+    "name": "Script Analyzer Lite",
+    "folder": "script-analyzer-lite",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-auto-name",
+    "name": "Script Auto-Name",
+    "folder": "script-auto-name",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "script-concurrency-heatmap",
+    "name": "Script Concurrency Heatmap",
+    "folder": "script-concurrency-heatmap",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-debugger-enhancer",
+    "name": "Script Debugger 2.1 Enhancer",
+    "folder": "script-debugger-enhancer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-deployment-summary",
+    "name": "Script Deployment Summary",
+    "folder": "script-deployment-summary",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-deployment-url-helper",
+    "name": "Script Deployment URL Helper",
+    "folder": "script-deployment-url-helper",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-editor-new-tab",
+    "name": "Script Editor New Tab",
+    "folder": "script-editor-new-tab",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-execution-log-shortcut",
+    "name": "Script Execution Log Shortcut",
+    "folder": "script-execution-log-shortcut",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-file-lab",
+    "name": "Script File Lab",
+    "folder": "script-file-lab",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "script-id-auditor",
+    "name": "Script ID Auditor",
+    "folder": "script-id-auditor",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-log-exporter",
+    "name": "Script Log Exporter",
+    "folder": "script-log-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-log-live-mode",
+    "name": "Script Log Live Mode",
+    "folder": "script-log-live-mode",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-log-viewer-ui",
+    "name": "Script Execution Logs",
+    "folder": "script-log-viewer-ui",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-note-range-sticky-control",
+    "name": "Script Note Range Sticky Control",
+    "folder": "script-note-range-sticky-control",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-notes-formatter",
+    "name": "Script Notes Formatter",
+    "folder": "script-notes-formatter",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-performance-analyser",
+    "name": "Script Performance Analyser",
+    "folder": "script-performance-analyser",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "script-upload",
+    "name": "Script Upload (Consolidé)",
+    "folder": "script-upload",
+    "isAbsorbed": true,
+    "absorbedBy": "script-file-lab",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "script-workspace-helper",
+    "name": "Script Workspace Helper",
+    "folder": "script-workspace-helper",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "search-formula-autocomplete",
+    "name": "Search Formula Autocomplete",
+    "folder": "search-formula-autocomplete",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "saved-searches",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "search-result-column-inspector",
+    "name": "Search Result Column Inspector",
+    "folder": "search-result-column-inspector",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "search-result-exporter",
+    "name": "Search Result Multi-format Exporter",
+    "folder": "search-result-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "session-browser-studio",
+    "name": "Session Browser Studio",
+    "folder": "session-browser-studio",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "session-health-diagnostics",
+    "name": "Session Health Diagnostics",
+    "folder": "session-health-diagnostics",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "session-redirect-recovery",
+    "name": "Session Redirect Recovery",
+    "folder": "session-redirect-recovery",
+    "isAbsorbed": false,
+    "surface": "unknown",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "session-timeout-notice",
+    "name": "Session Timeout Notice",
+    "folder": "session-timeout-notice",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "set-preferences-finder",
+    "name": "Set Preferences Finder",
+    "folder": "set-preferences-finder",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "smaller-dropdown-options",
+    "name": "Smaller Dropdown Options (Consolidé)",
+    "folder": "smaller-dropdown-options",
+    "isAbsorbed": true,
+    "absorbedBy": "fixed-sublist-headers",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "smaller-navigation-options",
+    "name": "Smaller Navigation Options (Consolidé)",
+    "folder": "smaller-navigation-options",
+    "isAbsorbed": true,
+    "absorbedBy": "fixed-sublist-headers",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "smaller-sublist-headers",
+    "name": "Smaller Sublist Headers (Consolidé)",
+    "folder": "smaller-sublist-headers",
+    "isAbsorbed": true,
+    "absorbedBy": "fixed-sublist-headers",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "smart-record-permalink-copy",
+    "name": "Smart Record Permalink Copy",
+    "folder": "smart-record-permalink-copy",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "snippet-library",
+    "name": "Snippet Library",
+    "folder": "snippet-library",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "soap-log-modal-viewer",
+    "name": "`soap-log-modal-viewer`",
+    "folder": "soap-log-modal-viewer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "split-view-shell",
+    "name": "Split View Shell",
+    "folder": "split-view-shell",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "status-page-auto-refresh",
+    "name": "Status Page Auto-Refresh",
+    "folder": "status-page-auto-refresh",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "stock-lens-hover",
+    "name": "Stock Lens Hover",
+    "folder": "stock-lens-hover",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "sublist-line-numbers",
+    "name": "Sublist Line Numbers",
+    "folder": "sublist-line-numbers",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "limited",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "sublist-pagination-enhancer",
+    "name": "Sublist Pagination Enhancer",
+    "folder": "sublist-pagination-enhancer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "ui-enhancements",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "sublist-shift-range-select",
+    "name": "Sublist Shift Range Select",
+    "folder": "sublist-shift-range-select",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "write",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "sublist-workbench",
+    "name": "Sublist Workbench",
+    "folder": "sublist-workbench",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "limited"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suite-runner-gated",
+    "name": "Suite Runner (Gated)",
+    "folder": "suite-runner-gated",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "debug",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "suitelet-actions",
+    "name": "Suitelet Actions (Consolidé)",
+    "folder": "suitelet-actions",
+    "isAbsorbed": true,
+    "absorbedBy": "suitelet-context-panel",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "not-applicable",
+      "redwood": "not-applicable",
+      "next": "not-applicable"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "suitelet-context-panel",
+    "name": "Suitelet Context Panel",
+    "folder": "suitelet-context-panel",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "suitelet-forge-scaffold",
+    "name": "Suitelet Forge Scaffold",
+    "folder": "suitelet-forge-scaffold",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suiteql-query-visualizer",
+    "name": "SuiteQL Query Visualizer",
+    "folder": "suiteql-query-visualizer",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suiteql-schema-explorer-lite",
+    "name": "SuiteQL Schema Explorer Lite",
+    "folder": "suiteql-schema-explorer-lite",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suiteql-scratchpad-readonly",
+    "name": "SuiteQL Scratchpad Readonly",
+    "folder": "suiteql-scratchpad-readonly",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suitescript-content-search",
+    "name": "SuiteScript Content Search",
+    "folder": "suitescript-content-search",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suitescript-converter",
+    "name": "SuiteScript Converter",
+    "folder": "suitescript-converter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suitescript-module-navigator",
+    "name": "SuiteScript Module Navigator",
+    "folder": "suitescript-module-navigator",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "suitescript-repl-studio",
+    "name": "SuiteScript REPL Studio",
+    "folder": "suitescript-repl-studio",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "debug",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "suitescript-visible-file-search",
+    "name": "SuiteScript File Search",
+    "folder": "suitescript-visible-file-search",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "system-notes-exporter",
+    "name": "System Notes Exporter",
+    "folder": "system-notes-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "record-viewing",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "system-notes-live-filter",
+    "name": "System Notes Live Filter",
+    "folder": "system-notes-live-filter",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "tab-grouping",
+    "name": "Tab Grouping",
+    "folder": "tab-grouping",
+    "isAbsorbed": false,
+    "surface": "unknown",
+    "type": "auto",
+    "groupKey": "navigation",
+    "riskLevel": "session",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "text-enhance-toolbar-detacher",
+    "name": "Text Enhance Toolbar Detacher",
+    "folder": "text-enhance-toolbar-detacher",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "three-way-match-helper",
+    "name": "Three-Way Match Helper",
+    "folder": "three-way-match-helper",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "time-entry-textarea-expander",
+    "name": "Time Entry Textarea Expander",
+    "folder": "time-entry-textarea-expander",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "timesheet-utilisation-helper",
+    "name": "`timesheet-utilisation-helper`",
+    "folder": "timesheet-utilisation-helper",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "qol",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "transaction-journey-map",
+    "name": "Transaction Journey Map",
+    "folder": "transaction-journey-map",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "destructive",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": true,
+    "humanVerifyReason": "Sensitive operations require a separate approved synthetic/write test plan."
+  },
+  {
+    "id": "turbo-mode",
+    "name": "Turbo Mode",
+    "folder": "turbo-mode",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "manual",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "url-context-tools",
+    "name": "URL Context Tools",
+    "folder": "url-context-tools",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "navigation",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "supported",
+      "next": "supported"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "visible-table-exporter",
+    "name": "Visible Table Exporter",
+    "folder": "visible-table-exporter",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "saved-searches",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "wf-coloured-transitions",
+    "name": "Workflow Coloured Transitions (Consolidé)",
+    "folder": "wf-coloured-transitions",
+    "isAbsorbed": true,
+    "absorbedBy": "workflow-field-finder",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "work-order-shortage-radar",
+    "name": "Work Order Shortage Radar",
+    "folder": "work-order-shortage-radar",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-editing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "workflow",
+    "name": "Workflow Helper (Consolidé)",
+    "folder": "workflow",
+    "isAbsorbed": true,
+    "absorbedBy": "workflow-field-finder",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "record-viewing",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "workflow-documentation-generator",
+    "name": "Workflow Documentation Generator",
+    "folder": "workflow-documentation-generator",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "manual",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "workflow-field-finder",
+    "name": "Workflow Field Finder",
+    "folder": "workflow-field-finder",
+    "isAbsorbed": false,
+    "surface": "launcher",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "export",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "workflow-panel-resizer",
+    "name": "Workflow Panel Resizer",
+    "folder": "workflow-panel-resizer",
+    "isAbsorbed": false,
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "qol",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "supported",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  },
+  {
+    "id": "workflow-searcher",
+    "name": "Workflow Searcher (Consolidé)",
+    "folder": "workflow-searcher",
+    "isAbsorbed": true,
+    "absorbedBy": "workflow-field-finder",
+    "surface": "inline",
+    "type": "auto",
+    "groupKey": "developer-tools",
+    "riskLevel": "read",
+    "declaredUiSupport": {
+      "classic": "needs-uat",
+      "redwood": "needs-uat",
+      "next": "needs-uat"
+    },
+    "verdict": {
+      "classic": "not-run",
+      "redwood": "not-run",
+      "next": "not-run"
+    },
+    "executionEvidence": [],
+    "qualificationScope": "not-evaluated",
+    "domFamily": "Not evaluated",
+    "nextBehavior": "Not executed; inspect the actual Next document during UAT.",
+    "selectors": [],
+    "anchors": [],
+    "humanVerify": false,
+    "humanVerifyReason": ""
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "basis": "Initial platform pilot: Chrome/Firefox background 604632 bytes; locale/shared chunk 694915 bytes; Options 340068 bytes; content bootstrap 5249 bytes. Limits leave explicit migration headroom, not an assertion of runtime performance.",
+  "budgets": {
+    "content script": 65536,
+    "help content script": 262144,
+    "background": 786432,
+    "shared chunk": 1048576,
+    "options chunk": 524288,
+    "module chunk": 262144
+  }
+}

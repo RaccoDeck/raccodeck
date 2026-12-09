@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><title>Synthetic native Next density fixture</title></head>
+<body data-page-theme="next">
+  <!-- Synthetic light DOM. Does not load JET or prove native NetSuite rendering. -->
+  <header><nav data-widget="Navigation"><button role="tab">Transactions</button></nav>
+    <div data-automation-id="header-actions"><button type="button">Actions</button></div>
+    <oj-form-layout id="header-layout"></oj-form-layout>
+  </header>
+  <main>
+    <oj-form-layout id="record-layout">
+      <label for="memo">Memo</label><oj-input-text><input id="memo" value="Unchanged native value"></oj-input-text>
+      <p role="alert">A native validation message</p>
+    </oj-form-layout>
+    <oj-table id="lines"><table><caption>Visible lines</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">Quantity</th></tr></thead>
+      <tbody><tr><td class="oj-table-data-cell">Widget</td><td class="oj-table-data-cell">2</td></tr></tbody>
+    </table></oj-table>
+    <div role="dialog"><oj-form-layout id="dialog-layout"></oj-form-layout></div>
+    <div data-nsp-shadow-surface="other-module"><oj-form-layout id="injected-layout"></oj-form-layout></div>
+    <table id="ordinary-table"><tbody><tr><td class="oj-table-data-cell">Unrelated</td></tr></tbody></table>
+  </main>
+</body></html>

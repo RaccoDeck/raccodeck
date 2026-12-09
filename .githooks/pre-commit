@@ -1,0 +1,4 @@
+#!/bin/sh
+# Private detector data must be configured locally; it is never part of Git.
+node tools/check-shareable-content.mjs || exit 1
+node tools/check-owner-identity.mjs --index

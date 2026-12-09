@@ -1,0 +1,3 @@
+#!/bin/sh
+echo 'Push blocked: publication requires a verified shareable snapshot and project-controlled authentication.' >&2
+exit 1

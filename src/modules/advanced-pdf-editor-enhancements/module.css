@@ -1,0 +1,73 @@
+/* Floating Buttons */
+#nsp-floating-pdf-buttons {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 10; /* Z_INDEX.panel: NetSuite menus must remain above this toolbar. */
+  display: flex;
+  gap: 10px;
+  background: var(--nsp-bg, #fff);
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  border: 1px solid var(--nsp-border, #ccc);
+}
+
+.nsp-pdf-button {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  background: #f0f0f0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.nsp-pdf-button:hover {
+  background: #e0e0e0;
+}
+
+/* Toggles */
+.nsp-pdf-preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 12px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #333;
+}
+.nsp-pdf-preview-toggle input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* Layout */
+#nsp-side-preview-container {
+  display: none;
+  vertical-align: top;
+  border-left: 2px solid #ccc;
+  box-sizing: border-box;
+}
+#nsp-side-preview-iframe {
+  width: 100%;
+  border: none;
+}
+.is-sticky {
+  position: fixed;
+  top: 0;
+}
+
+/* Loading Overlay */
+#nsp-preview-loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255,255,255,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  color: #666;
+  z-index: 10;
+}

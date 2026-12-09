@@ -1,0 +1,123 @@
+.nsp-wf-search-btn {
+  margin-left: 8px;
+}
+
+#nsp-wf-search-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 600px;
+  max-width: 90vw;
+  max-height: 80vh;
+  background-color: var(--nsp-theme-surface, #ffffff);
+  border: 1px solid var(--nsp-theme-border, #cccccc);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 30; /* Z_INDEX.modal */
+  display: flex;
+  flex-direction: column;
+  border-radius: 4px;
+  font-family: Arial, sans-serif;
+  color: var(--nsp-theme-text, #333333);
+}
+
+#nsp-wf-search-header {
+  background-color: var(--nsp-theme-surface-2, #f5f5f5);
+  border-bottom: 1px solid var(--nsp-theme-border, #cccccc);
+  padding: 12px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#nsp-wf-search-close {
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: var(--nsp-theme-muted, #888888);
+}
+
+#nsp-wf-search-close:hover {
+  color: var(--nsp-theme-text, #333333);
+}
+
+#nsp-wf-search-input-container {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--nsp-theme-border, #cccccc);
+}
+
+#nsp-wf-search-input {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--nsp-theme-border, #cccccc);
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+#nsp-wf-search-results {
+  padding: 12px 16px;
+  overflow-y: auto;
+  flex-grow: 1;
+}
+
+.nsp-wf-result-item {
+  padding: 8px;
+  border-bottom: 1px solid var(--nsp-theme-border, #eeeeee);
+}
+
+.nsp-wf-result-item:last-child {
+  border-bottom: none;
+}
+
+.nsp-wf-result-type {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--nsp-theme-muted, #777777);
+  margin-bottom: 4px;
+}
+
+.nsp-wf-result-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--nsp-theme-link, #005599);
+  text-decoration: none;
+  display: block;
+}
+
+.nsp-wf-result-title:hover {
+  text-decoration: underline;
+}
+
+.nsp-wf-result-details {
+  font-size: 12px;
+  color: var(--nsp-theme-text, #444444);
+  margin-top: 4px;
+}
+
+#nsp-wf-progress-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  background: var(--nsp-theme-surface, #ffffff);
+  border: 1px solid var(--nsp-theme-border, #cccccc);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  z-index: 31; /* Z_INDEX.modal + 1 */
+  padding: 20px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+#nsp-wf-progress-text {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+#nsp-wf-progress-bar {
+  width: 100%;
+}

@@ -1,0 +1,31 @@
+import type { ModuleManifest } from '../../core/feature-contract';
+import { NETSUITE_MATCH_PATTERNS } from '../../core/netsuite/hosts';
+import { moduleContributors } from './module.contributors';
+export const nextServiceConfigJsonManifest: ModuleManifest = {
+  experimental: false,
+  groupKey: 'record-editing',
+  iconKey: 'braces',
+  keywords: ['nextservice', 'fsm', 'field service', 'configuration', 'json', 'visual editor', 'portable'],
+  recommended: false,
+  surface: 'launcher',
+  requiredFeatureIds: ['command-palette'],
+  id: 'nextservice-config-json',
+  version: '0.3.1',
+  author: 'RaccoDeck maintainers',
+  contributors: moduleContributors,
+  license: 'MIT',
+  nameKey: 'featureNextServiceConfigJsonName',
+  descriptionKey: 'featureNextServiceConfigJsonDescription',
+  categoryKey: 'categoryDevTools',
+  pack: 'record-fields',
+  type: 'manual',
+  runtime: 'content',
+  defaultEnabled: false,
+  riskLevel: 'write',
+  netSuiteApis: ['dom', 'url', 'page-context', 'N/record', 'N/search', 'N/runtime', 'N/currentRecord', 'N/query', 'N/url'],
+  uiSupport: { classic: 'supported', redwood: 'needs-uat', next: 'needs-uat' },
+  requiredUiCapabilities: ['content-document'],
+  browserSupport: { chromium: true, firefox: true, safari: false },
+  cleanupRequired: true,
+  matchPatterns: NETSUITE_MATCH_PATTERNS,
+};

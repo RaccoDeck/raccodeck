@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">RaccoDeck monochrome mark</title>
+  <desc id="desc">A single-color Moebius-inspired loop and enhancement sparkle, intended to inherit the current text color.</desc>
+  <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M512 552C405 382 230 398 230 552C230 706 405 722 512 552C619 382 794 398 794 552C794 706 619 722 512 552"
+      stroke-width="138"/>
+    <path d="M358 690C438 644 482 596 512 552C546 502 594 424 664 394"
+      stroke-width="86"/>
+    <path d="M358 400C434 406 482 468 512 552C546 646 594 692 664 694"
+      stroke-width="86"/>
+  </g>
+  <path d="M802 162C820 248 848 276 934 294C848 312 820 340 802 426C784 340 756 312 670 294C756 276 784 248 802 162Z" fill="currentColor"/>
+</svg>

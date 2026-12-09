@@ -1,0 +1,11 @@
+<head><title>Existing sales order — synthetic fixture</title></head>
+<body data-page-theme="classic">
+  <div class="uir-page-title"><span class="title">Sales Order #SO-FIXTURE</span></div>
+  <form id="main_form" action="/app/accounting/transactions/salesord.nl">
+    <input type="hidden" name="id" value="42">
+    <label for="memo">Memo</label><input id="memo" name="memo" value="Unsaved draft">
+    <input id="_cancel" type="button" value="Cancel" onclick=" /* original native cancel handler */ ">
+    <button id="secondary_cancel" type="button" onclick="/* original secondary handler */"><span>Cancel</span></button>
+    <button id="submitter" type="submit">Save</button>
+  </form>
+</body>

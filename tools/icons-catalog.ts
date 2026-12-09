@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { Window } from 'happy-dom';
+import { parseNativeIconSprite } from '../src/core/icons/native-icon-catalog';
+
+const inputIndex = process.argv.indexOf('--input');
+if (inputIndex < 0 || !process.argv[inputIndex + 1]) throw new Error('Usage: npm run icons:catalog -- --input <sprite.svg> [--output <report.html>]');
+const input = path.resolve(process.argv[inputIndex + 1]);
+const outputIndex = process.argv.indexOf('--output');
+const output = path.resolve(outputIndex >= 0 ? process.argv[outputIndex + 1] : path.join('scratch', 'icons-catalog.html'));
+const window = new Window();
+Object.assign(globalThis, { DOMParser: window.DOMParser });
+const geometry = parseNativeIconSprite(fs.readFileSync(input, 'utf8'));
+if (!geometry) throw new Error('The sprite did not meet the production safety contract. No geometry was written.');
+const entries = Object.entries(geometry).sort(([left], [right]) => left.localeCompare(right));
+const rows = entries.map(([id, nodes]) => `<article><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${nodes.map(([tag, attrs]) => `<${tag} ${Object.entries(attrs).map(([key, value]) => `${key}="${value.replace(/"/g, '&quot;')}"`).join(' ')} />`).join('')}</svg><code>${id}</code><small>${nodes.length} node(s)</small></article>`).join('');
+const html = `<!doctype html><meta charset="utf-8"><title>NetSuite SVG icon catalogue</title><style>body{font:14px system-ui;margin:24px;color:#172b4d}input{padding:8px;width:min(460px,100%)}main{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}article{border:1px solid #d5dce5;border-radius:6px;padding:12px;display:grid;gap:8px}svg{width:24px;height:24px}small{color:#5e6c84}</style><h1>Observed native icon catalogue</h1><p>${entries.length} validated symbols. This report is local and contains no source URL, account, or role information.</p><input placeholder="Search identifiers" oninput="for(const a of document.querySelectorAll('article'))a.hidden=!a.textContent.toLowerCase().includes(this.value.toLowerCase())"><main>${rows}</main>`;
+fs.mkdirSync(path.dirname(output), { recursive: true });
+fs.writeFileSync(output, html, 'utf8');
+process.stdout.write(`Wrote ${entries.length} validated icon previews to ${output}\n`);

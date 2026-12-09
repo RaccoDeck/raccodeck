@@ -1,0 +1,61 @@
+import type { ModuleManifest } from '../../core/feature-contract';
+import { moduleContributors } from './module.contributors';
+import { NETSUITE_MATCH_PATTERNS } from '../../core/netsuite/hosts';
+
+export const accountBadgeColorsManifest: ModuleManifest = {
+  experimental: true,
+  groupKey: 'navigation',
+  iconKey: 'paintbrush',
+  keywords: ["account-badge-colors","navigation","categoryNavigation"],
+  recommended: false,
+  surface: 'inline',
+  requiredFeatureIds: [],
+  id: 'account-badge-colors',
+  version: '0.1.0',
+  author: 'RaccoDeck maintainers',
+  contributors: moduleContributors,
+  license: 'MIT',
+  nameKey: 'featureAccountBadgeColorsName',
+  descriptionKey: 'featureAccountBadgeColorsDescription',
+  categoryKey: 'categoryNavigation',
+  pack: 'navigation',
+  type: 'auto',
+  runtime: 'content',
+  uiIsolation: 'native-bridge',
+  nativeImportantBudget: 12,
+  nativeImportantJustification: 'Overrides NetSuite badge palette tokens on explicitly marked environment badges.',
+  riskLevel: 'read',
+  netSuiteApis: ['dom', 'url'],
+  browserSupport: { chromium: true, firefox: true, safari: false },
+  cleanupRequired: true,
+  matchPatterns: NETSUITE_MATCH_PATTERNS,
+  uiSupport: { classic: 'supported', redwood: 'supported', next: 'supported' },
+  requiredUiCapabilities: ['host-document'],
+  defaultEnabled: false,
+  settings: [
+  {
+    key: 'applyToProd',
+    labelKey: 'settingApplyToProdLabel',
+    control: 'toggle',
+    defaultValue: true,
+  },
+  {
+    key: 'applyToSb',
+    labelKey: 'settingApplyToSbLabel',
+    control: 'toggle',
+    defaultValue: true,
+  },
+  {
+    key: 'applyToRp',
+    labelKey: 'settingApplyToRpLabel',
+    control: 'toggle',
+    defaultValue: true,
+  },
+  {
+    key: 'applyToTstdrv',
+    labelKey: 'settingApplyToTstdrvLabel',
+    control: 'toggle',
+    defaultValue: true,
+  },
+] as const,
+};

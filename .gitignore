@@ -1,0 +1,120 @@
+node_modules/
+.output/
+.wxt/
+dist/
+.vercel/
+/coverage/
+*.log
+*.zip
+.env
+.env.*
+
+# Local/private collaboration notes, outreach plans, and evidence packets.
+# Keep source-of-truth docs tracked; put "between us" material under these paths.
+/tools/reference-extensions/
+/docs/private/
+/docs/local/
+/docs/ai/
+/docs/private/
+/docs/coverage/
+/docs/uat/
+/docs/scratch/
+/docs/evidence/
+/docs/similarity/
+/docs/outreach-private/
+/docs/**/*.private.md
+/docs/**/*.local.md
+
+# Local workspace notes, one-off codemods, and raw UAT material.  These stay
+# available to maintainers without entering the repository history.
+/.local/
+/.codex-local/
+
+# Previously tracked local planning/UAT artifacts that should stay private.
+/docs/GITHUB_BOOTSTRAP_PLAN.md
+/docs/INTERNAL_TEST_RELEASE.md
+/docs/MIGRATION_ROADMAP.md
+/docs/uat/2026-05-17-*.md
+/docs/uat/index.html
+/docs/uat/guides/COVERAGE.md
+/docs/uat/guides/REDWOOD_UX_REVIEW.md
+/docs/uat/screenshots/
+
+# Local dated planning notes and raw UAT visual evidence are useful locally but
+# do not belong in the public Git history.
+/goals*.md
+# All internal goal and planning notes remain local, even when sanitized.
+/docs/uat/*.png
+/docs/uat/*.svg
+scratch/
+
+# Personal Obsidian vault preferences; Markdown documentation remains tracked.
+/docs/.obsidian/
+
+# Internal project documentation and agent tooling are never publication inputs.
+/AGENTS.md
+/SUIVI.md
+/goals*.md
+/.agents/
+/.codex/
+/docs/agent-memory/
+/docs/superpowers/
+/docs/qualification/
+/docs/prototypes/
+/tools/agent-workflow/
+/tools/download-extension.mjs
+/tools/fix_bridge_tests.mjs
+/tools/fix_bridge_tests_v3.mjs
+/tools/fix_tests.mjs
+/tools/fix_tests2.mjs
+/tools/inspect-live-browser.mjs
+/tools/migrate-legacy.cjs
+/tools/migrate_entries.mjs
+/tools/mine-all-reference-extensions.mjs
+/tools/taas-visual-inspector.mjs
+/tools/temp_extract.mjs
+/scripts/ai-status.cmd
+/scripts/ai-status.ps1
+/scripts/migrate-groups.cjs
+/src/modules/nextservice-config-json/UAT.md
+
+# Shareable documentation allowlist (config/shareable-content.json).
+/docs/**
+!/docs/guides/
+!/docs/templates/
+!/docs/templates/module/
+!/docs/uat/
+!/docs/ANCHOR_CATALOG.md
+!/docs/ARCHITECTURE.md
+!/docs/BROWSER_QUALIFICATION.md
+!/docs/BROWSER_SUPPORT.md
+!/docs/CHROME_PORTABLE_PACKAGE.md
+!/docs/CHROME_WEB_STORE_METADATA.md
+!/docs/CONTRIBUTING_DOCS_AND_UAT.md
+!/docs/MAINTAINERS.md
+!/docs/MODULE_GUIDELINES.md
+!/docs/MODULE_SCAFFOLDER.md
+!/docs/MODULE_SETTINGS_VERSIONING.md
+!/docs/NETSUITE_INJECTION_AND_DOM_COOKBOOK.md
+!/docs/PARTICIPATE.md
+!/docs/PLATFORM_CHARTER.md
+!/docs/PLATFORM_CONTRACTS.md
+!/docs/PLATFORM_INVENTORY.md
+!/docs/PLATFORM_QUALIFICATION.md
+!/docs/RELEASE.md
+!/docs/SHARING_POLICY.md
+!/docs/SPONSORSHIP.md
+!/docs/STANDARDIZATION_COVERAGE.md
+!/docs/UAT_EXHAUSTIVE_3_MODES.md
+!/docs/UAT_MATRIX.md
+!/docs/UI_KIT.md
+!/docs/guides/CHROME_PORTABLE_GUIDE.md
+!/docs/guides/inline-ui-qol.md
+!/docs/guides/navigation-platform-role.md
+!/docs/guides/record-fields.md
+!/docs/guides/scripts-admin-files.md
+!/docs/guides/search-export-suiteql.md
+!/docs/icon-clean-room.md
+!/docs/templates/module/README.md
+!/docs/uat-exhaustive-3-modes.json
+!/docs/uat/ui-compatibility-matrix.md

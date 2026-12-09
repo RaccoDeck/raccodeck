@@ -1,0 +1,25 @@
+<nsResponse>
+  <record recordType="salesorder" id="123" fields="tranid,entity,memo,wfPI,nsapiCT">
+    <tranid>SO123</tranid>
+    <entity>Acme Customer</entity>
+    <machine name="item" fields="item,quantity,description,inventorydetail">
+      <line>
+        <item>456</item>
+        <quantity>2</quantity>
+        <description>null</description>
+        <inventorydetail>999</inventorydetail>
+      </line>
+      <line>
+        <item>789</item>
+        <quantity>1</quantity>
+      </line>
+    </machine>
+    <machine name="expense" fields="account,amount,memo">
+      <line>
+        <account>6210</account>
+        <amount>42.00</amount>
+        <memo>Office visit</memo>
+      </line>
+    </machine>
+  </record>
+</nsResponse>

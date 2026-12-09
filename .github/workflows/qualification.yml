@@ -1,0 +1,117 @@
+name: Milestone qualification
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run modules:check
+      - run: npm run docs:check
+      - run: npm run platform:check
+      - run: npm run platform:inventory:check
+      - run: npm run platform:boundaries
+      - run: npm run anchors:catalog:check
+      - run: npm run standardization:check
+      - run: npm run uat:ui-matrix:check
+      - run: npm run compile
+      - run: npm run scan:conflicts:check
+      - run: npm test
+      - run: npm run build:matrix
+      - run: npm run build:verify
+
+  coverage:
+    name: coverage ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:coverage
+      - run: npm run coverage:check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unit-coverage
+          path: coverage/unit/
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    name: package and real-browser validation
+    needs: [verify, coverage, audit]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run package:check
+      - run: npx playwright install chromium
+      - run: npm run test:browser:chrome
+      - run: npm run test:browser:firefox
+      - run: npm run test:browser:chrome -- --profile internal-staging
+      - run: npm run test:browser:firefox -- --profile internal-staging
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-qualification
+          path: .local/qualification/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-packages
+          path: .output/packages/*.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  audit:
+    name: production dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run audit:ci
+
+  supply-chain:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: ./.github/workflows/supply-chain.yml

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc">
+  <title id="title">Sanitized guided UAT checklist screenshot</title>
+  <desc id="desc">A redacted UAT checklist showing everyday use, prerequisites, pass criteria, fail signals, and screenshot evidence slots.</desc>
+  <rect width="960" height="540" fill="#f5f7fb"/>
+  <rect x="36" y="34" width="888" height="472" rx="8" fill="#ffffff" stroke="#d8dee9"/>
+  <rect x="36" y="34" width="888" height="58" rx="8" fill="#243b5a"/>
+  <text x="66" y="70" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#ffffff">Everyday Guide &amp; Guided UAT</text>
+  <rect x="66" y="124" width="260" height="334" rx="8" fill="#f9fafc" stroke="#d8dee9"/>
+  <text x="90" y="156" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#1f2937">Feature guide list</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#344054">
+    <rect x="90" y="180" width="210" height="28" rx="5" fill="#e8f2fc" stroke="#c9d8ea"/>
+    <text x="102" y="199">Command Center</text>
+    <rect x="90" y="222" width="210" height="28" rx="5" fill="#ffffff" stroke="#d8dee9"/>
+    <text x="102" y="241">Record Inspector</text>
+    <rect x="90" y="264" width="210" height="28" rx="5" fill="#ffffff" stroke="#d8dee9"/>
+    <text x="102" y="283">Saved Search Exporter</text>
+    <rect x="90" y="306" width="210" height="28" rx="5" fill="#ffffff" stroke="#d8dee9"/>
+    <text x="102" y="325">Multiselect Resizer</text>
+  </g>
+  <rect x="356" y="124" width="512" height="334" rx="8" fill="#ffffff" stroke="#d8dee9"/>
+  <text x="384" y="158" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="700" fill="#1f2937">Record Inspector</text>
+  <text x="384" y="181" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#667085">read / launcher / no writes</text>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#344054">
+    <text x="384" y="220" font-weight="700">Everyday use</text>
+    <circle cx="390" cy="246" r="5" fill="#1f8f55"/>
+    <text x="408" y="250">Open Command Center and select the feature.</text>
+    <circle cx="390" cy="274" r="5" fill="#1f8f55"/>
+    <text x="408" y="278">Inspect visible fields and sublists only.</text>
+    <text x="384" y="318" font-weight="700">Guided UAT</text>
+    <circle cx="390" cy="344" r="5" fill="#2769aa"/>
+    <text x="408" y="348">Test Classic and Redwood on demo records.</text>
+    <circle cx="390" cy="372" r="5" fill="#2769aa"/>
+    <text x="408" y="376">Capture sanitized evidence slots.</text>
+    <circle cx="390" cy="400" r="5" fill="#a15c07"/>
+    <text x="408" y="404">Record pass/fail and cleanup result.</text>
+  </g>
+  <rect x="662" y="324" width="170" height="82" rx="8" fill="#fff6df" stroke="#f7d68a"/>
+  <text x="682" y="352" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" fill="#a15c07">No PHI / PII</text>
+  <text x="682" y="376" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#667085">Crop or redact record</text>
+  <text x="682" y="394" font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#667085">names, amounts, URLs.</text>
+</svg>

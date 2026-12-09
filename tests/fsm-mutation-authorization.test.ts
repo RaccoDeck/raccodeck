@@ -1,0 +1,72 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+const mocks = vi.hoisted(() => ({ get: vi.fn(), session: {} as Record<string, unknown>, durable: {} as Record<string, unknown>, execute: vi.fn() }));
+const browserMock = vi.hoisted(() => ({ runtime: { id: 'extension-id' }, storage: { local: { get: mocks.get, set: vi.fn(async (value: object) => Object.assign(mocks.durable, value)), remove: vi.fn(async (keys: string | string[]) => { (Array.isArray(keys) ? keys : [keys]).forEach((key) => { delete mocks.durable[key]; }); }) }, session: { get: vi.fn(async (key: string) => ({ [key]: mocks.session[key] })), set: vi.fn(async (value: object) => Object.assign(mocks.session, value)), remove: vi.fn(async (key: string) => { delete mocks.session[key]; }) } }, userScripts: { execute: mocks.execute as typeof mocks.execute | undefined } }));
+vi.mock('wxt/browser', () => ({ browser: browserMock }));
+import { getFsmMutationAuthorizationError } from '../src/core/page-bridge/fsm-mutation-authorization';
+import { runPageWriteOperationInBackground } from '../src/core/page-bridge/page-write-background';
+import { createHighRiskAuditEntryV2 } from '../src/core/storage/high-risk-audit';
+import { fsmMutationPayloadHash, type FsmMutationOperation } from '../src/core/page-bridge/fsm-mutation-contract';
+import { sha256AuditHash } from '../src/core/security/hash';
+import { PAGE_WRITE_OPERATION_REQUEST, PAGE_WRITE_OPERATION_SOURCE } from '../src/core/messaging/page-write-operations';
+let operation: FsmMutationOperation; let state: Record<string, any>;
+beforeEach(() => {
+  mocks.session = {}; mocks.durable = {}; vi.clearAllMocks(); browserMock.userScripts.execute = mocks.execute;
+  operation = { kind: 'fsmConfigurationCreateVersion', operationId: '12345678-1234-4123-8123-123456789abc', context: { accountId: '12345', roleId: '3' }, url: 'https://12345.app.netsuite.com/app/center/card.nl', expected: { id: '7', name: 'Base', externalId: '', isInactive: false, sourceHash: sha256AuditHash('{}') }, source: '{}', version: { name: 'v2', externalId: 'raccodeck:fsm:v1:7:version:2:source:7' }, audit: { intentId: 'intent-fsm', payloadHash: '' } };
+  operation.audit.payloadHash = fsmMutationPayloadHash(operation);
+  operation.native = { phase: 'execute', leaseId: 'nsp_fsm_' + 'a'.repeat(32), issuedAt: Date.now(), expiresAt: Date.now() + 1000 };
+  const intent = createHighRiskAuditEntryV2({ id: operation.audit.intentId, featureId: 'nextservice-config-json', actionId: operation.kind, operation: operation.kind, riskLevel: 'write', status: 'intent-recorded', pageUrl: operation.url, targetUrl: operation.url, role: '3', target: 'FSM record 7', result: 'Intent recorded.', safeguards: { backup: { hash: 'not-applicable', state: 'not-created' }, dryRun: false, payload: { hash: operation.audit.payloadHash as `sha256:${string}`, marker: `fsm:${operation.operationId}` } } });
+  state = { featureToggles: { 'nextservice-config-json': true }, highRiskAuditLog: [intent] }; mocks.get.mockImplementation(async () => ({ ...state, ...mocks.durable }));
+});
+afterEach(() => { vi.useRealTimers(); });
+describe('FSM durable audit authorization', () => {
+  it('reports a validated normal request rejected for stale page target as not dispatched', async () => {
+    const wrongPage = 'https://12345.app.netsuite.com/app/center/other.nl';
+    const response = await runPageWriteOperationInBackground({ type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_stale_page', pageUrl: operation.url, operation, timeoutMs: 1000 }, { id: 'extension-id', tab: { id: 7, url: wrongPage }, frameId: 0, url: wrongPage });
+    expect(response?.result).toMatchObject({ ok: true, data: { status: 'blocked', outcome: 'unchanged' } }); expect(mocks.execute).not.toHaveBeenCalled(); expect(mocks.durable['fsmMutationLockV1:12345']).toBeUndefined();
+  });
+  it('does not renew a queued command deadline after an earlier account operation', async () => {
+    vi.useFakeTimers(); let finish!: (value: any) => void;
+    mocks.execute.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const first = operation;
+    first.native!.expiresAt = Date.now() + 5000;
+    const second = { ...operation, operationId: '22345678-1234-4123-8123-123456789abc', audit: { ...operation.audit, intentId: 'intent-second' } } as FsmMutationOperation; second.audit.payloadHash = fsmMutationPayloadHash(second);
+    second.native = { ...first.native!, leaseId: 'nsp_fsm_' + 'b'.repeat(32), expiresAt: Date.now() + 1000 };
+    state.highRiskAuditLog.push({ ...state.highRiskAuditLog[0], id: 'intent-second', safeguards: { ...state.highRiskAuditLog[0].safeguards, payload: { hash: second.audit.payloadHash, marker: `fsm:${second.operationId}` } } });
+    const request = { type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_deadline', pageUrl: operation.url, operation, timeoutMs: 5000 };
+    const sender = { id: 'extension-id', tab: { id: 7, url: operation.url }, frameId: 0, url: operation.url };
+    const a = runPageWriteOperationInBackground(request, sender); await vi.waitFor(() => expect(finish).toBeTypeOf('function'));
+    const b = runPageWriteOperationInBackground({ ...request, operation: second, timeoutMs: 1000 }, { ...sender, tab: { ...sender.tab, id: 8 } });
+    await vi.advanceTimersByTimeAsync(1100);
+    finish([{ frameId: 0, result: { ok: true, data: { kind: first.kind, operationId: first.operationId, recordId: '7', status: 'blocked', outcome: 'unchanged', observed: [], message: 'No mutation' } } }]);
+    await a; const response = await b; expect(response?.result).toMatchObject({ ok: true, data: { status: 'blocked', outcome: 'unchanged' } }); expect(mocks.execute).toHaveBeenCalledOnce();
+  });
+  it('retains a real background timeout until a late receiver completion and read-only reconciliation', async () => {
+    vi.useFakeTimers(); let finish!: (value: any) => void;
+    mocks.execute.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    const request = { type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_late', pageUrl: operation.url, operation, timeoutMs: 1000 };
+    const sender = { id: 'extension-id', tab: { id: 7, url: operation.url }, frameId: 0, url: operation.url };
+    const response = runPageWriteOperationInBackground(request, sender);
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function')); await vi.advanceTimersByTimeAsync(1300);
+    expect((await response)?.result.ok).toBe(false); expect(mocks.durable['fsmMutationLockV1:12345']).toMatchObject({ executionFinished: false });
+    const data = { kind: operation.kind, operationId: operation.operationId, recordId: '7', status: 'partial', outcome: 'unknown', observed: [operation.expected], message: 'Stopped before creation' };
+    finish([{ frameId: 0, result: { ok: true, data } }]); await vi.waitFor(() => expect(mocks.durable['fsmMutationLockV1:12345']).toMatchObject({ executionFinished: true }));
+    mocks.execute.mockResolvedValueOnce([{ frameId: 0, result: { ok: true, data: { ...data, status: 'recovered', outcome: 'unchanged' } } }]);
+    operation.native = { ...operation.native!, issuedAt: Date.now(), expiresAt: Date.now() + 1000 };
+    expect((await runPageWriteOperationInBackground({ ...request, operation: { ...operation, recoverOnly: true } }, sender))?.result).toMatchObject({ ok: true, data: { status: 'recovered' } });
+    expect(mocks.durable['fsmMutationLockV1:12345']).toBeUndefined();
+  });
+  it('permits fixed read-only recovery from a new page on the same origin while preserving the original audit URL', async () => {
+    mocks.durable['fsmMutationLockV1:12345'] = { operationId: operation.operationId, payloadHash: operation.audit.payloadHash, auditId: operation.audit.intentId, accountId: '12345', startedAt: Date.now(), executionFinished: false };
+    mocks.execute.mockResolvedValueOnce([{ frameId: 0, result: { ok: true, data: { kind: operation.kind, operationId: operation.operationId, recordId: '7', status: 'unknown', outcome: 'unknown', observed: [], message: 'Not yet visible' } } }]);
+    const url = 'https://12345.app.netsuite.com/app/common/custom/custrecordentry.nl?id=7';
+    const response = await runPageWriteOperationInBackground({ type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_reopen', pageUrl: url, operation: { ...operation, recoverOnly: true }, timeoutMs: 1000 }, { id: 'extension-id', tab: { id: 7, url }, frameId: 0, url });
+    expect(response?.result.ok).toBe(true); expect(mocks.execute).toHaveBeenCalledOnce();
+  });
+  it('requires matching stored intent and rejects source edits after review', async () => { expect(await getFsmMutationAuthorizationError(operation, false)).toBeUndefined(); operation = { ...operation, source: '{"edit":true}' } as FsmMutationOperation; expect(await getFsmMutationAuthorizationError(operation, false)).toMatch(/hash/); });
+  it.each(['account', 'role', 'actionId', 'operation', 'pageUrl'])('rejects mismatched %s', async (field) => { state.highRiskAuditLog[0][field] = 'different'; expect(await getFsmMutationAuthorizationError(operation, false)).toBeTypeOf('string'); });
+  it('requires feature activation and durable readable storage', async () => { state.featureToggles['nextservice-config-json'] = false; expect(await getFsmMutationAuthorizationError(operation, false)).toMatch(/enabled/); mocks.get.mockRejectedValueOnce(Error('storage failed')); expect(await getFsmMutationAuthorizationError(operation, false)).toMatch(/verified/); });
+  it('rejects expired or duplicate intents and permits terminal recovery only with its matching lock', async () => { state.highRiskAuditLog[0].timestamp = new Date(Date.now() - 61_000).toISOString(); expect(await getFsmMutationAuthorizationError(operation, false)).toBeTypeOf('string'); state.highRiskAuditLog[0].status = 'timeout'; expect(await getFsmMutationAuthorizationError({ ...operation, recoverOnly: true }, false)).toBeTypeOf('string'); expect(await getFsmMutationAuthorizationError({ ...operation, recoverOnly: true }, true)).toBeUndefined(); state.highRiskAuditLog.push(state.highRiskAuditLog[0]); expect(await getFsmMutationAuthorizationError({ ...operation, recoverOnly: true }, true)).toBeTypeOf('string'); });
+  it('blocks missing intents before executing the real background entry with a known no-dispatch outcome', async () => { state.highRiskAuditLog = []; const response = await runPageWriteOperationInBackground({ type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_auth', pageUrl: operation.url, operation, timeoutMs: 1000 }, { id: 'extension-id', tab: { id: 7, url: operation.url }, frameId: 0, url: operation.url }); expect(response?.result).toMatchObject({ ok: true, data: { status: 'blocked', outcome: 'unchanged' } }); expect(mocks.execute).not.toHaveBeenCalled(); });
+  it('returns blocked unchanged for unavailable FSM execution without an unqueued Firefox fallback', async () => { browserMock.userScripts.execute = undefined; const response = await runPageWriteOperationInBackground({ type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_no_engine', pageUrl: operation.url, operation, timeoutMs: 1000 }, { id: 'extension-id', tab: { id: 7, url: operation.url }, frameId: 0, url: operation.url }); expect(response?.result).toMatchObject({ ok: true, data: { status: 'blocked', outcome: 'unchanged' } }); expect(response?.fallback).toBeUndefined(); expect(mocks.durable['fsmMutationLockV1:12345']).toBeUndefined(); });
+  it('keeps prior uncertain recovery unresolved when execution is unavailable', async () => { browserMock.userScripts.execute = undefined; mocks.durable['fsmMutationLockV1:12345'] = { operationId: operation.operationId, payloadHash: operation.audit.payloadHash, auditId: operation.audit.intentId, accountId: '12345', startedAt: Date.now(), executionFinished: false }; const response = await runPageWriteOperationInBackground({ type: PAGE_WRITE_OPERATION_REQUEST, source: PAGE_WRITE_OPERATION_SOURCE, correlationId: 'nsp_write_fsm_recover_no_engine', pageUrl: operation.url, operation: { ...operation, recoverOnly: true }, timeoutMs: 1000 }, { id: 'extension-id', tab: { id: 7, url: operation.url }, frameId: 0, url: operation.url }); expect(response?.result.ok).toBe(false); expect(mocks.durable['fsmMutationLockV1:12345']).toBeDefined(); });
+});
