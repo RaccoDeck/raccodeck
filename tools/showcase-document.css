@@ -1,0 +1,59 @@
+/* The public edition uses native in-document links and a continuous reading order. */
+body { margin: 0; }
+.nsp-showcase[data-document] .nsp-deck-shell {
+  align-items: start;
+  height: auto;
+  min-height: 100vh;
+}
+.nsp-showcase[data-document] .nsp-deck-rail {
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+.nsp-showcase[data-document] .nsp-showcase-nav a {
+  align-items: center;
+  border-radius: 5px;
+  color: white;
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  text-decoration: none;
+}
+.nsp-showcase[data-document] .nsp-showcase-nav a span {
+  color: #bdd2d8;
+  font-size: 12px;
+}
+.nsp-showcase[data-document] .nsp-showcase-nav a:is(:hover, :focus-visible) {
+  background: #244f5f;
+  text-decoration: underline;
+}
+.nsp-showcase[data-document] :is(.nsp-deck-main, .nsp-slide-viewport, .nsp-slide-track) {
+  cursor: auto;
+  display: block;
+  height: auto;
+  overflow: visible;
+  perspective: none;
+  touch-action: auto;
+  transform-style: flat;
+  will-change: auto;
+}
+.nsp-showcase[data-document] .nsp-showcase-slide {
+  align-content: start;
+  border-bottom: 1px solid var(--nsp-line);
+  height: auto;
+  overflow: visible;
+  padding-block: clamp(40px, 7vw, 88px);
+  transform: none;
+  transition: none;
+}
+.nsp-showcase[data-document] .nsp-hero { align-content: center; min-height: min(76vh, 650px); }
+@media (max-width: 1080px) {
+  .nsp-showcase[data-document] .nsp-deck-rail { height: auto; position: static; }
+  .nsp-showcase[data-document] .nsp-showcase-nav { flex-wrap: wrap; gap: 2px; }
+  .nsp-showcase[data-document] .nsp-showcase-nav a { font-size: 14px; padding: 6px 8px; }
+}
+@media (max-width: 640px) {
+  .nsp-showcase[data-document] .nsp-deck-rail { gap: 6px; }
+  .nsp-showcase[data-document] .nsp-showcase-slide { padding-block: 32px; }
+  .nsp-showcase[data-document] .nsp-deck-brand { padding-bottom: 7px; }
+}

@@ -11,6 +11,8 @@
 PowerToys, it’s an open-source browser extension for the little things people
 do every day in NetSuite. Testing is ongoing across Classic, Redwood, and Next.
 
+[Explore the RaccoDeck showcase](https://raccodeck.github.io/raccodeck/)
+
 Help build RaccoDeck by improving a tool you use, adding tests or docs, or
 helping maintain a module you care about. Bug reports and pull requests are welcome.
 
