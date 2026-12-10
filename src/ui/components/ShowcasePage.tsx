@@ -27,38 +27,16 @@ import {
 } from '../../core/source-credits';
 import type { FundingLink, RegisteredFeatureDefinition } from '../../core/feature-contract';
 import { FeatureIcon } from '../feature-icons';
-import { t, translate } from '../i18n';
+import { t, translate, type MessageKey } from '../i18n';
 import { useLocale } from '../locale-react';
 import { RedwoodBadge, RedwoodButton, RedwoodField, RedwoodStatus } from './RedwoodPrimitives';
 
 const PROJECT_REPOSITORY_URL = 'https://github.com/RaccoDeck/raccodeck';
 const PROJECT_LICENSE_URL = `${PROJECT_REPOSITORY_URL}/blob/main/LICENSE`;
-const PROJECT_RELEASES_URL = `${PROJECT_REPOSITORY_URL}/releases`;
+const PROJECT_BETA_URL = `${PROJECT_REPOSITORY_URL}/blob/main/docs/PARTICIPATE.md#test-the-beta`;
+const PROJECT_COMPARE_URL = `${PROJECT_REPOSITORY_URL}/compare`;
 const PROJECT_CONTRIBUTING_URL = `${PROJECT_REPOSITORY_URL}/blob/main/CONTRIBUTING.md`;
 const PROJECT_ISSUES_URL = `${PROJECT_REPOSITORY_URL}/issues`;
-
-const TRUST_SIGNALS = [
-  {
-    key: 'showcaseTrustOpenSource',
-    label: 'Free and open source',
-    text: 'MIT-licensed code, roadmap, and governance are inspectable before a team installs it.',
-  },
-  {
-    key: 'showcaseTrustCredits',
-    label: 'Clean-room credits',
-    text: 'Ideas and native NetSuite DOM patterns can be studied and credited while RaccoDeck code, assets, and UI remain independently implemented.',
-  },
-  {
-    key: 'showcaseTrustReadFirst',
-    label: 'Read-first posture',
-    text: 'Configured defaults depend on the distribution. Explicit preferences are preserved; higher-risk modules require acknowledgement when enabled.',
-  },
-  {
-    key: 'showcaseTrustModuleControls',
-    label: 'Module controls',
-    text: 'Teams can review, enable, and test focused NetSuite workflows one module at a time.',
-  },
-];
 
 const SHOWCASE_SLIDES = [
   { id: 'mission', label: 'Mission' },
@@ -98,7 +76,12 @@ export function getDownloadableExtensionTiles(tiles: readonly ShowcaseTile[]): S
   return tiles.filter((tile) => tile.credit.sourceType === 'chrome-extension');
 }
 
-export function ShowcasePage() {
+interface ShowcasePageProps {
+  documentMode?: boolean;
+  imageUrl?: (path: string) => string;
+}
+
+export function ShowcasePage({ documentMode = false, imageUrl = assetUrl }: ShowcasePageProps = {}) {
   useLocale();
   const [activeSlide, setActiveSlide] = useState(0);
   const [galleryQuery, setGalleryQuery] = useState('');
@@ -143,7 +126,7 @@ export function ShowcasePage() {
     [
       'nsp-showcase-slide',
       extraClass,
-      activeSlide === index ? 'is-active' : activeSlide > index ? 'is-before' : 'is-after',
+      documentMode || activeSlide === index ? 'is-active' : activeSlide > index ? 'is-before' : 'is-after',
     ]
       .filter(Boolean)
       .join(' ');
@@ -234,18 +217,22 @@ export function ShowcasePage() {
   const trackTransform = `translate3d(0, calc(-${activeSlide * 100}% + ${dragOffset}px), 0) rotateX(${trackTilt}deg)`;
 
   return (
-    <main className="nsp-showcase nsp-rds-scope">
+    <main className="nsp-showcase nsp-rds-scope" data-document={documentMode || undefined}>
       <style data-nsp-style="redwood-primitives">{redwoodPrimitiveCss}</style>
       <style data-nsp-style="showcase">{showcaseCss}</style>
       <div className="nsp-deck-shell">
         <aside className="nsp-deck-rail">
           <div className="nsp-deck-brand">
+            <img alt="" height="40" width="40" src={imageUrl('/icon/96.png')} />
             <span>Free, open-source NetSuite extension</span>
             <strong>RaccoDeck</strong>
           </div>
 
           <nav aria-label={t('showcaseSlidesLabel', 'Showcase slides')} className="nsp-showcase-nav">
-            {SHOWCASE_SLIDES.map((slide, index) => (
+            {SHOWCASE_SLIDES.map((slide, index) => {
+              const label = slide.id === 'components' ? translate('showcaseUiKitSlide') : t(`showcaseSlide_${slide.id}`, slide.label);
+              const content = <><span>{String(index + 1).padStart(2, '0')}</span>{label}</>;
+              return documentMode ? <a href={`#${slide.id}`} key={slide.id}>{content}</a> : (
               <button
                 aria-current={activeSlide === index ? 'step' : undefined}
                 aria-pressed={activeSlide === index}
@@ -254,10 +241,10 @@ export function ShowcasePage() {
                 onClick={() => goToSlide(index)}
                 type="button"
               >
-                <span>{String(index + 1).padStart(2, '0')}</span>
-                {slide.id === 'components' ? translate('showcaseUiKitSlide') : t(`showcaseSlide_${slide.id}`, slide.label)}
+                {content}
               </button>
-            ))}
+              );
+            })}
           </nav>
 
           <div className="nsp-deck-rail-footer" aria-label={t('showcaseProjectSignals', 'Project signals')}>
@@ -271,7 +258,7 @@ export function ShowcasePage() {
         </aside>
 
         <section className="nsp-deck-main" aria-label={t('showcaseSlideshowLabel', 'Showcase slideshow')}>
-          <header className="nsp-deck-topbar">
+          {!documentMode && <header className="nsp-deck-topbar">
             <div>
               <span aria-live="polite">{t('showcaseSlidePosition', 'Slide')} {activeSlide + 1} {t('showcaseSlideOf', 'of')} {slideCount}</span>
               <strong>{currentSlide.id === 'components' ? translate('showcaseUiKitSlide') : t(`showcaseSlide_${currentSlide.id}`, currentSlide.label)}</strong>
@@ -289,10 +276,10 @@ export function ShowcasePage() {
                 <ArrowDown aria-hidden="true" size={16} />
               </button>
             </div>
-          </header>
+          </header>}
 
           <div
-            aria-label={t('showcaseNavigationHelp', 'Showcase slides. Use mouse wheel, vertical drag, or arrow keys to move between slides.')}
+            aria-label={documentMode ? undefined : t('showcaseNavigationHelp', 'Showcase slides. Use mouse wheel, vertical drag, or arrow keys to move between slides.')}
             className={isDragging ? 'nsp-slide-viewport is-dragging' : 'nsp-slide-viewport'}
             onKeyDown={handleKeyDown}
             onPointerCancel={finishDrag}
@@ -300,50 +287,40 @@ export function ShowcasePage() {
             onPointerMove={moveDrag}
             onPointerUp={finishDrag}
             onWheelCapture={handleWheel}
-            role="region"
-            tabIndex={0}
+            role={documentMode ? undefined : 'region'}
+            tabIndex={documentMode ? undefined : 0}
           >
-            <div className="nsp-slide-track" style={{ transform: trackTransform }}>
+            <div className="nsp-slide-track" style={documentMode ? undefined : { transform: trackTransform }}>
               <section
-                aria-hidden={activeSlide !== 0}
+                aria-hidden={!documentMode && activeSlide !== 0}
                 className={slideClassName(0, 'nsp-hero')}
                 id="mission"
                 ref={setSlideRef(0)}
               >
                 <div className="nsp-hero-copy">
-                  <p className="nsp-eyebrow">{translate('appDescription')}</p>
+                  <p className="nsp-eyebrow">{translate('appTagline')}</p>
                   <h1>RaccoDeck</h1>
                   <p className="nsp-lede">
-                    {translate('appTagline')} One open, credited toolbox for the NetSuite browser workflows admins and developers already patch together
-                    from many extensions. RaccoDeck keeps useful helpers visible, reviewable, and modular so teams can adopt
-                    them without treating a black box as a new dependency.
+                    {translate('showcaseIntro')}
                   </p>
-                  <div aria-label={t('showcaseTrustSignals', 'Trust signals')} className="nsp-trust-strip">
-                    {TRUST_SIGNALS.map((signal) => (
-                      <span key={signal.label}>{t(signal.key, signal.label)}</span>
-                    ))}
-                  </div>
+                  <ul className="nsp-workflow-examples">
+                    <li><GitBranch size={19} /><a href={`${PROJECT_REPOSITORY_URL}/tree/main/src/modules/suiteql-query-visualizer`} rel="noreferrer" target="_blank">{translate('showcaseJoins')}</a></li>
+                    <li><Layers size={19} /><a href={`${PROJECT_REPOSITORY_URL}/tree/main/src/modules/transaction-journey-map`} rel="noreferrer" target="_blank">{translate('showcaseJourney')}</a></li>
+                  </ul>
+                  <p className="nsp-beta-note">{translate('showcaseBetaStatus')}</p>
                   <div className="nsp-showcase-actions">
-                    <a className="nsp-primary-link" href={PROJECT_RELEASES_URL} rel="noreferrer" target="_blank">
-                      <Download size={17} />
-                      Try RaccoDeck
+                    <a className="nsp-primary-link" href={PROJECT_BETA_URL} rel="noreferrer" target="_blank">
+                      <BookOpen size={17} />
+                      {translate('showcaseTestBeta')}
                     </a>
                     <a href={PROJECT_REPOSITORY_URL} rel="noreferrer" target="_blank">
                       <GitBranch size={17} />
                       Inspect source
                     </a>
-                    <button onClick={() => goToSlide(4)} type="button">
-                      <HeartHandshake size={17} />
-                      Review credits
-                    </button>
                   </div>
                 </div>
                 <div className="nsp-hero-visual">
-                  <img
-                    alt="Redacted RaccoDeck Command Center screenshot"
-                    className="nsp-hero-shot"
-                    src={assetUrl('/guide/screenshots/command-center-redacted.svg')}
-                  />
+                  <JourneyExample />
                   <div aria-label={t('showcaseProjectSignals', 'Project signals')} className="nsp-metric-grid">
                     {metrics.map((metric) => (
                       <div className="nsp-showcase-metric" key={metric.label}>
@@ -356,7 +333,7 @@ export function ShowcasePage() {
               </section>
 
               <section
-                aria-hidden={activeSlide !== 1}
+                aria-hidden={!documentMode && activeSlide !== 1}
                 className={slideClassName(1, 'nsp-open-source')}
                 id="trust"
                 ref={setSlideRef(1)}
@@ -379,17 +356,16 @@ export function ShowcasePage() {
               </section>
 
               <section
-                aria-hidden={activeSlide !== 2}
+                aria-hidden={!documentMode && activeSlide !== 2}
                 className={slideClassName(2)}
                 id="modules"
                 ref={setSlideRef(2)}
               >
                 <div className="nsp-slide-heading">
                   <p className="nsp-eyebrow">What we are building</p>
-                  <h2>Replace extension sprawl with focused NetSuite workflows</h2>
+                  <h2>{translate('showcaseModulesTitle')}</h2>
                   <p>
-                    The goal is not to clone every tool in the ecosystem. It is to give admins, developers, and consultants a
-                    maintained open-source home for practical workflows they can enable, audit, and test one module at a time.
+                    {translate('showcaseModulesIntro')}
                   </p>
                 </div>
                 <div className="nsp-feature-showcase-grid">
@@ -400,7 +376,7 @@ export function ShowcasePage() {
               </section>
 
               <section
-                aria-hidden={activeSlide !== 3}
+                aria-hidden={!documentMode && activeSlide !== 3}
                 className={slideClassName(3)}
                 id="components"
                 ref={setSlideRef(3)}
@@ -440,14 +416,15 @@ export function ShowcasePage() {
               </section>
 
               <section
-                aria-hidden={activeSlide !== 4}
+                aria-hidden={!documentMode && activeSlide !== 4}
                 className={slideClassName(4)}
                 id="sources"
                 ref={setSlideRef(4)}
               >
                 <div className="nsp-slide-heading">
                   <p className="nsp-eyebrow">Clean-room acknowledgements</p>
-                  <h2>Credits are a feature, not fine print</h2>
+                  <h2>{translate('showcaseCreditsTitle')}</h2>
+                  <p>{translate('showcaseGeorgeCredit')}</p>
                   <p>
                     RaccoDeck cites the public extensions and userscripts that shaped the roadmap so
                     users can trace the lineage and authors can review how their work is represented. These citations do not
@@ -462,7 +439,7 @@ export function ShowcasePage() {
               </section>
 
               <section
-                aria-hidden={activeSlide !== 5}
+                aria-hidden={!documentMode && activeSlide !== 5}
                 className={slideClassName(5)}
                 id="downloads"
                 ref={setSlideRef(5)}
@@ -484,34 +461,36 @@ export function ShowcasePage() {
               </section>
 
               <section
-                aria-hidden={activeSlide !== 6}
+                aria-hidden={!documentMode && activeSlide !== 6}
                 className={slideClassName(6, 'nsp-closing')}
                 id="authors"
                 ref={setSlideRef(6)}
               >
                 <div>
-                  <p className="nsp-eyebrow">For extension authors</p>
-                  <h2>Your work should be visible, credited, and easy to join</h2>
+                  <p className="nsp-eyebrow">{translate('showcaseContributorsEyebrow')}</p>
+                  <h2>{translate('showcaseContributeTitle')}</h2>
                   <p>
-                    If you built one of the tools that inspired this roadmap, we want your feedback, your preferred attribution,
-                    and, if you want it, a path to help maintain the matching RaccoDeck module. The project can grow without
-                    hiding the people and extensions that made NetSuite better first.
+                    {translate('showcaseContributeSteps')}
                   </p>
                   <div className="nsp-showcase-actions">
-                    <a className="nsp-primary-link" href={PROJECT_CONTRIBUTING_URL} rel="noreferrer" target="_blank">
+                    <a className="nsp-primary-link" href={PROJECT_COMPARE_URL} rel="noreferrer" target="_blank">
+                      <GitBranch size={17} />
+                      {translate('showcasePullRequest')}
+                    </a>
+                    <a href={PROJECT_CONTRIBUTING_URL} rel="noreferrer" target="_blank">
                       <BookOpen size={17} />
-                      Join as module maintainer
+                      {translate('showcaseContributorGuide')}
                     </a>
                     <a href={PROJECT_ISSUES_URL} rel="noreferrer" target="_blank">
                       <ExternalLink size={17} />
-                      Open a credit review
+                      {translate('showcaseDiscussIssue')}
                     </a>
                   </div>
                 </div>
                 <img
                   alt="Redacted RaccoDeck options screenshot"
                   className="nsp-closing-shot"
-                  src={assetUrl('/guide/screenshots/options-redwood-redacted.svg')}
+                  src={imageUrl('/guide/screenshots/options-redwood-redacted.svg')}
                 />
               </section>
             </div>
@@ -522,6 +501,34 @@ export function ShowcasePage() {
   );
 }
 
+// Synthetic linked records for the order-to-cash example, in the module's stage order.
+const JOURNEY_EXAMPLE = [
+  { label: 'recordDirectNavigatorTypeSalesOrder', icon: 'clipboard', record: 'SO-1042' },
+  { label: 'showcaseJourneyFulfillment', icon: 'package', record: 'IF-0218' },
+  { label: 'recordDirectNavigatorTypeInvoice', icon: 'list', record: 'INV-0637' },
+  { label: 'showcaseJourneyPayment', icon: 'check', record: 'PMT-0184' },
+] as const;
+
+function JourneyExample() {
+  return (
+    <figure className="nsp-journey-example">
+      <figcaption>
+        <span>{translate('showcaseJourneyExample')}</span>
+        <strong>{translate('featureTransactionJourneyMapName')}</strong>
+      </figcaption>
+      <ol role="list">
+        {JOURNEY_EXAMPLE.map(stage => (
+          <li key={stage.record}>
+            <span className="nsp-journey-node"><FeatureIcon iconKey={stage.icon} size={18} /></span>
+            <strong>{translate(stage.label)}</strong>
+            <code>{stage.record}</code>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
 function FeatureTile({ feature }: { feature: RegisteredFeatureDefinition }) {
   return (
     <article className="nsp-feature-showcase-card">
@@ -529,8 +536,8 @@ function FeatureTile({ feature }: { feature: RegisteredFeatureDefinition }) {
         <FeatureIcon iconKey={feature.iconKey} size={18} />
       </span>
       <div>
-        <h3>{t(feature.nameKey, feature.id)}</h3>
-        <p>{t(feature.descriptionKey, '')}</p>
+        <h3>{translate(feature.nameKey as MessageKey, { fallback: feature.id })}</h3>
+        <p>{translate(feature.descriptionKey as MessageKey)}</p>
       </div>
       <div className="nsp-pill-row">
         <span>{featureGroupLabels[feature.groupKey]}</span>
@@ -594,7 +601,7 @@ function DownloadTile({ tile }: { tile: ShowcaseTile }) {
     <article className="nsp-download-card">
       <div className="nsp-download-title">
         <span className="nsp-download-initial" aria-hidden="true">
-          {credit.name.slice(0, 1).toUpperCase()}
+          <Layers size={19} />
         </span>
         <div>
           <h3>{credit.name}</h3>
@@ -723,6 +730,15 @@ const showcaseCss = `
     display: grid;
     gap: 5px;
     padding-bottom: 16px;
+  }
+  .nsp-deck-brand img {
+    border-radius: 8px;
+    grid-row: span 2;
+  }
+  .nsp-deck-brand {
+    align-items: center;
+    column-gap: 10px;
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .nsp-deck-brand span {
     color: rgba(255,255,255,.72);
@@ -1002,20 +1018,33 @@ const showcaseCss = `
     font-size: 18px;
     max-width: 780px;
   }
-  .nsp-trust-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  .nsp-workflow-examples {
+    display: grid;
+    gap: 12px;
+    list-style: none;
     margin: 18px 0;
+    padding: 0;
   }
-  .nsp-trust-strip span {
-    background: var(--nsp-rds-surface-selected);
-    border: 1px solid var(--nsp-rds-border-enabled);
-    border-radius: 999px;
-    color: var(--nsp-blue-dark);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 9px;
+  .nsp-workflow-examples li {
+    align-items: baseline;
+    color: var(--nsp-teal);
+    display: grid;
+    gap: 9px;
+    grid-template-columns: 19px minmax(0, 1fr);
+  }
+  .nsp-workflow-examples a {
+    color: var(--nsp-ink);
+    font-size: 17px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-decoration-color: var(--nsp-line-strong);
+    text-underline-offset: 4px;
+  }
+  .nsp-workflow-examples a:hover { color: var(--nsp-blue); }
+  .nsp-beta-note { max-width: 52ch; }
+  .nsp-workflow-examples svg {
+    align-self: start;
+    margin-top: 2px;
   }
   .nsp-showcase-actions,
   .nsp-download-actions,
@@ -1083,7 +1112,6 @@ const showcaseCss = `
     color: var(--nsp-muted);
     font-size: 13px;
   }
-  .nsp-hero-shot,
   .nsp-closing-shot {
     background: var(--nsp-rds-surface-subtle);
     border: 1px solid var(--nsp-line);
@@ -1091,14 +1119,60 @@ const showcaseCss = `
     box-shadow: 0 16px 46px rgba(31, 49, 56, .16);
     width: min(860px, 100%);
   }
-  .nsp-hero-shot {
-    height: min(330px, 38vh);
-    object-fit: cover;
-    object-position: left top;
-    opacity: 1;
+  .nsp-journey-example {
+    background: var(--nsp-panel);
+    border: 1px solid var(--nsp-line);
+    border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(31, 49, 56, .12);
+    margin: 0;
+    overflow: hidden;
+  }
+  .nsp-journey-example figcaption {
+    background: var(--nsp-rail);
+    color: white;
+    display: grid;
+    gap: 6px;
+    padding: 16px 20px;
+  }
+  .nsp-journey-example figcaption span {
+    color: #cee0e4;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .nsp-journey-example figcaption strong { font-size: 22px; line-height: 1.2; }
+  .nsp-journey-example ol { list-style: none; margin: 0; padding: 8px 20px; }
+  .nsp-journey-example li {
+    align-items: center;
+    display: grid;
+    gap: 12px;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    min-height: 47px;
     position: relative;
-    width: 100%;
-    z-index: 1;
+  }
+  .nsp-journey-example li:not(:last-child)::after {
+    background: var(--nsp-line-strong);
+    bottom: -16px;
+    content: "";
+    left: 15px;
+    position: absolute;
+    top: calc(50% + 16px);
+    width: 2px;
+  }
+  .nsp-journey-node {
+    align-items: center;
+    background: var(--nsp-rds-surface-selected);
+    border: 1px solid var(--nsp-line-strong);
+    border-radius: 50%;
+    color: var(--nsp-blue-dark);
+    display: inline-flex;
+    height: 32px;
+    justify-content: center;
+    position: relative;
+  }
+  .nsp-journey-example li strong { font-size: 15px; }
+  .nsp-journey-example li code { color: var(--nsp-muted); font-size: 13px; }
+  .nsp-journey-example li:last-child .nsp-journey-node {
+    background: var(--nsp-rds-surface-success); color: var(--nsp-rds-text-success);
   }
   .nsp-open-source,
   .nsp-closing {
@@ -1311,9 +1385,6 @@ const showcaseCss = `
       justify-self: stretch;
       max-width: none;
     }
-    .nsp-hero-shot {
-      height: min(260px, 32vh);
-    }
     .nsp-showcase h1 {
       font-size: 38px;
     }
@@ -1376,7 +1447,7 @@ const showcaseCss = `
       min-width: 0;
     }
     .nsp-hero-copy,
-    .nsp-trust-strip,
+    .nsp-workflow-examples,
     .nsp-showcase-actions {
       min-width: 0;
     }
@@ -1387,10 +1458,6 @@ const showcaseCss = `
     }
     .nsp-hero::before {
       background: var(--nsp-bg);
-    }
-    .nsp-hero-shot {
-      height: 168px;
-      opacity: 1;
     }
     .nsp-showcase h1 {
       font-size: 32px;

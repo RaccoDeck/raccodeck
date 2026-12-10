@@ -1,4 +1,22 @@
 {
+  "showcaseJourneyExample": { "message": "Exemple de la commande à l’encaissement" },
+  "showcaseJourneyFulfillment": { "message": "Expédition d’articles" },
+  "showcaseJourneyPayment": { "message": "Paiement client" },
+  "showcaseIntro": { "message": "Une boîte à outils libre et gratuite pour le travail quotidien dans NetSuite. Commencez par une tâche familière." },
+  "showcaseJoins": { "message": "Transformez les jointures d’une requête SuiteQL en diagramme." },
+  "showcaseJourney": { "message": "Suivez une commande client de l’expédition au paiement, en passant par la facture, dans une seule vue." },
+  "showcaseBetaStatus": { "message": "La bêta publique est en développement. Les tests se poursuivent dans NetSuite Classic, Redwood et Next." },
+  "showcaseTestBeta": { "message": "Tester la bêta" },
+  "showcaseModulesTitle": { "message": "Choisissez un outil adapté à votre tâche" },
+  "showcaseModulesIntro": { "message": "Choisissez un module qui vous sert. Activez-le dans les options, essayez-le sur une fiche ou une recherche familière et partagez vos observations en précisant l’interface NetSuite utilisée." },
+  "showcaseCreditsTitle": { "message": "Les personnes et les outils qui ont inspiré RaccoDeck" },
+  "showcaseGeorgeCredit": { "message": "Merci aux personnes qui ont soutenu RaccoDeck quand le projet était privé et à George Harrington, dont l’extension NetSuite Utils a inspiré l’aperçu des recherches enregistrées." },
+  "showcaseContributorsEyebrow": { "message": "Pour les personnes qui testent, développent et maintiennent les modules" },
+  "showcaseContributeTitle": { "message": "Améliorez un module que vous utilisez" },
+  "showcaseContributeSteps": { "message": "Créez un fork du dépôt, apportez une modification ciblée sur une branche, puis ouvrez une pull request vers main. Indiquez les contrôles effectués et les interfaces NetSuite testées. Ouvrez un ticket pour proposer de maintenir un module ou de corriger une attribution." },
+  "showcasePullRequest": { "message": "Ouvrir une pull request" },
+  "showcaseContributorGuide": { "message": "Guide de contribution" },
+  "showcaseDiscussIssue": { "message": "Discuter d’un ticket" },
   "quickStockMissingAvailability": {
     "message": "Aucune quantité disponible visible sur cette ligne."
   },

@@ -1,4 +1,22 @@
 {
+  "showcaseJourneyExample": { "message": "Order-to-cash example" },
+  "showcaseJourneyFulfillment": { "message": "Item Fulfillment" },
+  "showcaseJourneyPayment": { "message": "Customer Payment" },
+  "showcaseIntro": { "message": "A free, open-source toolbox for everyday NetSuite work. Start with a task you know." },
+  "showcaseJoins": { "message": "Turn a tangle of SuiteQL joins into a diagram." },
+  "showcaseJourney": { "message": "Follow a sales order from shipment to invoice and payment in one view." },
+  "showcaseBetaStatus": { "message": "The public beta is in development. Testing is ongoing across NetSuite Classic, Redwood, and Next." },
+  "showcaseTestBeta": { "message": "Test the beta" },
+  "showcaseModulesTitle": { "message": "Pick a tool for the job" },
+  "showcaseModulesIntro": { "message": "Start with a module you use. Enable it in Options, try it on a familiar record or search, and share how it behaves on your NetSuite interface." },
+  "showcaseCreditsTitle": { "message": "The people and tools that inspired RaccoDeck" },
+  "showcaseGeorgeCredit": { "message": "Thanks to everyone who supported RaccoDeck while it was private, and to George Harrington, whose NetSuite Utils inspired the saved search preview." },
+  "showcaseContributorsEyebrow": { "message": "For testers, contributors and module authors" },
+  "showcaseContributeTitle": { "message": "Help improve a module you use" },
+  "showcaseContributeSteps": { "message": "Fork the repository, make a focused change on a branch, then open a pull request against main. Include the checks you ran and any NetSuite interfaces you tested. Open an issue to discuss a module you would like to maintain or a credit you would like to update." },
+  "showcasePullRequest": { "message": "Open a pull request" },
+  "showcaseContributorGuide": { "message": "Contribution guide" },
+  "showcaseDiscussIssue": { "message": "Discuss an issue" },
   "quickStockMissingAvailability": {
     "message": "No visible available quantity on this line."
   },

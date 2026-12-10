@@ -2,6 +2,7 @@
 
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   buildShowcaseSourceTiles,
@@ -79,17 +80,18 @@ describe('open-source showcase page', () => {
     const { container, root } = await render(<ShowcasePage />);
 
     expect(container.textContent).toContain('RaccoDeck');
-    expect(container.textContent).toContain('One open, credited toolbox');
-    expect(container.textContent).toContain('Free and open source');
+    const hero = container.querySelector('#mission')!;
+    expect(hero.textContent).toContain('Turn a tangle of SuiteQL joins into a diagram');
+    expect(hero.textContent).toContain('Follow a sales order from shipment to invoice and payment');
+    expect(hero.textContent).toContain('Classic, Redwood, and Next');
+    expect(hero.querySelector('.nsp-primary-link')?.getAttribute('href')).toMatch(/PARTICIPATE\.md#test-the-beta$/);
     expect(container.textContent).toContain('Trust you can inspect before you install');
     expect(container.textContent).toContain('support links never unlock paid-only RaccoDeck features');
-    expect(container.textContent).toContain('Clean-room credits');
-    expect(container.textContent).toContain('Credits are a feature, not fine print');
+    expect(container.textContent).toContain('George Harrington');
     expect(container.textContent).toContain('NetSuite Full Tools');
     expect(container.textContent).toContain('NetSuite Utils');
     expect(container.textContent).toContain('Support the ecosystem too');
-    expect(container.textContent).toContain('Your work should be visible, credited, and easy to join');
-    expect(container.textContent).toContain('Try RaccoDeck');
+    expect(container.querySelector('#authors .nsp-primary-link')?.getAttribute('href')).toBe('https://github.com/RaccoDeck/raccodeck/compare');
     expect(container.textContent).toContain('Inspect source');
     expect(container.textContent).toContain('Buy me a coffee');
     expect(container.textContent).toContain('One visual language for every RaccoDeck surface');
@@ -100,13 +102,32 @@ describe('open-source showcase page', () => {
       (link) => link.href === 'https://chromewebstore.google.com/detail/netsuite-full-tools/fgldkomofdfcmkccjgalihlollndjmcc',
     );
     expect(fullToolsLink).toBeTruthy();
-    expect(container.querySelector('img')?.getAttribute('src')).toBe(
-      'chrome-extension://nsp-test/guide/screenshots/command-center-redacted.svg',
+    expect(hero.querySelector('figure figcaption')?.textContent).toContain('Order-to-cash example');
+    expect([...hero.querySelectorAll('figure li strong')].map(node => node.textContent)).toEqual([
+      'Sales Order', 'Item Fulfillment', 'Invoice', 'Customer Payment',
+    ]);
+    expect(container.querySelector('.nsp-closing-shot')?.getAttribute('src')).toBe(
+      'chrome-extension://nsp-test/guide/screenshots/options-redwood-redacted.svg',
     );
     expect(container.querySelectorAll('.nsp-funding-link.is-buy-me-a-coffee').length).toBeGreaterThanOrEqual(2);
 
     await act(async () => root.unmount());
   }, 15_000);
+
+  it('renders all seven sections for readers without JavaScript or an installed extension', () => {
+    const container = document.createElement('div');
+    container.innerHTML = renderToStaticMarkup(<ShowcasePage documentMode imageUrl={path => `.${path}`} />);
+    const links = [...container.querySelectorAll<HTMLAnchorElement>('.nsp-showcase-nav a')];
+    expect(links).toHaveLength(7);
+    for (const link of links) {
+      expect(container.querySelector(link.hash)?.getAttribute('aria-hidden')).toBe('false');
+    }
+    expect(container.querySelector('.nsp-deck-controls')).toBeNull();
+    expect(container.querySelector('script')).toBeNull();
+    expect(container.querySelectorAll('img[src^="./"]')).toHaveLength(2);
+    expect(container.querySelector('#mission figure ol')?.children).toHaveLength(4);
+    expect(container.querySelector('#modules .nsp-feature-showcase-card p')?.textContent).toBeTruthy();
+  });
 
   it('navigates the showcase as a slideshow with explicit slide state', async () => {
     const { container, root } = await render(<ShowcasePage />);
