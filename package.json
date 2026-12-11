@@ -2,7 +2,7 @@
   "name": "raccodeck",
   "description": "RaccoDeck - The open-source productivity toolbox for NetSuite.",
   "private": true,
-  "version": "0.4.270",
+  "version": "0.4.271",
   "type": "module",
   "scripts": {
     "dev": "wxt",

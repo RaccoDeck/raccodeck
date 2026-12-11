@@ -127,6 +127,14 @@ describe('open-source showcase page', () => {
     expect(container.querySelectorAll('img[src^="./"]')).toHaveLength(2);
     expect(container.querySelector('#mission figure ol')?.children).toHaveLength(4);
     expect(container.querySelector('#modules .nsp-feature-showcase-card p')?.textContent).toBeTruthy();
+    const creditLink = container.querySelector<HTMLAnchorElement>('#sources .nsp-slide-heading p a')!;
+    expect(creditLink.textContent).toBe('NetSuite Utils');
+    expect(creditLink.href).toBe('https://chromewebstore.google.com/detail/netsuite-utils/jdecachbikbkppkpjjgdmdghgdfffibi');
+    expect(creditLink.parentElement?.textContent).toContain('into one extension and shared it for free');
+    const authorInvite = container.querySelector<HTMLAnchorElement>('#downloads .nsp-slide-heading p a')!;
+    expect(authorInvite.href).toBe('https://github.com/RaccoDeck/raccodeck/compare');
+    expect(authorInvite.parentElement?.textContent).toContain('A draft pull request with one feature');
+    expect(container.querySelector('#downloads .nsp-download-actions .nsp-primary-link')?.textContent).toBe('Download / View');
   });
 
   it('navigates the showcase as a slideshow with explicit slide state', async () => {

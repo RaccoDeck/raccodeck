@@ -170,6 +170,10 @@ See [documentation and UAT](docs/CONTRIBUTING_DOCS_AND_UAT.md) for feature-level
 
 ## License and Credits
 
+Thanks to the folks who were here back when RaccoDeck was still a private repo. It meant a lot to have you around.
+
+Special thanks to George Harrington for [NetSuite Utils](https://chromewebstore.google.com/detail/netsuite-utils/jdecachbikbkppkpjjgdmdghgdfffibi). He put the tools he used every day into one extension and shared it for free. That’s what I wanted to do with RaccoDeck. His saved search preview inspired ours, too.
+
 - Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
 - Project documentation, contribution guidance, and release information live in
   this repository. Third-party inspiration credits remain separate from
