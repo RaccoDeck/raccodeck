@@ -11,7 +11,7 @@
   "showcaseModulesIntro": { "message": "Choisissez un module qui vous sert. Activez-le dans les options, essayez-le sur une fiche ou une recherche familière et partagez vos observations en précisant l’interface NetSuite utilisée." },
   "showcaseCreditsTitle": { "message": "Les personnes et les outils qui ont inspiré RaccoDeck" },
   "showcaseEarlySupporters": { "message": "Merci aux personnes qui ont soutenu RaccoDeck quand le projet était privé." },
-  "showcaseGeorgeCredit": { "message": "Un merci tout particulier à George Harrington pour {extension}. Il a réuni les outils qu’il utilisait au quotidien dans une seule extension et l’a partagée gratuitement. C’est ce que j’ai voulu faire avec RaccoDeck. Son aperçu des recherches enregistrées a aussi inspiré le nôtre." },
+  "showcaseGeorgeCredit": { "message": "Un merci tout particulier à George Harrington pour {extension}. Il a réuni les outils qu’il utilisait au quotidien dans une seule extension et l’a partagée gratuitement. C’est ce que j’ai voulu faire avec RaccoDeck." },
   "showcaseOriginalAuthorsInvite": { "message": "Vous avez créé l’une de ces extensions et aimeriez l’intégrer à RaccoDeck ? J’aimerais qu’on y travaille ensemble. Une première fonctionnalité proposée dans une pull request en brouillon est un bon point de départ. Votre nom figurera parmi les crédits du module et vous pourrez participer à sa maintenance." },
   "showcaseOriginalAuthorsAction": { "message": "Proposer un module sur GitHub" },
   "showcaseContributorsEyebrow": { "message": "Pour les personnes qui testent, développent et maintiennent les modules" },

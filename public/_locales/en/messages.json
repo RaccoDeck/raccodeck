@@ -11,7 +11,7 @@
   "showcaseModulesIntro": { "message": "Start with a module you use. Enable it in Options, try it on a familiar record or search, and share how it behaves on your NetSuite interface." },
   "showcaseCreditsTitle": { "message": "The people and tools that inspired RaccoDeck" },
   "showcaseEarlySupporters": { "message": "Thanks to everyone who supported RaccoDeck while it was private." },
-  "showcaseGeorgeCredit": { "message": "Special thanks to George Harrington for {extension}. He put the tools he used every day into one extension and shared it for free. That’s what I wanted to do with RaccoDeck. His saved search preview inspired ours, too." },
+  "showcaseGeorgeCredit": { "message": "Special thanks to George Harrington for {extension}. He put the tools he used every day into one extension and shared it for free. That’s what I wanted to do with RaccoDeck." },
   "showcaseOriginalAuthorsInvite": { "message": "Did you build one of these extensions? If you’d like to bring it into RaccoDeck, I’d love to work on it with you. A draft pull request with one feature is a good place to start. You’ll be credited as its creator, and you’re welcome to help maintain the module." },
   "showcaseOriginalAuthorsAction": { "message": "Propose a module on GitHub" },
   "showcaseContributorsEyebrow": { "message": "For testers, contributors and module authors" },
