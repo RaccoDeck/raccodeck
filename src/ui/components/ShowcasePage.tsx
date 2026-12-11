@@ -37,6 +37,7 @@ const PROJECT_BETA_URL = `${PROJECT_REPOSITORY_URL}/blob/main/docs/PARTICIPATE.m
 const PROJECT_COMPARE_URL = `${PROJECT_REPOSITORY_URL}/compare`;
 const PROJECT_CONTRIBUTING_URL = `${PROJECT_REPOSITORY_URL}/blob/main/CONTRIBUTING.md`;
 const PROJECT_ISSUES_URL = `${PROJECT_REPOSITORY_URL}/issues`;
+const NETSUITE_UTILS = resolveSourceCredit('netsuite-utils');
 
 const SHOWCASE_SLIDES = [
   { id: 'mission', label: 'Mission' },
@@ -83,6 +84,7 @@ interface ShowcasePageProps {
 
 export function ShowcasePage({ documentMode = false, imageUrl = assetUrl }: ShowcasePageProps = {}) {
   useLocale();
+  const [beforeUtilsLink, afterUtilsLink] = translate('showcaseGeorgeCredit').split('{extension}');
   const [activeSlide, setActiveSlide] = useState(0);
   const [galleryQuery, setGalleryQuery] = useState('');
   const [dragOffset, setDragOffset] = useState(0);
@@ -424,7 +426,12 @@ export function ShowcasePage({ documentMode = false, imageUrl = assetUrl }: Show
                 <div className="nsp-slide-heading">
                   <p className="nsp-eyebrow">Clean-room acknowledgements</p>
                   <h2>{translate('showcaseCreditsTitle')}</h2>
-                  <p>{translate('showcaseGeorgeCredit')}</p>
+                  <p>{translate('showcaseEarlySupporters')}</p>
+                  <p>
+                    {beforeUtilsLink}
+                    <a href={NETSUITE_UTILS.chromeWebStoreUrl} rel="noreferrer" target="_blank">{NETSUITE_UTILS.name}</a>
+                    {afterUtilsLink}
+                  </p>
                   <p>
                     RaccoDeck cites the public extensions and userscripts that shaped the roadmap so
                     users can trace the lineage and authors can review how their work is represented. These citations do not
@@ -451,6 +458,10 @@ export function ShowcasePage({ documentMode = false, imageUrl = assetUrl }: Show
                     RaccoDeck is free and open-source, but the NetSuite extension ecosystem existed first. If a public Chrome Web
                     Store or project page is known, the tile links to it directly. Buy Me a Coffee links are shown only when the
                     public profile exposes one, and support never changes RaccoDeck feature access.
+                  </p>
+                  <p>
+                    {translate('showcaseOriginalAuthorsInvite')}{' '}
+                    <a href={PROJECT_COMPARE_URL} rel="noreferrer" target="_blank">{translate('showcaseOriginalAuthorsAction')}</a>
                   </p>
                 </div>
                 <div className="nsp-download-grid">
@@ -616,7 +627,7 @@ function DownloadTile({ tile }: { tile: ShowcaseTile }) {
         {downloadUrl ? (
           <a className="nsp-primary-link" href={downloadUrl} rel="noreferrer" target="_blank">
             <Download size={15} />
-            {t('showcaseDownloadView', 'Download / view')}
+            {translate('showcaseDownloadView')}
           </a>
         ) : (
           <span className="nsp-muted">{t('showcaseNoDownloadLink', 'No public download link recorded')}</span>
@@ -1079,6 +1090,11 @@ const showcaseCss = `
     border-color: var(--nsp-rds-button-primary-surface);
     color: var(--nsp-rds-button-primary-text);
   }
+  .nsp-slide-heading p a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
   .nsp-showcase a:focus-visible,
   .nsp-showcase button:focus-visible {
     outline: 2px solid var(--nsp-teal);
@@ -1245,6 +1261,11 @@ const showcaseCss = `
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+  }
+  .nsp-download-card .nsp-pill-row {
+    align-items: start;
+    align-self: start;
+    line-height: 1.25;
   }
   .nsp-pill-row span {
     background: var(--nsp-rds-surface-subtle);

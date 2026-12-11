@@ -10,7 +10,10 @@
   "showcaseModulesTitle": { "message": "Choisissez un outil adapté à votre tâche" },
   "showcaseModulesIntro": { "message": "Choisissez un module qui vous sert. Activez-le dans les options, essayez-le sur une fiche ou une recherche familière et partagez vos observations en précisant l’interface NetSuite utilisée." },
   "showcaseCreditsTitle": { "message": "Les personnes et les outils qui ont inspiré RaccoDeck" },
-  "showcaseGeorgeCredit": { "message": "Merci aux personnes qui ont soutenu RaccoDeck quand le projet était privé et à George Harrington, dont l’extension NetSuite Utils a inspiré l’aperçu des recherches enregistrées." },
+  "showcaseEarlySupporters": { "message": "Merci aux personnes qui ont soutenu RaccoDeck quand le projet était privé." },
+  "showcaseGeorgeCredit": { "message": "Un merci tout particulier à George Harrington pour {extension}. Il a réuni les outils qu’il utilisait au quotidien dans une seule extension et l’a partagée gratuitement. C’est ce que j’ai voulu faire avec RaccoDeck. Son aperçu des recherches enregistrées a aussi inspiré le nôtre." },
+  "showcaseOriginalAuthorsInvite": { "message": "Vous avez créé l’une de ces extensions et aimeriez l’intégrer à RaccoDeck ? J’aimerais qu’on y travaille ensemble. Une première fonctionnalité proposée dans une pull request en brouillon est un bon point de départ. Votre nom figurera parmi les crédits du module et vous pourrez participer à sa maintenance." },
+  "showcaseOriginalAuthorsAction": { "message": "Proposer un module sur GitHub" },
   "showcaseContributorsEyebrow": { "message": "Pour les personnes qui testent, développent et maintiennent les modules" },
   "showcaseContributeTitle": { "message": "Améliorez un module que vous utilisez" },
   "showcaseContributeSteps": { "message": "Créez un fork du dépôt, apportez une modification ciblée sur une branche, puis ouvrez une pull request vers main. Indiquez les contrôles effectués et les interfaces NetSuite testées. Ouvrez un ticket pour proposer de maintenir un module ou de corriger une attribution." },
@@ -8172,7 +8175,7 @@
     "message": "Aucun lien public enregistré"
   },
   "showcaseDownloadView": {
-    "message": "Télécharger / consulter"
+    "message": "Télécharger / Consulter"
   },
   "showcaseNoDownloadLink": {
     "message": "Aucun lien de téléchargement public enregistré"
