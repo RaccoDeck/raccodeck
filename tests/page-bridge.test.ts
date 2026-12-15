@@ -654,7 +654,8 @@ describe('page bridge', () => {
   });
 
   it.each([
-    ...['matched', 'different invoice', 'wrong type', 'wrong shell', 'new document', 'frame replaced', 'edit view', 'blank navigation']
+    ...['matched', 'different invoice', 'wrong type', 'wrong shell', 'new document', 'frame replaced', 'edit view', 'blank navigation',
+      'loader pending', 'record pending', 'wrong type with missing id', 'wrong id with missing type']
       .map(state => [state, 'invoice', 'invoice', 'custinvc']),
     ...[
       ['opportunity', 'opportunity', 'opprtnty'], ['estimate', 'estimate', 'estimate'],
@@ -680,11 +681,14 @@ describe('page bridge', () => {
       const loader = vi.fn(([module]: string[], success: (value: unknown) => void, failure: (error: Error) => void) => {
         if (module === 'N/currentRecord') {
           if (state === 'frame replaced') frame.remove();
-          success({ get: () => ({ type: state === 'wrong type' ? 'vendorpayment' : recordType, id: state === 'different invoice' ? '702' : '701' }) });
+          success({ get: () => ({
+            type: state.startsWith('wrong type') ? 'vendorpayment' : state === 'wrong id with missing type' ? '' : recordType,
+            id: ['record pending', 'wrong type with missing id'].includes(state) ? '' : ['different invoice', 'wrong id with missing type'].includes(state) ? '702' : '701',
+          }) });
         } else if (module === 'N/query') success({ runSuiteQL });
         else failure(new Error('search unavailable'));
       });
-      Object.defineProperty(child, 'require', { value: loader });
+      Object.defineProperty(child, 'require', { value: state === 'loader pending' ? undefined : loader });
       Object.defineProperty(child, 'performance', { value: {
         timeOrigin: 1700000000000, getEntriesByType: () => [{ name: state === 'blank navigation' ? 'about:blank' : childUrl }],
       } });
@@ -701,6 +705,11 @@ describe('page bridge', () => {
         } else {
           expect(result.ok).toBe(false);
           expect(runSuiteQL).not.toHaveBeenCalled();
+          if (state.endsWith('pending')) expect(result.error).toBe('Native transaction identity is not ready.');
+          if (state.startsWith('wrong type') || state.startsWith('wrong id') || state === 'different invoice') {
+            expect(result.error).toBe('Transaction record identity changed.');
+          }
+          expect(loader.mock.calls.some(([names]) => names[0] === 'N/query' || names[0] === 'N/search')).toBe(false);
         }
       } finally { frame.remove(); await child.happyDOM.close(); }
     },

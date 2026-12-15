@@ -151,6 +151,8 @@ export interface BuildJourneyOptions {
   settings?: TransactionJourneySettings;
 }
 
+type JourneyReportLoader = (isCurrent: () => boolean, signal: AbortSignal) => Promise<TransactionJourneyReport>;
+
 export interface RenderTransactionJourneyOptions {
   currentUrl?: string;
   defaultCollapsed?: boolean;
@@ -158,11 +160,11 @@ export interface RenderTransactionJourneyOptions {
   isSurfaceCurrent?: () => boolean;
   confirmSurface?: () => Promise<boolean>;
   sourceDocument?: Document;
-  loadRelationships?: () => Promise<TransactionJourneyReport>;
+  loadRelationships?: JourneyReportLoader;
   standardViewUrl?: () => string | undefined;
   shellNavigationUrl?: (link: Pick<TransactionJourneyLink, 'recordType' | 'recordId' | 'url'>) => string;
   loadReport?: () => Promise<TransactionJourneyReport>;
-  loadOnOpen?: (isCurrent: () => boolean) => Promise<TransactionJourneyReport>;
+  loadOnOpen?: JourneyReportLoader;
   onToggleCollapse?: (collapsed: boolean) => void;
   takeReturnFocus?: () => HTMLElement | undefined;
   settings?: TransactionJourneySettings;
@@ -1805,6 +1807,7 @@ export function renderTransactionJourneyMap(
 
   let lease: OverlayLease | undefined;
   let pendingRead = false;
+  let readLifetime = new AbortController();
   const stillCurrent = () => {
     if (!host.isConnected || doc.getElementById(HOST_ID) !== host) return false;
     if (options.isSurfaceCurrent?.() !== false && doc.documentElement === renderedDocumentRoot && doc.location?.href === renderedDocumentUrl
@@ -1815,6 +1818,7 @@ export function renderTransactionJourneyMap(
   const closeDrawer = () => {
     const opener = options.takeReturnFocus?.();
     const returnFocus = host.contains(doc.activeElement) || (!!opener && doc.activeElement === doc.body);
+    if (options.sourceDocument) readLifetime.abort();
     isCollapsed = true;
     options.onToggleCollapse?.(true);
     renderCollapsed();
@@ -1840,6 +1844,7 @@ export function renderTransactionJourneyMap(
   };
   doc.addEventListener('keydown', onEscape, true);
   drawerDisposers.set(doc, () => {
+    readLifetime.abort();
     doc.removeEventListener('keydown', onEscape, true);
     renderedOpeners.delete(doc);
     lease?.release();
@@ -1865,6 +1870,7 @@ export function renderTransactionJourneyMap(
   function openDrawer(): boolean {
     if (!stillCurrent()) return false;
     if (isCollapsed) {
+      if (readLifetime.signal.aborted) readLifetime = new AbortController();
       isCollapsed = false;
       options.onToggleCollapse?.(false);
       renderExpanded();
@@ -1875,23 +1881,32 @@ export function renderTransactionJourneyMap(
   }
   renderedOpeners.set(doc, openDrawer);
 
+  function finishRead(signal: AbortSignal) {
+    pendingRead = false;
+    if (isCollapsed || !stillCurrent()) return;
+    // A reopened drawer waits for its predecessor's already dispatched read.
+    if (signal.aborted && !currentReport.stages.length) void loadInitial(true);
+    else renderExpanded(true);
+  }
+
   const loadInitial = async (openedByUser: boolean) => {
     const load = openedByUser ? options.loadOnOpen ?? options.loadReport : options.loadReport;
     if (!load || pendingRead) return;
     pendingRead = true;
     renderExpanded(true);
+    const { signal } = readLifetime;
+    const current = () => !signal.aborted && stillCurrent();
     try {
-      const next = await load(stillCurrent);
-      if (!stillCurrent()) return;
+      const next = await load(current, signal);
+      if (!current()) return;
       currentReport = next;
     } catch {
-      if (!stillCurrent()) return;
+      if (!current()) return;
       if (!options.sourceDocument) currentReport = buildTransactionJourneyReport(root, targetUrl, { settings: options.settings });
       else currentReport.enrichment = { status: 'search-failed', note: 'Native transaction verification or relationship reading was unavailable.' };
       currentReport.warnings.push(t('tjmReadFailed', 'Could not load related records. You can retry the read.'));
     } finally {
-      pendingRead = false;
-      if (!isCollapsed && stillCurrent()) renderExpanded(true);
+      finishRead(signal);
     }
   };
 
@@ -2086,34 +2101,36 @@ export function renderTransactionJourneyMap(
       }
     }
 
-    const read = async (button: HTMLButtonElement, message: string, load: () => Promise<TransactionJourneyReport>) => {
+    const read = async (button: HTMLButtonElement, message: string, load: JourneyReportLoader) => {
       if (pendingRead || !stillCurrent()) return;
       pendingRead = true;
       refresh.disabled = readSearch.disabled = true;
       host.setAttribute('aria-busy', 'true');
       button.setAttribute('aria-busy', 'true');
       status.textContent = message;
+      const { signal } = readLifetime;
+      const current = () => !signal.aborted && stillCurrent();
       try {
-        const next = await load();
-        if (!stillCurrent()) return;
+        const next = await load(current, signal);
+        if (!current()) return;
         currentReport = next;
       } catch {
-        if (!stillCurrent()) return;
+        if (!current()) return;
         currentReport = { ...currentReport,
           ...(options.sourceDocument ? { enrichment: { status: 'search-failed' as const, note: 'Native transaction verification or relationship reading was unavailable.' } } : {}),
           warnings: [...new Set([...currentReport.warnings,
           t('tjmReadFailed', 'Could not load related records. You can retry the read.')])] };
       } finally {
-        pendingRead = false;
-        if (!isCollapsed && stillCurrent()) renderExpanded(true);
+        finishRead(signal);
       }
     };
+    const refreshReport = options.sourceDocument ? options.loadRelationships : options.loadReport;
     refresh.addEventListener('click', () => void read(refresh, 'Refreshing visible evidence...',
-      options.loadReport ?? (() => loadTransactionJourneyReport(root, targetUrl, options.settings))));
+      refreshReport ?? (() => loadTransactionJourneyReport(root, targetUrl, options.settings))));
     readSearch.addEventListener('click', () => void read(readSearch, 'Searching related transactions read-only...',
-      async () => {
-        if (options.confirmSurface && (!await options.confirmSurface() || !stillCurrent())) throw new Error('Transaction frame changed.');
-        return options.loadRelationships ? options.loadRelationships() : loadTransactionJourneyReportWithSearch(root, targetUrl, currentReport, options.settings);
+      async (current, signal) => {
+        if (options.confirmSurface && (!await options.confirmSurface() || !current())) throw new Error('Transaction frame changed.');
+        return options.loadRelationships ? options.loadRelationships(current, signal) : loadTransactionJourneyReportWithSearch(root, targetUrl, currentReport, options.settings);
       }));
 
     copyJson.addEventListener('click', () => {
@@ -2262,24 +2279,50 @@ async function openReadableShellTransaction(
   mountDisposers.get(shell)?.();
   const empty = shell.implementation.createHTMLDocument('');
   const report = buildLightweightTransactionJourneyReport(empty, form.url, { settings });
-  const read = async () => {
-    const currentSettings = await authorize();
+  const read: JourneyReportLoader = async (isOpen, signal) => {
     const { runTransactionJourneySearch } = await import('../../core/page-bridge/page-bridge');
-    assertCurrent();
-    const result = await runTransactionJourneySearch({
+    const payload = {
       recordId: form.recordId, recordType: form.recordType, url: report.current.url, documentTimeOrigin: form.documentTimeOrigin,
-    });
-    assertCurrent();
-    if (!result.ok) throw new Error(result.error);
-    if (!result.data.current || result.data.current.recordId !== form.recordId || result.data.current.recordType !== form.recordType) {
-      throw new Error('The native form returned a different transaction.');
+    };
+    const assertOpen = () => {
+      assertCurrent();
+      if (!isOpen()) throw new Error('The Journey drawer was closed.');
+    };
+    // Retry only the receiver's explicit pre-query hydration response. A
+    // populated mismatch, permission denial or query failure ends the read.
+    const expiresAt = Date.now() + 12_000;
+    for (const delay of [0, 200, 500, 1000, 2000]) {
+      if (delay) {
+        assertOpen();
+        if (Date.now() + delay + 1000 > expiresAt) break;
+        await new Promise<void>(resolve => {
+          const finish = () => { view.clearTimeout(timer); signal.removeEventListener('abort', finish); resolve(); };
+          const timer = view.setTimeout(finish, delay);
+          signal.addEventListener('abort', finish, { once: true });
+        });
+      }
+      assertOpen();
+      const currentSettings = await authorize();
+      assertOpen();
+      const remaining = expiresAt - Date.now();
+      if (remaining < 1000) break;
+      const result = await runTransactionJourneySearch(payload, remaining);
+      assertOpen();
+      if (!result.ok) {
+        if (result.error === 'Native transaction identity is not ready.') continue;
+        throw new Error(result.error);
+      }
+      if (!result.data.current || result.data.current.recordId !== form.recordId || result.data.current.recordType !== form.recordType) {
+        throw new Error('The native form returned a different transaction.');
+      }
+      return mergeTransactionJourneySearchResult(buildTransactionJourneyReport(form.doc, form.url, { settings: currentSettings }), result.data);
     }
-    return mergeTransactionJourneySearchResult(buildTransactionJourneyReport(form.doc, form.url, { settings: currentSettings }), result.data);
+    throw new Error('The native transaction did not become ready.');
   };
   const host = renderTransactionJourneyMap(shell, report, {
     sourceDocument: form.doc, currentUrl: form.url, settings, isCollapsed: true, isSurfaceCurrent: current,
     onToggleCollapse: collapsed => setJourneyRailExpanded(shell, !collapsed), takeReturnFocus: () => takeJourneyRailFocus(shell),
-    loadReport: read, loadOnOpen: read, loadRelationships: read,
+    loadOnOpen: read, loadRelationships: read,
     standardViewUrl: () => current() ? getJourneyStandardViewUrl(view) : undefined,
     shellNavigationUrl: link => {
       if (!current()) return link.url;

@@ -14,6 +14,7 @@ const buttonId = 'nsp-tjm-rail-button';
 const mapId = 'nsp-transaction-journey-map';
 const owners = new WeakMap<Document, {
   dispose: () => void;
+  adopt: (context: FeatureContext) => boolean;
   expanded: (open: boolean) => void;
   takeFocus: () => HTMLElement | undefined;
 }>();
@@ -24,6 +25,7 @@ export function takeJourneyRailFocus(doc: Document) { return owners.get(doc)?.ta
 
 export function mountJourneyRail(view: Window & typeof globalThis, context: FeatureContext, authorize: Authorize) {
   const doc = view.document;
+  if (owners.get(doc)?.adopt(context)) return;
   disposeJourneyRail(doc);
   const holder = doc.createElement('span');
   holder.dataset.nspInjected = 'true';
@@ -142,10 +144,11 @@ export function mountJourneyRail(view: Window & typeof globalThis, context: Feat
   }
   button.addEventListener('click', async () => {
     if (launching || !current() || !authorized?.current() || !rail?.isConnected || !button.isConnected) return;
+    const target = authorized;
     launching = returnFocus = true;
     try {
       const { launchFeature } = await import('../../core/content-orchestrator');
-      if (!current() || !authorized?.current()) return;
+      if (!current() || !target.current()) return;
       const result = await launchFeature('transaction-journey-map', context.url, { isTopFrame: true });
       if (!result.ok) { returnFocus = false; authorized = undefined; reconcile(); }
     } catch { returnFocus = false; }
@@ -169,11 +172,22 @@ export function mountJourneyRail(view: Window & typeof globalThis, context: Feat
     doc.removeEventListener('load', onLoad, true);
     holder.remove();
   }
-  owners.set(doc, { dispose, expanded, takeFocus() {
+  function bind(next: FeatureContext) {
+    context = next;
+    next.scope?.add(() => { if (context === next) dispose(); });
+  }
+  owners.set(doc, { dispose, expanded, adopt(next) {
+    // Enable and page hooks run back to back. Keep the actual focused/pressed
+    // control connected while its cleanup passes to the current page scope.
+    if (!current() || next.url !== context.url || next.scope?.signal.aborted) return false;
+    bind(next);
+    reconcile();
+    return true;
+  }, takeFocus() {
     const target = returnFocus && button.isConnected ? button : undefined;
     returnFocus = false;
     return target;
   } });
-  context.scope?.add(dispose);
+  bind(context);
   reconcile();
 }
