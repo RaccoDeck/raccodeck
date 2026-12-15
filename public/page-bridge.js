@@ -1391,7 +1391,7 @@
       throw new Error('Native transaction navigation was not confirmed.');
     }
     var recordModule;
-    function guard() {
+    function guard(checkInitialIdentity) {
       var currentFrames = document.querySelectorAll('iframe#classicIframe');
       if (Date.now() >= directRequest.expiresAt || window.location.href !== shell.href || document.documentElement !== hostRoot || document.body !== hostBody
         || currentFrames.length !== 1 || currentFrames[0] !== frame || !frame.isConnected || frame.hasAttribute('sandbox') || frame.hasAttribute('srcdoc')
@@ -1400,7 +1400,12 @@
         || owner.top !== window || owner.location.href !== href || doc.documentElement !== root || doc.body !== body || !body || !body.isConnected) throw new Error('Transaction form changed.');
       if (recordModule) {
         var record = recordModule.get();
-        if (!record || record.type !== payload.recordType || String(record.id) !== payload.recordId) throw new Error('Transaction record identity changed.');
+        var type = record && record.type, id = record && record.id != null ? String(record.id) : '';
+        if (type && type !== payload.recordType || id && id !== payload.recordId) throw new Error('Transaction record identity changed.');
+        if (!type || !id) {
+          // Only the first pre-query check may request another attempt while NetSuite initializes.
+          throw new Error(checkInitialIdentity ? 'Native transaction identity is not ready.' : 'Transaction record identity changed.');
+        }
       }
     }
     function load(names) {
@@ -1414,9 +1419,10 @@
     }
     guard();
     return { owner: owner, load: load, guard: guard, verify: async function () {
+      if (typeof owner.require !== 'function') throw new Error('Native transaction identity is not ready.');
       recordModule = (await load(['N/currentRecord']))[0];
       if (!recordModule || typeof recordModule.get !== 'function') throw new Error('Native transaction identity is unavailable.');
-      guard();
+      guard(true);
     } };
   }
 

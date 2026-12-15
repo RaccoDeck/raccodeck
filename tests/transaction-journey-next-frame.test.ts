@@ -361,7 +361,7 @@ describe('Journey entry on a Next transaction', () => {
       expect(f.doc.querySelector(map)).toBeNull();
       await vi.waitFor(() => expect(drawer!.querySelector('[data-stage-id="application"] a')?.getAttribute('href'))
         .toBe(base + '/next/return-authorization/801'));
-      expect(runTransactionJourneySearch).toHaveBeenCalledExactlyOnceWith({ recordId: '701', recordType: 'invoice', url, documentTimeOrigin: 1700000000000 });
+      expect(runTransactionJourneySearch).toHaveBeenCalledExactlyOnceWith({ recordId: '701', recordType: 'invoice', url, documentTimeOrigin: 1700000000000 }, expect.any(Number));
       expect(childLaunch).not.toHaveBeenCalled();
 
       // A late-starting child still has its own authenticated broker and transport.
@@ -446,9 +446,98 @@ describe('Journey entry on a Next transaction', () => {
     await vi.waitFor(() => expect(runTransactionJourneySearch).toHaveBeenCalledWith({
       recordId: '701', recordType, url: base + '/app/accounting/transactions/' + file + '.nl?id=701',
       documentTimeOrigin: 1700000000000,
-    }));
+    }, expect.any(Number)));
     expect(doc.querySelectorAll(map + '.nsp-tjm-drawer')).toHaveLength(1);
     expect(f.doc.querySelector(map)).toBeNull();
+  });
+
+  it('preserves the first focused payment shortcut across enable and page setup and completes the cold read on one click', async () => {
+    const { f, doc, context } = await setupRail(true, base + '/next/customer-payment/701', invoice.replace('custinvc', 'custpymt'));
+    addRail(f);
+    const pageScope = new LifecycleScope();
+    cleanups.push(() => pageScope.dispose());
+    const nativeDocument = f.frame.contentDocument;
+    Object.defineProperty(f.frame, 'contentDocument', { value: null });
+    await journey.onEnable!(context);
+    expect(doc.querySelector('#nsp-tjm-rail-button')).toBeNull();
+    expect(runTransactionJourneySearch).not.toHaveBeenCalled();
+    Object.defineProperty(f.frame, 'contentDocument', { value: nativeDocument });
+    f.frame.dispatchEvent(new f.host.Event('load'));
+    const button = await vi.waitFor(() => {
+      const el = doc.querySelector<HTMLButtonElement>('#nsp-tjm-rail-button');
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    button.focus();
+    await journey.onPageLoad!({ ...context, scope: pageScope });
+    expect(doc.activeElement).toBe(button);
+    expect(button.isConnected).toBe(true);
+    childLaunch.mockImplementation(async () => { await journey.onAction!(context); return { ok: true }; });
+    const search = vi.mocked(runTransactionJourneySearch);
+    search.mockResolvedValueOnce({ ok: false, error: 'Native transaction identity is not ready.' });
+    search.mockResolvedValueOnce({ ok: true, data: {
+      current: { recordType: 'customerpayment', recordId: '701', relationship: 'current' },
+      relatedTransactions: [{ recordType: 'invoice', recordId: '801', relationship: 'payment-applied-invoice',
+        tranId: 'INV-801', source: 'N/query', url: invoice.replace('701', '801') }], warnings: [],
+    } });
+    button.click();
+    await vi.waitFor(() => expect(doc.querySelector(map + ' a[href$="/next/invoice/801"]')).toBeTruthy());
+    expect(search).toHaveBeenCalledTimes(2);
+    expect(search.mock.calls[1][0]).toEqual(search.mock.calls[0][0]);
+    expect(childLaunch).toHaveBeenCalledTimes(1);
+    await pageScope.dispose();
+    expect(button.isConnected).toBe(false);
+  });
+
+  it.each(['close', 'frame', 'route', 'scope', 'identity mismatch', 'access denied'])('does not repeat an open read after %s', async reason => {
+    const { f, doc, context } = await setupRail();
+    let finish!: (result: Awaited<ReturnType<typeof runTransactionJourneySearch>>) => void;
+    vi.mocked(runTransactionJourneySearch).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    await journey.onAction!(context);
+    await vi.waitFor(() => expect(runTransactionJourneySearch).toHaveBeenCalledOnce());
+    if (reason === 'close') doc.querySelector<HTMLButtonElement>('[data-tjm-action="collapse"]')!.click();
+    if (reason === 'frame') f.frame.remove();
+    if (reason === 'route') f.host.history.pushState({}, '', '/next/invoice/702');
+    if (reason === 'scope') await f.scope.dispose();
+    finish({ ok: false, error: reason === 'identity mismatch' ? 'Transaction record identity changed.'
+      : reason === 'access denied' ? 'permission denied' : 'Native transaction identity is not ready.' });
+    await new Promise(resolve => setTimeout(resolve, 250));
+    expect(runTransactionJourneySearch).toHaveBeenCalledOnce();
+    if (reason === 'identity mismatch' || reason === 'access denied') {
+      expect(doc.querySelector(map)?.textContent).toContain('Read relationships failed');
+    } else {
+      expect(doc.querySelector(map + '.nsp-tjm-drawer')).toBeNull();
+    }
+  });
+
+  it('stops retrying a cold native form and leaves a manual read available', async () => {
+    const { doc, context } = await setupRail();
+    const search = vi.mocked(runTransactionJourneySearch);
+    for (let i = 0; i < 5; i++) search.mockResolvedValueOnce({ ok: false, error: 'Native transaction identity is not ready.' });
+    await journey.onAction!(context);
+    await vi.waitFor(() => expect(doc.querySelector(map)?.textContent).toContain('Read relationships failed'), { timeout: 6500 });
+    expect(search).toHaveBeenCalledTimes(5);
+    const timeouts = search.mock.calls.map(call => call[1]!);
+    expect(timeouts[0]).toBeLessThanOrEqual(12_000);
+    expect(timeouts[4]).toBeLessThan(timeouts[0]);
+    expect(doc.querySelector<HTMLButtonElement>('[data-tjm-action="readSearch"]')?.disabled).toBe(false);
+  });
+
+  it('waits for a canceled read to drain before reading for a reopened drawer', async () => {
+    const { doc, context } = await setupRail();
+    const search = vi.mocked(runTransactionJourneySearch);
+    let finish!: (result: Awaited<ReturnType<typeof runTransactionJourneySearch>>) => void;
+    search.mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    search.mockResolvedValueOnce({ ok: true, data: { current: { recordId: '701', recordType: 'invoice', relationship: 'current' },
+      relatedTransactions: [], warnings: [] } });
+    await journey.onAction!(context);
+    await vi.waitFor(() => expect(search).toHaveBeenCalledOnce());
+    doc.querySelector<HTMLButtonElement>('[data-tjm-action="collapse"]')!.click();
+    await journey.onAction!(context);
+    expect(search).toHaveBeenCalledOnce();
+    finish({ ok: false, error: 'Native transaction identity is not ready.' });
+    await vi.waitFor(() => expect(doc.querySelector(map)?.textContent).toContain('Read relationships enriched'));
+    expect(search).toHaveBeenCalledTimes(2);
   });
 
   it('opens the same shell drawer from the independent rail button, reads on click and restores keyboard focus', async () => {
