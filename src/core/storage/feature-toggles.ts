@@ -1,7 +1,9 @@
 import { browser } from 'wxt/browser';
-import { runFeatureStorageMutation } from './feature-storage-client';
+import { migrateFeatureSettingsState } from '../../platform/runtime/feature-settings-migration';
+import { FeatureMigrationReplyLost, runFeatureStorageMutation } from './feature-storage-client';
 import {
   FEATURE_SETTINGS_STORAGE_KEY,
+  FEATURE_SETTINGS_VERSIONS_STORAGE_KEY,
   FEATURE_TOGGLE_MIGRATION_VERSION,
   FEATURE_TOGGLE_MIGRATION_VERSION_KEY,
   FEATURE_TOGGLES_STORAGE_KEY,
@@ -228,58 +230,124 @@ export async function migrateFeatureStorage(): Promise<void> {
   await pendingMigration;
 }
 
-export async function getFeatureToggles(): Promise<FeatureToggles> {
-  try {
-    await migrateFeatureStorage();
-    const result = await browser.storage.local.get(FEATURE_TOGGLES_STORAGE_KEY as any);
-    const toggles = (result as any)?.[FEATURE_TOGGLES_STORAGE_KEY];
-    if (toggles && typeof toggles === 'object') {
-      return toggles as FeatureToggles;
-    }
-  } catch {
-    // Keep safe defaults on storage failure.
-  }
-
-  return {};
+function isPlainPreferenceMap(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+    && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 
-/** Opt-in UI read: errors are unknown state, never verified empty preferences. */
-export async function getFeaturePreferencesSnapshot(): Promise<{ toggles: FeatureToggles; settings: FeatureSettings }> {
-  await migrateFeatureStorage();
-  const result = await browser.storage.local.get([FEATURE_TOGGLES_STORAGE_KEY, FEATURE_SETTINGS_STORAGE_KEY]);
-  const plain = (value: unknown): value is Record<string, unknown> => Boolean(value)
-    && typeof value === 'object' && !Array.isArray(value)
-    && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+async function readPreferenceMigrationState() {
+  const raw = await browser.storage.local.get([
+    FEATURE_TOGGLES_STORAGE_KEY,
+    FEATURE_SETTINGS_STORAGE_KEY,
+    FEATURE_SETTINGS_VERSIONS_STORAGE_KEY,
+    FEATURE_TOGGLE_MIGRATION_VERSION_KEY,
+  ]);
+  if (!isPlainPreferenceMap(raw)) throw new Error('Invalid preference snapshot');
+  const hasMaps = [FEATURE_TOGGLES_STORAGE_KEY, FEATURE_SETTINGS_STORAGE_KEY, FEATURE_SETTINGS_VERSIONS_STORAGE_KEY]
+    .some(key => hasOwn(raw, key));
+  const marker = Number(raw[FEATURE_TOGGLE_MIGRATION_VERSION_KEY]);
+  if (hasMaps && (!Number.isInteger(marker) || marker < FEATURE_TOGGLE_MIGRATION_VERSION)) {
+    return { raw, pending: true };
+  }
+  const settings = isPlainPreferenceMap(raw[FEATURE_SETTINGS_STORAGE_KEY]) ? raw[FEATURE_SETTINGS_STORAGE_KEY] : {};
+  const versions = isPlainPreferenceMap(raw[FEATURE_SETTINGS_VERSIONS_STORAGE_KEY]) ? raw[FEATURE_SETTINGS_VERSIONS_STORAGE_KEY] : {};
+  const owners = Object.keys(settings).filter(id => isPlainPreferenceMap(settings[id]));
+  if (!owners.length && !Object.keys(versions).length) return { raw, pending: false };
+  const { featureSettingsMigrationDefinitions } = await import('../feature-runtime-metadata');
+  // Local migration eligibility depends on the contract, stored version and
+  // presence of settings. Values are validated separately by the strict reader.
+  const { changed } = migrateFeatureSettingsState({}, versions, featureSettingsMigrationDefinitions, { initializeFeatureIds: owners });
+  return { raw, pending: changed };
+}
+
+/** These historical accessors read independent keys. One owner's malformed
+ * settings cannot erase explicit off switches in an otherwise valid toggle map. */
+async function readLegacyPreferenceMap<T>(key: string): Promise<T> {
+  try {
+    let state = await readPreferenceMigrationState();
+    if (state.pending) {
+      let lostReply: unknown;
+      try {
+        await migrateFeatureStorage();
+      } catch (error) {
+        if (!isFeaturePreferenceChannelClosed(error)) throw error;
+        lostReply = error;
+      }
+      state = await readPreferenceMigrationState();
+      if (state.pending && lostReply) throw lostReply;
+    }
+    return (state.raw[key] && typeof state.raw[key] === 'object' ? state.raw[key] : {}) as T;
+  } catch {
+    return {} as T;
+  }
+}
+
+export function getFeatureToggles(): Promise<FeatureToggles> {
+  return readLegacyPreferenceMap<FeatureToggles>(FEATURE_TOGGLES_STORAGE_KEY);
+}
+
+export async function getMigratedFeaturePreferencesSnapshot(): Promise<{ toggles: FeatureToggles; settings: FeatureSettings } | undefined> {
+  const { raw: result, pending } = await readPreferenceMigrationState();
+  if (pending) return undefined;
   const safeKey = (key: string) => key.length > 0 && key.length <= 256
     && !/[\u0000-\u001f\u007f]/.test(key) && !['__proto__', 'constructor', 'prototype'].includes(key);
   const invalid = () => new Error('Invalid preference snapshot');
-  if (!plain(result)) throw invalid();
   const toggles = result[FEATURE_TOGGLES_STORAGE_KEY] === undefined ? {} : result[FEATURE_TOGGLES_STORAGE_KEY];
   const settings = result[FEATURE_SETTINGS_STORAGE_KEY] === undefined ? {} : result[FEATURE_SETTINGS_STORAGE_KEY];
-  if (!plain(toggles) || !plain(settings)) throw invalid();
+  if (!isPlainPreferenceMap(toggles) || !isPlainPreferenceMap(settings)) throw invalid();
   if (Object.entries(toggles).some(([key, value]) => !safeKey(key) || typeof value !== 'boolean')) throw invalid();
   const entries = Object.entries(settings).map(([featureId, values]) => {
-    if (!safeKey(featureId) || !plain(values)) throw invalid();
+    if (!safeKey(featureId) || !isPlainPreferenceMap(values)) throw invalid();
     if (Object.entries(values).some(([key, value]) => !safeKey(key)
       || !(typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value))))) throw invalid();
     return [featureId, { ...values }];
   });
-  return { toggles: { ...toggles } as FeatureToggles, settings: Object.fromEntries(entries) as FeatureSettings };
+  const snapshot = { toggles: { ...toggles } as FeatureToggles, settings: Object.fromEntries(entries) as FeatureSettings };
+  const marker = result[FEATURE_TOGGLE_MIGRATION_VERSION_KEY];
+  if (marker !== undefined && (typeof marker !== 'number' || !Number.isSafeInteger(marker)
+    || marker < 0 || marker > FEATURE_TOGGLE_MIGRATION_VERSION)) throw invalid();
+  return snapshot;
 }
 
-export async function getFeatureSettings(): Promise<FeatureSettings> {
+export function isFeaturePreferenceChannelClosed(error: unknown): boolean {
+  return error instanceof FeatureMigrationReplyLost;
+}
+
+/** Read current preferences directly. A lost migration reply allows verification, never replay. */
+export async function getFeaturePreferencesSnapshot(
+  shouldContinueReading?: () => boolean,
+): Promise<{ toggles: FeatureToggles; settings: FeatureSettings }> {
+  const initial = await getMigratedFeaturePreferencesSnapshot();
+  if (initial) return initial;
+  if (shouldContinueReading && !shouldContinueReading()) {
+    throw new DOMException('Preference reader retired', 'AbortError');
+  }
   try {
     await migrateFeatureStorage();
-    const result = await browser.storage.local.get(FEATURE_SETTINGS_STORAGE_KEY as any);
-    const settings = (result as any)?.[FEATURE_SETTINGS_STORAGE_KEY];
-    if (settings && typeof settings === 'object') {
-      return settings as FeatureSettings;
+  } catch (error) {
+    if (!isFeaturePreferenceChannelClosed(error)) throw error;
+    const observed = await getMigratedFeaturePreferencesSnapshot();
+    if (observed) return observed;
+    // The worker may still commit after its reply port closes. Only observe
+    // storage, and stop as soon as the requesting document is superseded.
+    if (shouldContinueReading) {
+      for (const delay of [150, 500, 1500]) {
+        if (!shouldContinueReading()) break;
+        await new Promise<void>(resolve => setTimeout(resolve, delay));
+        if (!shouldContinueReading()) break;
+        const committed = await getMigratedFeaturePreferencesSnapshot();
+        if (committed) return committed;
+      }
     }
-  } catch {
-    // Keep safe defaults on storage failure.
+    throw error;
   }
+  const observed = await getMigratedFeaturePreferencesSnapshot();
+  if (!observed) throw new Error('Preference migration could not be confirmed.');
+  return observed;
+}
 
-  return {};
+export function getFeatureSettings(): Promise<FeatureSettings> {
+  return readLegacyPreferenceMap<FeatureSettings>(FEATURE_SETTINGS_STORAGE_KEY);
 }
 
 export async function setFeatureSetting(

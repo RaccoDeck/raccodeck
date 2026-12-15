@@ -3,6 +3,7 @@ import {
   getNetSuitePathMatchPatterns,
   NETSUITE_BUILD_PROFILE,
 } from '../../core/netsuite/hosts';
+import { journeyNextSlugs } from '../../core/netsuite/journey-next-routes';
 import { moduleContributors } from './module.contributors';
 import { moduleInspirations } from './module.inspirations';
 
@@ -24,8 +25,10 @@ export const transactionJourneyMapManifest: ModuleManifest = {
   categoryKey: 'categoryNavigation',
   pack: 'record-fields',
   surface: 'inline',
+  uiIsolation: 'native-bridge',
   type: 'auto',
   runtime: 'content',
+  frameSupport: 'all',
   defaultEnabled: false,
   riskLevel: 'destructive',
   netSuiteApis: ['dom', 'url', 'page-context', 'N/currentRecord', 'N/record'],
@@ -37,10 +40,10 @@ export const transactionJourneyMapManifest: ModuleManifest = {
     safari: false,
   },
   cleanupRequired: true,
-  matchPatterns: getNetSuitePathMatchPatterns(
-    NETSUITE_BUILD_PROFILE,
-    '/app/accounting/transactions/*',
-  ),
+  matchPatterns: [
+    ...getNetSuitePathMatchPatterns(NETSUITE_BUILD_PROFILE, '/app/accounting/transactions/*'),
+    ...journeyNextSlugs.flatMap(slug => getNetSuitePathMatchPatterns(NETSUITE_BUILD_PROFILE, `/next/${slug}/*`)),
+  ],
   settings: [
     {
       key: 'defaultCollapsed',

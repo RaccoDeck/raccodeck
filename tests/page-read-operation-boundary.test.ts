@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const executeMock = vi.hoisted(() => vi.fn());
 const executeScriptMock = vi.hoisted(() => vi.fn());
 const browserMock = vi.hoisted(() => ({
+  tabs: { get: vi.fn() },
   runtime: { id: 'extension-id', getBrowserInfo: vi.fn(async () => ({ name: 'Chrome' })) },
   scripting: { executeScript: executeScriptMock },
   userScripts: { execute: executeMock },
@@ -23,6 +24,7 @@ import {
   validatePageReadPayload,
   type PageReadOperationRequest,
 } from '../src/core/messaging/page-read-operations';
+import { getJourneyNextTarget, getJourneyNativeTarget } from '../src/core/netsuite/journey-target';
 import { runPageReadOperationInBackground } from '../src/core/page-bridge/page-read-background';
 import { buildPageReadMainWorldSource } from '../src/core/page-bridge/page-read-main-world';
 
@@ -71,6 +73,88 @@ describe('typed page-read boundary', () => {
     browserMock.userScripts.execute = executeMock;
     browserMock.scripting.executeScript = executeScriptMock;
     browserMock.runtime.getBrowserInfo.mockReset().mockResolvedValue({ name: 'Chrome' });
+  });
+
+  describe('same-document Journey invoice navigation', () => {
+    const origin = new URL(PAGE_URL).origin;
+    const oldUrl = origin + '/next/invoice/11', pageUrl = origin + '/next/invoice/22';
+    const url = origin + '/app/accounting/transactions/custinvc.nl?id=22';
+    const payload = { recordType: 'invoice', recordId: '22', url, documentTimeOrigin: 1234 };
+    const journey = request({ command: 'transactionJourneySearch', pageUrl, payload });
+    const source = sender({ url: oldUrl, documentId: 'history-document' });
+
+    beforeEach(() => { browserMock.tabs.get.mockReset().mockResolvedValue({ id: 42, url: pageUrl }); });
+
+    it.each(['userScripts', 'scripting'])('binds invoice B to the original document through %s', async executor => {
+      if (executor === 'scripting') Reflect.deleteProperty(browserMock.userScripts, 'execute');
+      const execute = executor === 'scripting' ? executeScriptMock : executeMock;
+      const current = { recordId: '22', recordType: 'invoice', relationship: 'current', text: 'Invoice 22', url };
+      execute.mockResolvedValue([{ documentId: 'history-document', frameId: 0, result: validMainWorldResult({
+        command: journey.command, result: { ok: true, data: { current, relatedTransactions: [], warnings: [] } },
+      }) }]);
+      await expect(runPageReadOperationInBackground(journey, source)).resolves.toMatchObject({ result: { ok: true } });
+      expect(browserMock.tabs.get).toHaveBeenCalledWith(42);
+      expect(execute).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 42, documentIds: ['history-document'] } }));
+    });
+
+    it('admits only a supported read-only route or an identified classic transaction frame', () => {
+      const receipt = { recordType: 'itemreceipt', recordId: '22' };
+      const classic = origin + '/app/accounting/transactions/itemrcpt.nl?id=22&classicIframe=T';
+      expect(getJourneyNextTarget(origin + '/next/item-receipt/22')).toEqual(receipt);
+      expect(getJourneyNativeTarget(classic)).toEqual(receipt);
+      for (const suffix of ['&id=22', '&e=T', '&edit=true', '#unsafe', '&classicIframe=T']) {
+        expect(getJourneyNativeTarget(classic + suffix)).toBeUndefined();
+      }
+      for (const path of ['/next/vendor-payment/22', '/next/item-receipt/22/edit', '/next/records/item-receipt/22',
+        '/next/item-receipt/22?id=23', '/next/itemreceipt/22', '/next/deposit/22', '/next/item-receipt/22?edit=1']) {
+        expect(getJourneyNextTarget(origin + path)).toBeUndefined();
+      }
+    });
+
+    it('accepts a type change only when the active route, native URL, and request identify the new record', async () => {
+      const next = origin + '/next/item-receipt/22';
+      const native = origin + '/app/accounting/transactions/itemrcpt.nl?id=22';
+      const message = { ...journey, pageUrl: next, payload: { ...payload, recordType: 'itemreceipt', url: native } };
+      browserMock.tabs.get.mockResolvedValue({ id: 42, url: next });
+      executeMock.mockResolvedValue([{ documentId: 'history-document', frameId: 0, result: validMainWorldResult({
+        command: journey.command, result: { ok: true, data: {
+          current: { recordId: '22', recordType: 'itemreceipt', relationship: 'current', url: native },
+          relatedTransactions: [], warnings: [],
+        } },
+      }) }]);
+      await expect(runPageReadOperationInBackground(message, source)).resolves.toMatchObject({ result: { ok: true } });
+      executeMock.mockClear();
+      await expect(runPageReadOperationInBackground({ ...journey, pageUrl: next }, source)).resolves.toMatchObject({ result: { ok: false } });
+      expect(executeMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects unrelated commands, child frames, missing document identity, and other invoices or origins', async () => {
+      for (const [message, from] of [
+        [request({ pageUrl }), source],
+        [journey, { ...source, frameId: 1 }],
+        [journey, { ...source, documentId: undefined }],
+        [journey, { ...source, url: oldUrl.replace('12345.', '67890.') }],
+        [{ ...journey, pageUrl: oldUrl.replace('/11', '/33') }, source],
+        [{ ...journey, payload: { ...payload, url: url.replace('12345.', '67890.') } }, source],
+        [{ ...journey, payload: { recordType: 'invoice', recordId: '22', url } }, source],
+      ] as const) {
+        await expect(runPageReadOperationInBackground(message, from)).resolves.toMatchObject({ result: { ok: false } });
+      }
+      expect(browserMock.tabs.get).not.toHaveBeenCalled();
+      expect(executeMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects stale or transitioning browser tabs and executor absence without a fallback', async () => {
+      for (const tab of [{ id: 42, url: oldUrl }, { id: 42, url: pageUrl, pendingUrl: oldUrl }, { id: 99, url: pageUrl }]) {
+        browserMock.tabs.get.mockResolvedValueOnce(tab);
+        await expect(runPageReadOperationInBackground(journey, source)).resolves.toMatchObject({ result: { ok: false } });
+      }
+      Reflect.deleteProperty(browserMock.userScripts, 'execute');
+      Reflect.deleteProperty(browserMock.scripting, 'executeScript');
+      await expect(runPageReadOperationInBackground(journey, source)).resolves.toMatchObject({ fallback: undefined, result: { ok: false } });
+      expect(executeMock).not.toHaveBeenCalled();
+      expect(executeScriptMock).not.toHaveBeenCalled();
+    });
   });
 
   it('advertises Firefox one-shot fallback only after validating the actual unavailable executors', async () => {

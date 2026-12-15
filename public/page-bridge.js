@@ -880,8 +880,11 @@
     invoice: 'invoice',
     itemfulfillment: 'itemfulfillment',
     itemship: 'itemfulfillment',
+    itemrcpt: 'itemreceipt',
     opprtnty: 'opportunity',
     opportunity: 'opportunity',
+    returnauthorization: 'returnauthorization',
+    rtnauth: 'returnauthorization',
     salesord: 'salesorder',
     salesorder: 'salesorder',
   };
@@ -894,7 +897,9 @@
     estimate: 'estimate',
     invoice: 'custinvc',
     itemfulfillment: 'itemship',
-    opportunity: 'opportunity',
+    itemreceipt: 'itemrcpt',
+    opportunity: 'opprtnty',
+    returnauthorization: 'rtnauth',
     salesorder: 'salesord',
   };
   var TRANSACTION_JOURNEY_RECORD_LIMIT = 200;
@@ -955,9 +960,9 @@
     }
   }
 
-  function assertTransactionJourneyTarget(payload) {
+  function assertTransactionJourneyTarget(payload, owner) {
     var expected = parseTransactionJourneyTarget(payload && payload.url);
-    var actual = parseTransactionJourneyTarget(window.location.href);
+    var actual = parseTransactionJourneyTarget((owner || window).location.href);
     if (
       !expected
       || !actual
@@ -992,7 +997,7 @@
   function normalizeSearchRecord(raw, relationship) {
     var recordType = normalizeTransactionRecordType(raw.recordType || raw.typeText || raw.typeValue || raw.text);
     var recordId = boundedJourneyText(raw.recordId || raw.id, 20);
-    var tranId = boundedJourneyText(raw.tranId || raw.text, 256);
+    var tranId = boundedJourneyText(raw.tranId, 256);
     return {
       amount: boundedJourneyText(raw.amount, 256),
       date: boundedJourneyText(raw.date, 256),
@@ -1007,11 +1012,16 @@
     };
   }
 
-  function pushSearchResults(searchModule, filters, relationship, records, warnings) {
+  function pushJourneyWarning(warnings, message) {
+    if (warnings.indexOf(message) < 0 && warnings.length < TRANSACTION_JOURNEY_WARNING_LIMIT) warnings.push(message);
+  }
+
+  function pushSearchResults(searchModule, filters, relationship, records, warnings, parentSalesOrderId) {
     try {
+      var exactId = filters.find(function (filter) { return Array.isArray(filter) && filter[0] === 'internalid' && filter[1] === 'anyof'; });
       var typeColumn = searchModule.createColumn({ name: 'type' });
       var tranIdColumn = searchModule.createColumn({ name: 'tranid' });
-      var internalIdColumn = searchModule.createColumn({ name: 'internalid' });
+      var internalIdColumn = searchModule.createColumn({ name: 'internalid', sort: searchModule.Sort && searchModule.Sort.ASC });
       var statusColumn = searchModule.createColumn({ name: 'status' });
       var dateColumn = searchModule.createColumn({ name: 'trandate' });
       var amountColumn = searchModule.createColumn({ name: 'amount' });
@@ -1022,181 +1032,404 @@
           columns: [typeColumn, tranIdColumn, internalIdColumn, statusColumn, dateColumn, amountColumn],
         })
         .run()
-        .getRange({ start: 0, end: 50 }) || [];
+        .getRange({ start: 0, end: 51 }) || [];
+      if (results.length > 50) pushJourneyWarning(warnings, relationship + ' search reached the 50-result limit.');
 
-      for (var index = 0; index < results.length; index += 1) {
+      for (var index = 0; index < Math.min(results.length, 50); index += 1) {
         var result = results[index];
-        pushUniqueJourneyRecord(
-          records,
-          normalizeSearchRecord(
-            {
-              amount: readSearchValue(result, amountColumn),
-              date: readSearchValue(result, dateColumn),
-              recordId: readSearchValue(result, internalIdColumn) || serialize(result.id),
-              statusText: readSearchText(result, statusColumn) || readSearchValue(result, statusColumn),
-              tranId: readSearchValue(result, tranIdColumn),
-              typeText: readSearchText(result, typeColumn),
-              typeValue: readSearchValue(result, typeColumn),
-              source: 'N/search',
-            },
-            relationship,
-          ),
-        );
+        var record = normalizeSearchRecord({
+          amount: readSearchValue(result, amountColumn),
+          date: readSearchValue(result, dateColumn),
+          recordId: readSearchValue(result, internalIdColumn) || serialize(result.id),
+          statusText: readSearchText(result, statusColumn) || readSearchValue(result, statusColumn),
+          tranId: readSearchValue(result, tranIdColumn),
+          recordType: readSearchValue(result, typeColumn) || readSearchText(result, typeColumn),
+          typeText: readSearchText(result, typeColumn),
+          source: 'N/search',
+        }, relationship);
+        if (exactId && record.recordId !== exactId[2]) continue;
+        if (relationship === 'payment-applied-invoice' && record.recordType !== 'invoice') continue;
+        if (parentSalesOrderId && record.recordType === 'itemfulfillment') record.parentSalesOrderId = parentSalesOrderId;
+        pushUniqueJourneyRecord(records, record, warnings);
       }
     } catch (error) {
-      warnings.push((relationship || 'transaction') + ' search unavailable: ' + (error && error.message ? error.message : String(error)));
+      pushJourneyWarning(warnings, (relationship || 'transaction') + ' search unavailable: ' + (error && error.message ? error.message : String(error)));
     }
   }
 
-  function pushUniqueJourneyRecord(records, record) {
-    if (
-      !record
-      || !/^[1-9]\d{0,19}$/.test(record.recordId || '')
-      || !TRANSACTION_RECORD_TYPE_TO_FILE[record.recordType]
-      || records.length >= TRANSACTION_JOURNEY_RECORD_LIMIT
-    ) return;
-    var key = [record.relationship || '', record.recordType || '', record.recordId || ''].join(':');
-    for (var index = 0; index < records.length; index += 1) {
-      var existing = records[index];
-      var existingKey = [existing.relationship || '', existing.recordType || '', existing.recordId || ''].join(':');
-      if (existingKey === key) return;
+  function pushUniqueJourneyRecord(records, record, warnings) {
+    if (!record || !/^[1-9]\d{0,19}$/.test(record.recordId || '') || !TRANSACTION_RECORD_TYPE_TO_FILE[record.recordType]) return;
+    if (records.some(function (existing) {
+      return existing.relationship === record.relationship && existing.recordId === record.recordId
+        && existing.recordType === record.recordType && existing.parentSalesOrderId === record.parentSalesOrderId
+        && existing.viaRecordType === record.viaRecordType && existing.viaRecordId === record.viaRecordId;
+    })) return;
+    if (records.length >= TRANSACTION_JOURNEY_RECORD_LIMIT) {
+      pushJourneyWarning(warnings, 'Transaction relationships reached the ' + TRANSACTION_JOURNEY_RECORD_LIMIT + '-record limit.');
+      return;
     }
     records.push(record);
   }
 
   function runSuiteQlRows(queryModule, sql, params, warnings, label) {
     try {
-      var resultSet = queryModule.runSuiteQL({
-        query: sql,
-        params: params || [],
-      });
-      return resultSet && resultSet.asMappedResults ? resultSet.asMappedResults() : [];
+      return queryModule.runSuiteQL({ query: sql, params: params }).asMappedResults();
     } catch (error) {
-      warnings.push((label || 'transaction relationship') + ' SuiteQL unavailable: ' + (error && error.message ? error.message : String(error)));
+      pushJourneyWarning(warnings, label + ' SuiteQL unavailable: ' + (error && error.message ? error.message : String(error)));
       return [];
     }
   }
 
-  function queryTransactionRowsById(queryModule, transactionId, warnings, label) {
-    if (!transactionId) return [];
-    return runSuiteQlRows(
-      queryModule,
-      'SELECT id, type, tranid, status FROM transaction WHERE id = ?',
-      [transactionId],
-      warnings,
-      label || 'transaction detail',
-    );
+  // Reduce repeated item lines to document edges before applying the read limit.
+  function readJourneyEdges(queryModule, select, params, limit, warnings, label) {
+    var rows = runSuiteQlRows(queryModule, 'SELECT * FROM (' + select + ') WHERE ROWNUM <= ' + (limit + 1), params, warnings, label);
+    if (rows.length > limit) pushJourneyWarning(warnings, label + ' reached the ' + limit + '-relationship limit.');
+    return rows.slice(0, limit);
   }
 
   function searchRecordFromSuiteQlRow(row, relationship) {
-    return normalizeSearchRecord(
-      {
-        recordId: serialize(row.id || row.nextdoc || row.previousdoc),
-        recordType: serialize(row.type || row.nexttype || row.previoustype),
-        statusText: serialize(row.status),
-        tranId: serialize(row.tranid),
-        source: 'N/query',
-      },
-      relationship,
-    );
+    return normalizeSearchRecord({
+      recordId: row.id, recordType: row.type, statusText: row.status, tranId: row.tranid, source: 'N/query',
+    }, relationship);
   }
 
-  function pushSuiteQlDetailRecord(queryModule, records, transactionId, fallbackType, relationship, warnings, label) {
-    var rows = queryTransactionRowsById(queryModule, transactionId, warnings, label);
-    if (rows.length) {
-      pushUniqueJourneyRecord(records, searchRecordFromSuiteQlRow(rows[0], relationship));
+  function readOrderFulfillments(queryModule, orders, records, warnings, guard) {
+    if (!orders.length) return;
+    var params = orders.map(function (order) { return order.recordId; });
+    var placeholders = params.map(function () { return '?'; }).join(', ');
+    var selects = [
+      'SELECT DISTINCT t.id, t.type, t.tranid, t.status, tl.createdfrom AS parentid FROM transactionline tl JOIN transaction t ON t.id = tl.transaction WHERE t.type = \'ItemShip\' AND tl.createdfrom IN (' + placeholders + ') ORDER BY t.id, tl.createdfrom',
+      'SELECT DISTINCT t.id, t.type, t.tranid, t.status, ntll.previousdoc AS parentid FROM NextTransactionLineLink ntll JOIN transaction t ON t.id = ntll.nextdoc WHERE t.type = \'ItemShip\' AND ntll.linktype = \'ShipRcpt\' AND ntll.previousdoc IN (' + placeholders + ') ORDER BY t.id, ntll.previousdoc',
+    ];
+    if (guard) selects.push(selects[1].replace('NextTransactionLineLink', 'PreviousTransactionLineLink'));
+    selects.forEach(function (select, index) {
+      var label = index === 0 ? 'Sales Order fulfillment Created From' : 'Sales Order fulfillment line links';
+      if (guard) guard();
+      var rows = readJourneyEdges(queryModule, select, params, 100, warnings, label);
+      if (guard) guard();
+      rows.forEach(function (row) {
+        var record = searchRecordFromSuiteQlRow(row, 'created-from-source');
+        var parentId = serialize(row.parentid);
+        if (record.recordType !== 'itemfulfillment' || params.indexOf(parentId) < 0) return;
+        record.parentSalesOrderId = parentId;
+        pushUniqueJourneyRecord(records, record, warnings);
+      });
+    });
+  }
+
+  // Expand only directed, typed edges from the payment being viewed. Bind a small
+  // frontier for each stage rather than querying once per application or item line.
+  function readPaymentJourney(query, search, paymentId, records, warnings, guard) {
+    function ids(type) {
+      var result = [];
+      records.forEach(function (r) {
+        if (r.recordType === type && (r.relationship === 'payment-chain-source' || r.relationship === 'payment-applied-invoice') && result.indexOf(r.recordId) < 0) result.push(r.recordId);
+      });
+      if (result.length > 20) pushJourneyWarning(warnings, 'Payment Journey reached the 20-' + type + ' expansion limit.');
+      return result.slice(0, 20);
+    }
+    function parents(viaIds, viaType, type, linkType, createdFrom) {
+      if (!query || !viaIds.length || records.length >= TRANSACTION_JOURNEY_RECORD_LIMIT) return;
+      var marks = viaIds.map(function () { return '?'; }).join(', ');
+      var relation = viaType === 'CustPymt' ? 'payment-applied-invoice' : 'payment-chain-source';
+      var label = 'Payment Journey ' + viaType + ' to ' + type;
+      function collect(table, child, parent, link) {
+        var sql = 'SELECT DISTINCT t.id, t.type, t.tranid, t.status, ' + child + ' AS viaid FROM ' + table + ' l JOIN transaction t ON t.id = ' + parent + ' JOIN transaction v ON v.id = ' + child
+          + ' WHERE v.id IN (' + marks + ') AND v.type = ? AND t.type = ?' + (link ? ' AND l.linktype = ?' : '') + ' ORDER BY t.id, ' + child;
+        var args = viaIds.concat(viaType, type);
+        if (link) args.push(link);
+        guard();
+        var rows = readJourneyEdges(query, sql, args, relation === 'payment-applied-invoice' ? 20 : 40, warnings, label);
+        guard();
+        rows.forEach(function (row) {
+          var viaId = serialize(row.viaid);
+          if (viaIds.indexOf(viaId) < 0 || row.type !== type) return;
+          var record = searchRecordFromSuiteQlRow(row, relation);
+          if (relation === 'payment-chain-source') {
+            record.viaRecordId = viaId;
+            record.viaRecordType = normalizeTransactionRecordType(viaType);
+          }
+          pushUniqueJourneyRecord(records, record, warnings);
+        });
+      }
+      if (createdFrom) collect('transactionline', 'l.transaction', 'l.createdfrom');
+      if (linkType) {
+        collect('NextTransactionLineLink', 'l.nextdoc', 'l.previousdoc', linkType);
+        collect('PreviousTransactionLineLink', 'l.nextdoc', 'l.previousdoc', linkType);
+      }
+    }
+    parents([paymentId], 'CustPymt', 'CustInvc', 'Payment', false);
+    if (!ids('invoice').length && search) {
+      guard();
+      pushSearchResults(search, [['type', 'anyof', 'CustInvc'], 'AND', ['applyingtransaction', 'anyof', paymentId], 'AND', ['mainline', 'is', 'T']], 'payment-applied-invoice', records, warnings);
+      guard();
+    }
+    if (!query) {
+      pushJourneyWarning(warnings, 'Payment ancestry and order fulfillments require N/query; only directly observed relationships are available.');
       return;
     }
-    pushUniqueJourneyRecord(
-      records,
-      normalizeSearchRecord(
-        {
-          recordId: transactionId,
-          recordType: fallbackType,
-          source: 'N/query',
-        },
-        relationship,
-      ),
-    );
+    parents(ids('invoice'), 'CustInvc', 'SalesOrd', 'OrdBill', true);
+    var orders = ids('salesorder');
+    parents(orders, 'SalesOrd', 'Estimate', 'EstInvc', true);
+    parents(orders, 'SalesOrd', 'Opprtnty', null, true);
+    parents(ids('estimate'), 'Estimate', 'Opprtnty', 'OppEst', true);
+    readOrderFulfillments(query, orders.map(function (id) { return { recordId: id }; }), records, warnings, guard);
+    guard();
+    // Keep explicit downstream links (e.g. a return) separate from payment applications.
+    readJourneyEdges(query, "SELECT DISTINCT t.id, t.type, t.tranid, t.status FROM NextTransactionLineLink ntll JOIN transaction t ON t.id = ntll.nextdoc JOIN transaction v ON v.id = ntll.previousdoc WHERE ntll.previousdoc = ? AND v.type = 'CustPymt' AND t.id <> ? AND t.type <> 'CustInvc' ORDER BY t.id", [paymentId, paymentId], 50, warnings, 'Payment downstream line links').forEach(function (row) {
+      pushUniqueJourneyRecord(records, searchRecordFromSuiteQlRow(row, 'line-link-next'), warnings);
+    });
+    guard();
+  }
+
+  function readSalesJourney(query, current, records, warnings, guard) {
+    var opp = 'Opprtnty', quote = 'Estimate', order = 'SalesOrd', ship = 'ItemShip', bill = 'CustInvc';
+    var pay = 'CustPymt', rma = 'RtnAuth', receipt = 'ItemRcpt', credit = 'CustCred';
+    var root = [opp, quote, order, ship, bill, pay, rma, receipt, credit].find(function (code) {
+      return normalizeTransactionRecordType(code) === current.recordType;
+    });
+    if (!root || !query) return;
+    var admitted = new Map();
+    function admit(type, id) {
+      if (!admitted.has(type)) admitted.set(type, new Set());
+      admitted.get(type).add(id);
+    }
+    admit(root, current.recordId);
+    if (root === pay) records.forEach(function (record) {
+      if (record.relationship === 'payment-applied-invoice') admit(bill, record.recordId);
+    });
+
+    // Each call follows one directed transformation over a bounded frontier. The caller chooses
+    // the direction once per stage; a payment discovered from an invoice cannot introduce another invoice.
+    function step(viaType, nextType, backward, linkType) {
+      if (!admitted.has(viaType) || records.length >= TRANSACTION_JOURNEY_RECORD_LIMIT) return;
+      var viaIds = Array.from(admitted.get(viaType));
+      var label = 'Sales Journey ' + viaType + ' to ' + nextType;
+      if (viaIds.length > 20) pushJourneyWarning(warnings, label + ' reached the 20-document expansion limit.');
+      viaIds = viaIds.slice(0, 20);
+      var marks = viaIds.map(function () { return '?'; }).join(', ');
+      var parts = [], limit = nextType === ship ? 100 : 40, edges = new Map();
+      function source(table, parent, child, kind) {
+        var from = backward ? child : parent, to = backward ? parent : child;
+        parts.push({ sql: 'SELECT l.' + from + ' AS viaid, l.' + to + ' AS neighborid FROM ' + table + ' l WHERE l.' + from + ' IN (' + marks + ')' + (kind ? ' AND l.linktype = ?' : ''),
+          params: kind ? viaIds.concat(kind) : viaIds });
+      }
+      if (linkType !== 'Payment') source('transactionline', 'createdfrom', 'transaction');
+      if (linkType) {
+        source('NextTransactionLineLink', 'previousdoc', 'nextdoc', linkType);
+        source('PreviousTransactionLineLink', 'previousdoc', 'nextdoc', linkType);
+      }
+      function read(sources) {
+        guard();
+        var sql = 'SELECT DISTINCT t.id, t.type, t.tranid, t.status, e.viaid FROM (' + sources.map(function (p) { return p.sql; }).join(' UNION ALL ')
+          + ') e JOIN transaction t ON t.id = e.neighborid JOIN transaction v ON v.id = e.viaid WHERE v.type = ? AND t.type = ? ORDER BY t.id, e.viaid';
+        var params = sources.flatMap(function (p) { return p.params; }).concat(viaType, nextType);
+        var rows = query.runSuiteQL({ query: 'SELECT * FROM (' + sql + ') WHERE ROWNUM <= ' + (limit + 1), params: params }).asMappedResults();
+        guard();
+        if (rows.length > limit) pushJourneyWarning(warnings, label + ' reached the ' + limit + '-relationship limit.');
+        rows.slice(0, limit).forEach(function (row) {
+          var viaId = serialize(row.viaid), id = serialize(row.id);
+          if (row.type !== nextType || viaIds.indexOf(viaId) < 0 || !/^[1-9]\d{0,19}$/.test(id) || id === current.recordId || id === viaId) return;
+          edges.set(id + ':' + viaId, row);
+        });
+      }
+      try { read(parts); } catch (error) {
+        guard();
+        // A denied table must not mask relations visible through another representation.
+        if (parts.length === 1) pushJourneyWarning(warnings, label + ' SuiteQL unavailable: ' + error);
+        else parts.forEach(function (part) {
+          try { read([part]); } catch (failure) { guard(); pushJourneyWarning(warnings, label + ' SuiteQL unavailable: ' + failure); }
+        });
+      }
+      if (edges.size > limit) pushJourneyWarning(warnings, label + ' reached the ' + limit + '-relationship limit.');
+      Array.from(edges.values()).slice(0, limit).forEach(function (row) {
+        var record = searchRecordFromSuiteQlRow(row, 'journey-edge');
+        record.viaRecordType = normalizeTransactionRecordType(viaType);
+        record.viaRecordId = serialize(row.viaid);
+        if (nextType === ship) {
+          record.parentSalesOrderId = record.viaRecordId;
+          // The direct reader may have already emitted exactly this fulfillment/order pair.
+          if (records.some(function (r) { return r.recordType === record.recordType && r.recordId === record.recordId && r.parentSalesOrderId === record.viaRecordId; })) return;
+        }
+        var before = records.length;
+        pushUniqueJourneyRecord(records, record, warnings);
+        if (records.length > before) admit(nextType, record.recordId);
+      });
+    }
+    function parent(via, type, linkType) { step(via, type, true, linkType); }
+    function child(via, type, linkType) { step(via, type, false, linkType); }
+    var sales = [opp, quote, order, ship].indexOf(root) >= 0, returns = [credit, receipt, rma].indexOf(root) >= 0;
+    if (root !== pay) {
+      parent(credit, rma, 'OrdBill');
+      parent(receipt, rma, 'ShipRcpt');
+      parent(credit, bill);
+      parent(rma, bill, 'SaleRet');
+      parent(rma, order);
+      parent(bill, order, 'OrdBill');
+      parent(ship, order, 'ShipRcpt');
+      parent(order, quote, 'EstInvc');
+      parent(order, opp);
+      parent(quote, opp, 'OppEst');
+      if (root === opp) {
+        child(opp, quote, 'OppEst');
+        child(opp, order);
+      }
+      if (root === opp || root === quote) child(quote, order, 'EstInvc');
+      if (sales) {
+        child(order, bill, 'OrdBill');
+        child(order, rma);
+      }
+      child(order, ship, 'ShipRcpt');
+      child(bill, pay, 'Payment');
+    }
+    if (!returns) {
+      child(bill, rma, 'SaleRet');
+      child(bill, credit);
+    }
+    child(rma, receipt, 'ShipRcpt');
+    child(rma, credit, 'OrdBill');
+  }
+
+  function readJourneyTitles(query, current, records, warnings, guard) {
+    if (!query) return;
+    var targets = [current].concat(records), ids = Array.from(new Set(targets.map(function (r) { return r.recordId; })));
+    guard();
+    var rows = runSuiteQlRows(query, 'SELECT id, type, title FROM transaction WHERE id IN (' + ids.map(function () { return '?'; }).join(', ') + ') AND title IS NOT NULL AND ROWNUM <= 201', ids, warnings, 'Transaction titles');
+    guard();
+    var titles = new Map();
+    rows.slice(0, 201).forEach(function (r) { titles.set(normalizeTransactionRecordType(r.type) + ':' + serialize(r.id), boundedJourneyText(r.title, 256)); });
+    targets.forEach(function (record) { var title = titles.get(record.recordType + ':' + record.recordId); if (title) record.title = title; });
   }
 
   function pushSuiteQlTransactionLineRelationships(queryModule, recordId, recordType, current, records, warnings) {
-    if (!queryModule || !recordId) return;
-
-    var currentRows = queryTransactionRowsById(queryModule, recordId, warnings, 'current transaction detail');
+    if (!queryModule) return;
+    var currentRows = runSuiteQlRows(queryModule, 'SELECT id, type, tranid, status FROM transaction WHERE id = ?', [recordId], warnings, 'current transaction detail');
     if (currentRows.length) {
-      current.tranId = current.tranId || serialize(currentRows[0].tranid);
-      current.statusText = current.statusText || serialize(currentRows[0].status);
-      current.recordType = current.recordType || normalizeTransactionRecordType(currentRows[0].type);
-      current.text = (current.recordType || recordType || 'transaction') + (current.tranId ? ' ' + current.tranId : ' #' + recordId);
+      current.tranId = boundedJourneyText(currentRows[0].tranid, 256);
+      current.statusText = boundedJourneyText(currentRows[0].status, 2000);
+      current.text = recordType + (current.tranId ? ' ' + current.tranId : ' #' + recordId);
     }
 
-    var sourceRows = runSuiteQlRows(
-      queryModule,
-      'SELECT tl.createdfrom FROM transactionline tl WHERE tl.transaction = ? AND tl.createdfrom IS NOT NULL AND rownum <= 20',
-      [recordId],
-      warnings,
-      'transactionLine Created From',
-    );
+    if (recordType === 'customerpayment') return;
+    var sourceRows = readJourneyEdges(queryModule,
+      'SELECT DISTINCT tl.createdfrom AS id, t.type, t.tranid, t.status FROM transactionline tl JOIN transaction t ON t.id = tl.createdfrom WHERE tl.transaction = ? AND tl.createdfrom IS NOT NULL AND tl.createdfrom <> ? ORDER BY tl.createdfrom',
+      [recordId, recordId], 20, warnings, 'transactionLine Created From');
     var sourceIds = [];
-    for (var sourceIndex = 0; sourceIndex < sourceRows.length; sourceIndex += 1) {
-      var sourceId = serialize(sourceRows[sourceIndex].createdfrom);
-      if (sourceId && sourceIds.indexOf(sourceId) < 0 && sourceId !== recordId) sourceIds.push(sourceId);
+    sourceRows.forEach(function (row) {
+      var sourceId = serialize(row.id);
+      if (!/^[1-9]\d{0,19}$/.test(sourceId) || sourceId === recordId) return;
+      if ((recordType !== 'itemreceipt' || row.type === 'PurchOrd') && sourceIds.indexOf(sourceId) < 0) sourceIds.push(sourceId);
+      pushUniqueJourneyRecord(records, searchRecordFromSuiteQlRow(row, 'created-from'), warnings);
+    });
+
+    var previousRows = readJourneyEdges(queryModule,
+      'SELECT ptll.previousdoc AS id, t.type, t.tranid, t.status, MAX(CASE WHEN ptll.linktype = \'OrdBill\' THEN 1 ELSE 0 END) AS orderbill FROM PreviousTransactionLineLink ptll JOIN transaction t ON t.id = ptll.previousdoc WHERE ptll.nextdoc = ? AND ptll.previousdoc <> ? GROUP BY ptll.previousdoc, t.type, t.tranid, t.status ORDER BY ptll.previousdoc',
+      [recordId, recordId], 50, warnings, 'previous transaction line links');
+    previousRows.forEach(function (row) {
+      var orderBilled = recordType === 'invoice' && row.type === 'SalesOrd' && Number(row.orderbill) === 1;
+      pushUniqueJourneyRecord(records, searchRecordFromSuiteQlRow(row, orderBilled ? 'created-from' : 'line-link-previous'), warnings);
+    });
+
+    if (recordType === 'invoice') {
+      var orders = records.filter(function (record) {
+        return record.recordType === 'salesorder' && record.relationship === 'created-from';
+      });
+      if (orders.length > 20) pushJourneyWarning(warnings, 'Fulfillment lookup reached the 20-source-order limit.');
+      readOrderFulfillments(queryModule, orders.slice(0, 20), records, warnings);
     }
 
-    for (var createdIndex = 0; createdIndex < sourceIds.length; createdIndex += 1) {
-      pushSuiteQlDetailRecord(queryModule, records, sourceIds[createdIndex], '', 'created-from', warnings, 'Created From transaction detail');
+    // Only expand the open document here. Indirect sales branches require the typed reader below.
+    if (recordType !== 'cashsale' && recordType !== 'itemreceipt') sourceIds = [];
+    if (['estimate', 'opportunity', 'salesorder'].indexOf(recordType) >= 0) sourceIds.push(recordId);
+    if (sourceIds.length) {
+      var placeholders = sourceIds.map(function () { return '?'; }).join(', ');
+      var descendants = readJourneyEdges(queryModule,
+        'SELECT DISTINCT t.id, t.type, t.tranid, t.status, tl.createdfrom AS parentid FROM transaction t JOIN transactionline tl ON tl.transaction = t.id WHERE tl.createdfrom IN (' + placeholders + ') AND t.id <> ? ORDER BY t.id, tl.createdfrom',
+        sourceIds.concat(recordId), 100, warnings, 'transactionLine downstream transactions');
+      descendants.forEach(function (row) {
+        var parentId = serialize(row.parentid);
+        if (sourceIds.indexOf(parentId) < 0) return;
+        var record = searchRecordFromSuiteQlRow(row, parentId === recordId ? 'created-from-current' : 'created-from-source');
+        var sourceIsOrder = parentId === recordId ? recordType === 'salesorder' : records.some(function (candidate) {
+          return candidate.recordId === parentId && candidate.recordType === 'salesorder' && candidate.relationship === 'created-from';
+        });
+        if (record.recordType === 'itemfulfillment' && sourceIsOrder) record.parentSalesOrderId = parentId;
+        pushUniqueJourneyRecord(records, record, warnings);
+      });
     }
 
-    var descendantSourceIds = sourceIds.slice();
-    if (['estimate', 'opportunity', 'salesorder'].indexOf(recordType) >= 0 && descendantSourceIds.indexOf(recordId) < 0) {
-      descendantSourceIds.push(recordId);
-    }
+    var nextRows = readJourneyEdges(queryModule,
+      'SELECT ntll.nextdoc AS id, t.type, t.tranid, t.status, MAX(CASE WHEN ntll.linktype = \'ShipRcpt\' THEN 1 ELSE 0 END) AS shipment FROM NextTransactionLineLink ntll JOIN transaction t ON t.id = ntll.nextdoc WHERE ntll.previousdoc = ? AND ntll.nextdoc <> ? GROUP BY ntll.nextdoc, t.type, t.tranid, t.status ORDER BY ntll.nextdoc',
+      [recordId, recordId], 50, warnings, 'next transaction line links');
+    nextRows.forEach(function (row) {
+      var record = searchRecordFromSuiteQlRow(row, 'line-link-next');
+      if (recordType === 'salesorder' && record.recordType === 'itemfulfillment' && Number(row.shipment) === 1) record.parentSalesOrderId = recordId;
+      pushUniqueJourneyRecord(records, record, warnings);
+    });
+  }
 
-    for (var descendantIndex = 0; descendantIndex < descendantSourceIds.length; descendantIndex += 1) {
-      var descendantRows = runSuiteQlRows(
-        queryModule,
-        'SELECT t.id, t.type, t.tranid, t.status FROM transaction t JOIN transactionline tl ON tl.transaction = t.id WHERE tl.createdfrom = ? AND rownum <= 50',
-        [descendantSourceIds[descendantIndex]],
-        warnings,
-        'transactionLine downstream transactions',
-      );
-      for (var rowIndex = 0; rowIndex < descendantRows.length; rowIndex += 1) {
-        var row = descendantRows[rowIndex];
-        if (serialize(row.id) === recordId) continue;
-        pushUniqueJourneyRecord(records, searchRecordFromSuiteQlRow(row, sourceIds.indexOf(descendantSourceIds[descendantIndex]) >= 0 ? 'created-from-source' : 'created-from-current'));
+  // A shell request is executed in the browser-authenticated top document. Read only its live native transaction.
+  function captureJourneyTransactionForm(payload) {
+    var shell = new URL(window.location.href), native = new URL(payload.url);
+    var route = /^\/next\/(opportunity|estimate|sales-order|item-fulfillment|invoice|customer-payment|return-authorization|item-receipt|credit-memo)\/([1-9]\d{0,19})\/?$/.exec(shell.pathname);
+    function viewOnly(url) {
+      return ['e', 'edit'].every(function (key) { return url.searchParams.getAll(key).every(function (value) { return /^(?:f|false|0)$/i.test(value); }); });
+    }
+    if (window !== window.top || !route || shell.hash || route[1].replace(/-/g, '') !== payload.recordType || !viewOnly(shell) || shell.origin !== native.origin || route[2] !== payload.recordId || native.searchParams.getAll('id').length !== 1
+      || shell.searchParams.getAll('id').some(function (id) { return id !== route[2]; })) throw new Error('Transaction shell target changed.');
+    var frames = document.querySelectorAll('iframe#classicIframe');
+    var frame = frames.length === 1 && frames[0], doc = frame && frame.contentDocument, owner = doc && doc.defaultView;
+    var hostRoot = document.documentElement, hostBody = document.body, root = doc && doc.documentElement, body = doc && doc.body;
+    var href = owner && owner.location.href, source = new URL(href || 'about:blank');
+    if (!owner || !viewOnly(source) || source.searchParams.getAll('classicIframe').join() !== 'T'
+      || source.searchParams.getAll('id').join() !== payload.recordId || source.hash || owner.performance.timeOrigin !== payload.documentTimeOrigin
+      || source.origin !== native.origin || source.pathname !== native.pathname) throw new Error('A matching native transaction is unavailable.');
+    var entries = owner.performance.getEntriesByType('navigation');
+    var committed = entries.length === 1 && parseTransactionJourneyTarget(entries[0].name);
+    if (!committed || !viewOnly(committed.url) || committed.url.origin !== source.origin || committed.url.pathname !== source.pathname
+      || committed.url.searchParams.getAll('id').join() !== payload.recordId || committed.url.searchParams.getAll('classicIframe').join() !== 'T') {
+      throw new Error('Native transaction navigation was not confirmed.');
+    }
+    var recordModule;
+    function guard() {
+      var currentFrames = document.querySelectorAll('iframe#classicIframe');
+      if (Date.now() >= directRequest.expiresAt || window.location.href !== shell.href || document.documentElement !== hostRoot || document.body !== hostBody
+        || currentFrames.length !== 1 || currentFrames[0] !== frame || !frame.isConnected || frame.hasAttribute('sandbox') || frame.hasAttribute('srcdoc')
+        || frame.closest('[data-nsp-injected],[data-nsp-overlay-portal],[data-nsp-shadow-surface],[id^="nsp-"]')
+        || frame.src !== href || frame.contentWindow !== owner || frame.contentDocument !== doc || owner.document !== doc || owner.frameElement !== frame
+        || owner.top !== window || owner.location.href !== href || doc.documentElement !== root || doc.body !== body || !body || !body.isConnected) throw new Error('Transaction form changed.');
+      if (recordModule) {
+        var record = recordModule.get();
+        if (!record || record.type !== payload.recordType || String(record.id) !== payload.recordId) throw new Error('Transaction record identity changed.');
       }
     }
-
-    var previousRows = runSuiteQlRows(
-      queryModule,
-      'SELECT ptll.previousdoc, ptll.previoustype, ptll.linktype FROM PreviousTransactionLineLink ptll WHERE ptll.nextdoc = ? AND rownum <= 50',
-      [recordId],
-      warnings,
-      'previous transaction line links',
-    );
-    for (var previousIndex = 0; previousIndex < previousRows.length; previousIndex += 1) {
-      var previous = previousRows[previousIndex];
-      if (serialize(previous.previousdoc) === recordId) continue;
-      pushSuiteQlDetailRecord(queryModule, records, previous.previousdoc, previous.previoustype, 'line-link-previous', warnings, 'previous transaction detail');
+    function load(names) {
+      guard();
+      var timer;
+      return new Promise(function (resolve, reject) {
+        if (typeof owner.require !== 'function') return reject(new Error('Native transaction modules are unavailable.'));
+        timer = setTimeout(function () { reject(new Error('Native transaction verification timed out.')); }, Math.max(1, directRequest.expiresAt - Date.now()));
+        owner.require(names, function () { resolve(Array.from(arguments)); }, reject);
+      }).finally(function () { clearTimeout(timer); }).then(function (modules) { guard(); return modules; });
     }
-
-    var nextRows = runSuiteQlRows(
-      queryModule,
-      'SELECT ntll.nextdoc, ntll.nexttype, ntll.linktype FROM NextTransactionLineLink ntll WHERE ntll.previousdoc = ? AND rownum <= 50',
-      [recordId],
-      warnings,
-      'next transaction line links',
-    );
-    for (var nextIndex = 0; nextIndex < nextRows.length; nextIndex += 1) {
-      var next = nextRows[nextIndex];
-      if (serialize(next.nextdoc) === recordId) continue;
-      pushSuiteQlDetailRecord(queryModule, records, next.nextdoc, next.nexttype, 'line-link-next', warnings, 'next transaction detail');
-    }
+    guard();
+    return { owner: owner, load: load, guard: guard, verify: async function () {
+      recordModule = (await load(['N/currentRecord']))[0];
+      if (!recordModule || typeof recordModule.get !== 'function') throw new Error('Native transaction identity is unavailable.');
+      guard();
+    } };
   }
 
   async function readTransactionJourney(payload) {
-    var target = assertTransactionJourneyTarget(payload);
+    var form = payload.documentTimeOrigin === undefined ? null : captureJourneyTransactionForm(payload);
+    var target = assertTransactionJourneyTarget(payload, form && form.owner);
+    var readHref = window.location.href, readRoot = document.documentElement, readBody = document.body;
+    function guard() {
+      if (Date.now() >= directRequest.expiresAt || window.location.href !== readHref || document.documentElement !== readRoot || document.body !== readBody) throw new Error('Transaction view changed during relationship read.');
+      if (form) form.guard();
+    }
+    if (form) await form.verify();
+    var load = form ? form.load : loadModules;
     var fromUrl = inferTransactionRecordFromUrl(target.url.toString());
     var recordId = target.recordId;
     var recordType = target.recordType;
@@ -1214,69 +1447,114 @@
     var searchModule = null;
     var queryModule = null;
     try {
-      searchModule = (await loadModules(['N/search']))[0];
+      searchModule = (await load(['N/search']))[0];
     } catch (error) {
       warnings.push('N/search fallback unavailable: ' + (error && error.message ? error.message : String(error)));
     }
     try {
-      queryModule = (await loadModules(['N/query']))[0];
+      queryModule = (await load(['N/query']))[0];
     } catch (error) {
       warnings.push('N/query relationship enrichment unavailable: ' + (error && error.message ? error.message : String(error)));
     }
 
+    guard();
+    if (queryModule) {
+      var nativeQuery = queryModule, reads = 0;
+      queryModule = { runSuiteQL: function (options) {
+        guard();
+        if (reads >= 64) {
+          pushJourneyWarning(warnings, 'Transaction Journey reached the 64-query read limit.');
+          return { asMappedResults: function () { return []; } };
+        }
+        reads += 1;
+        var result = nativeQuery.runSuiteQL(options);
+        return { asMappedResults: function () { guard(); var rows = result.asMappedResults(); guard(); return rows; } };
+      } };
+    }
     pushSuiteQlTransactionLineRelationships(queryModule, recordId, recordType, current, relatedTransactions, warnings);
 
+    if (recordType === 'customerpayment') readPaymentJourney(queryModule, searchModule, recordId, relatedTransactions, warnings, guard);
+    readSalesJourney(queryModule, current, relatedTransactions, warnings, guard);
+    guard();
+    var needsOrderFallback = recordType === 'invoice' && (!queryModule || warnings.some(function (warning) {
+      return warning.indexOf('SuiteQL unavailable') >= 0;
+    }));
     if (searchModule) {
+      if (needsOrderFallback) pushJourneyWarning(warnings, 'N/search can check fulfillments for a verified header Sales Order. Additional line-level source orders may be unavailable.');
       try {
         var lookup = searchModule.lookupFields({
           type: recordType,
           id: recordId,
-          columns: ['tranid', 'status', 'entity', 'createdfrom'],
+          columns: recordType === 'opportunity' ? ['tranid'] : ['tranid', 'status', 'entity', 'createdfrom'],
         });
         current.tranId = current.tranId || serialize(lookup.tranid);
         current.statusText = current.statusText || serialize(getSelectObject(lookup.status).text || lookup.status);
         current.text = (recordType || current.recordType || 'transaction') + (current.tranId ? ' ' + current.tranId : ' #' + recordId);
         var createdFrom = getSelectObject(lookup.createdfrom);
-        if (createdFrom.value) {
+        if (createdFrom.value && recordType !== 'customerpayment') {
+          var sourceId = serialize(createdFrom.value);
           var createdFromType = normalizeTransactionRecordType(createdFrom.text);
-          pushUniqueJourneyRecord(
-            relatedTransactions,
-            normalizeSearchRecord(
-              {
-                recordId: createdFrom.value,
-                recordType: createdFromType,
-                text: createdFrom.text,
-                tranId: createdFrom.text,
-                source: 'N/search',
-              },
-              'created-from',
-            ),
-          );
-          if (!createdFromType) {
-            warnings.push('Created From was found by read-only lookup, but NetSuite did not expose its transaction type.');
+          var knownOrder = relatedTransactions.some(function (record) {
+            return record.recordId === sourceId && record.recordType === 'salesorder' && record.relationship === 'created-from';
+          });
+          if (recordType === 'invoice' && (needsOrderFallback || !knownOrder) && /^[1-9]\d{0,19}$/.test(sourceId)) {
+            // A display label can contain any text. Confirm its transaction type by internal ID.
+            guard();
+            pushSearchResults(searchModule,
+              [['internalid', 'anyof', sourceId], 'AND', ['type', 'anyof', 'SalesOrd'], 'AND', ['mainline', 'is', 'T']],
+              'created-from', relatedTransactions, warnings);
+            if (relatedTransactions.some(function (record) {
+              return record.recordId === sourceId && record.recordType === 'salesorder' && record.relationship === 'created-from';
+            })) {
+              if (!knownOrder && !needsOrderFallback) {
+                pushJourneyWarning(warnings, 'N/search supplied a header source order. Additional line-level source orders may be unavailable.');
+              }
+              guard();
+              pushSearchResults(searchModule,
+                [['createdfrom', 'anyof', sourceId], 'AND', ['type', 'anyof', 'ItemShip'], 'AND', ['mainline', 'is', 'T']],
+                'created-from-source', relatedTransactions, warnings, sourceId);
+            }
+          }
+          if ((recordType !== 'invoice' || createdFromType !== 'salesorder') && /^[1-9]\d{0,19}$/.test(sourceId) && !relatedTransactions.some(function (r) {
+            return r.relationship === 'created-from' && r.recordId === sourceId;
+          })) {
+            guard();
+            pushSearchResults(searchModule, [['internalid', 'anyof', sourceId], 'AND', ['mainline', 'is', 'T']], 'created-from', relatedTransactions, warnings);
+          }
+          if (recordType === 'invoice' && createdFromType === 'salesorder' && !relatedTransactions.some(function (record) {
+            return record.recordId === sourceId && record.recordType === 'salesorder' && record.relationship === 'created-from';
+          })) {
+            pushJourneyWarning(warnings, 'The header source could not be verified as a Sales Order.');
           }
         }
       } catch (error) {
         warnings.push('Current transaction lookup unavailable: ' + (error && error.message ? error.message : String(error)));
       }
 
+      guard();
+      var skipPaymentInvoices = recordType === 'customerpayment' ? [['type', 'noneof', 'CustInvc'], 'AND'] : [];
       pushSearchResults(
         searchModule,
-        [['createdfrom', 'anyof', recordId], 'AND', ['mainline', 'is', 'T']],
+        skipPaymentInvoices.concat([['createdfrom', 'anyof', recordId], 'AND', ['mainline', 'is', 'T']]),
         'created-from-current',
         relatedTransactions,
         warnings,
+        recordType === 'salesorder' ? recordId : undefined,
       );
+      guard();
       pushSearchResults(
         searchModule,
-        [['appliedtotransaction', 'anyof', recordId], 'AND', ['mainline', 'is', 'T']],
+        skipPaymentInvoices.concat([['appliedtotransaction', 'anyof', recordId], 'AND', ['mainline', 'is', 'T']]),
         'applied-to-current',
         relatedTransactions,
         warnings,
       );
     }
 
-    assertTransactionJourneyTarget(payload);
+    if (relatedTransactions.length >= TRANSACTION_JOURNEY_RECORD_LIMIT) pushJourneyWarning(warnings, 'Transaction relationships reached the ' + TRANSACTION_JOURNEY_RECORD_LIMIT + '-record limit.');
+    readJourneyTitles(queryModule, current, relatedTransactions, warnings, guard);
+    guard();
+    assertTransactionJourneyTarget(payload, form && form.owner);
     return {
       current: current,
       relatedTransactions: relatedTransactions.slice(0, TRANSACTION_JOURNEY_RECORD_LIMIT),
@@ -3764,7 +4042,8 @@
     }
     if (command === 'transactionJourneySearch') {
       var transactionTarget = parseTransactionJourneyTarget(payload.url);
-      return hasOnlyKeys(payload, ['recordId', 'recordType', 'url'])
+      return hasOnlyKeys(payload, ['recordId', 'recordType', 'url'], ['documentTimeOrigin'])
+        && (payload.documentTimeOrigin === undefined || (payload.recordType !== 'cashsale' && Number.isFinite(payload.documentTimeOrigin) && payload.documentTimeOrigin > 0))
         && transactionTarget
         && payload.recordId === transactionTarget.recordId
         && normalizeTransactionRecordType(payload.recordType) === transactionTarget.recordType

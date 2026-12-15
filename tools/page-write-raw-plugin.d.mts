@@ -5,3 +5,4 @@ export function compactPageReadReceiver(source: string): Promise<string>;
 export function compactCanonicalReceiver(source: string): Promise<string>;
 export function createPageWriteRawPlugin(options?: PageWriteRawBuildOptions): Plugin;
 export function createPageReadRawPlugin(options?: PageWriteRawBuildOptions): Plugin;
+export function createPageReaderFunctionRawPlugins(options?: PageWriteRawBuildOptions): Plugin[];

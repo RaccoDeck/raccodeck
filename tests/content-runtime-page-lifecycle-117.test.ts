@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import type { ContentScriptHealthRequest } from '../src/core/browser/content-script-reinjection';
+import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-storage-keys';
 
 const io = vi.hoisted(() => ({
   toggles: { 'command-palette': true, 'color-theme': false } as Record<string, boolean>,
@@ -22,8 +23,8 @@ vi.mock('wxt/browser', () => ({ browser: {
     removeListener: (listener: (message: unknown, sender: { id: string }) => unknown) => io.messages.delete(listener),
   } },
   storage: { local: { get: async (keys: string | string[]) => {
-    const state = io.missingPreferences ? {} : { featureToggles: io.preferenceFailure === 'malformed' ? [] : { ...io.toggles }, featureSettings: structuredClone(io.settings) };
-    if (Array.isArray(keys) && keys.length === 2) await io.shortcutWait; else await io.themeWait;
+    const state = io.missingPreferences ? {} : { featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: io.preferenceFailure === 'malformed' ? [] : { ...io.toggles }, featureSettings: structuredClone(io.settings) };
+    if (Array.isArray(keys) && keys.includes('featureToggles')) await io.shortcutWait; else await io.themeWait;
     if (io.preferenceFailure === 'io') throw Error('fixture storage unavailable');
     return state;
   } },
@@ -35,7 +36,6 @@ vi.mock('../src/core/content-orchestrator', () => ({
   disableActiveContentFeatures: io.disable, disposeActiveContentFeaturesForInvalidation: io.invalidation,
   suspendContentFeaturesForPageHide: io.suspend, resumeContentFeaturesAfterPageShow: io.resume,
 }));
-vi.mock('../src/core/storage/feature-storage-client', () => ({ runFeatureStorageMutation: async () => undefined }));
 vi.mock('../src/core/storage/feature-toggles', async importOriginal => ({
   ...(await importOriginal<typeof import('../src/core/storage/feature-toggles')>()),
   getFeatureSettings: async () => { const state = io.preferenceFailure || io.missingPreferences ? {} : structuredClone(io.settings); await io.shortcutWait; return state; },

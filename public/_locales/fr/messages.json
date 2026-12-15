@@ -2063,7 +2063,7 @@
     "message": "Transaction Journey Map"
   },
   "featureTransactionJourneyMapDescription": {
-    "message": "Cartographie un parcours Order-to-Cash borne en lecture seule depuis les preuves visibles et les lectures explicites."
+    "message": "Suivez les ventes et les achats dans un panneau latéral. Retrouvez les commandes à l’origine d’une facture et leurs expéditions."
   },
   "featureRequiredFieldChecklistName": {
     "message": "Checklist des champs requis"
@@ -3721,6 +3721,12 @@
   "quickActionRecordEditorDescription": {
     "message": "Modifiez un champ ou une cellule de sous-liste validée après une action explicite."
   },
+  "quickActionJourneyStandardTransaction": {
+    "message": "Ouvrir la transaction en vue standard"
+  },
+  "quickActionJourneyStandardInvoice": {
+    "message": "Ouvrir la facture en vue standard"
+  },
   "quickActionEditAndSaveLabel": {
     "message": "Éditer et enregistrer"
   },
@@ -4490,11 +4496,44 @@
   "featureSavedSearchSplitViewDescription": {
     "message": "Ouvrir le résultat d'une recherche enregistrée à côté de l'enregistrement courant en vue partagée."
   },
+  "tjmOpenDrawer": {
+    "message": "Ouvrir le parcours de la transaction"
+  },
+  "tjmCloseDrawer": {
+    "message": "Fermer le parcours de la transaction"
+  },
+  "tjmJourneyTab": {
+    "message": "Parcours"
+  },
+  "tjmUnverifiedFulfillmentOrder": {
+    "message": "La commande source de certaines expéditions reste à vérifier. Si RaccoDeck a été mis à jour, rechargez l’extension et la facture, puis relancez la lecture des transactions liées."
+  },
+  "tjmPaymentApplied": {
+    "message": "Appliquée à ce paiement"
+  },
+  "tjmPaymentVia": {
+    "message": "Via"
+  },
+  "tjmViaOrder": {
+    "message": "Via la commande client"
+  },
+  "tjmReadFailed": {
+    "message": "La lecture des transactions liées a échoué. Vous pouvez la relancer."
+  },
+  "tjmLoading": {
+    "message": "Lecture des transactions liées…"
+  },
+  "tjmShowMoreLinks": {
+    "message": "Autres transactions"
+  },
+  "tjmOrderScope": {
+    "message": "Les expéditions sont regroupées par commande client. La facture peut couvrir une partie seulement des lignes de la commande."
+  },
   "settingTjmDefaultCollapsedLabel": {
     "message": "Démarrer replié (chargement différé)"
   },
   "settingTjmDefaultCollapsedDesc": {
-    "message": "Affiche un ruban compact au chargement et charge les détails du flux uniquement lors de l'ouverture."
+    "message": "Affiche un onglet sur le bord droit de la fiche. Son ouverture lit la fiche et recherche les transactions associées."
   },
   "settingTjmEnableO2CLabel": {
     "message": "Activer le cycle Order-to-Cash (O2C)"

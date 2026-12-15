@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-storage-keys';
 import WindowBrowserContext from 'happy-dom/lib/window/WindowBrowserContext.js';
 import type { BrowserWindow } from 'happy-dom';
 import { watchLocationChanges } from '../src/core/navigation/location-change-watcher';
@@ -23,7 +24,6 @@ vi.mock('../src/core/feature-loader', () => ({ loadFeatureEntry: async (feature:
 vi.mock('../src/core/browser/capabilities', () => ({ getBrowserSupport: async () => ({ chromium: true, firefox: true, safari: false }), isFeatureSupported: () => true }));
 // Authored storage is already migrated. This is the storage IO seam, not a
 // successful browser/native receiver response.
-vi.mock('../src/core/storage/feature-storage-client', () => ({ runFeatureStorageMutation: async () => undefined }));
 const PAGE = 'https://12345.app.netsuite.com/app/bundler/bundlelist.nl';
 let stop: (() => void) | undefined;
 let runtime: typeof import('../src/core/content-orchestrator');
@@ -41,7 +41,7 @@ beforeEach(() => {
   vi.resetModules(); (window as any).happyDOM.setURL(PAGE);
   document.documentElement.innerHTML = '<head></head><body></body>'; localStorage.clear();
   io.toggles = { 'color-theme': true, 'bundle-dropdown-enhancer': true, 'fixed-sublist-headers': true };
-  io.get.mockReset().mockImplementation(async () => ({ featureToggles: { ...io.toggles }, featureSettings: { 'color-theme': { themeMode: 'dark', themePalette: 'graphite' } } }));
+  io.get.mockReset().mockImplementation(async () => ({ featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { ...io.toggles }, featureSettings: { 'color-theme': { themeMode: 'dark', themePalette: 'graphite' } } }));
   io.send.mockReset().mockRejectedValue(new Error('No native transport fixture'));
 });
 afterEach(async () => { stop?.(); stop = undefined; if (runtime) await runtime.disposeActiveContentFeaturesForInvalidation(); });

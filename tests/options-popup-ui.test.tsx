@@ -12,6 +12,7 @@ import { featureRegistry } from '../src/core/feature-registry';
 import { ROLE_ACCOUNT_SWITCHER_ACCOUNT_CATALOG_STORAGE_KEY } from '../src/modules/role-account-switcher/account-catalog';
 import { FeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-background';
 import { installLocalFeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-client';
+import { isPreferenceSnapshotRead } from './helpers/preference-snapshot-read';
 import { FEATURE_TOGGLE_MIGRATION_VERSION, getFeaturePreferencesSnapshot } from '../src/core/storage/feature-toggles';
 import type { TabGroupingRepairPreview } from '../src/modules/tab-grouping/repair-contract';
 import { TAB_GROUPING_REPAIR_TIMEOUT_MS } from '../src/modules/tab-grouping/repair-client';
@@ -347,7 +348,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('catalogue holds mutations during the complete read while keeping the search node, query and caret', async () => {
     const held = deferred<Record<string, unknown>>();
-    browserMock.storage.local.get.mockImplementation(async (...args: unknown[]) => Array.isArray(args[0]) && args[0].length === 2
+    browserMock.storage.local.get.mockImplementation(async (...args: unknown[]) => isPreferenceSnapshotRead(args[0])
       ? held.promise : { featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION });
     window.history.replaceState(null, '', '/options.html#modules');
     const { container } = await fixtureAwait(() => render(<OptionsApp />));
@@ -364,7 +365,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     const writes = browserMock.storage.local.set.mock.calls.length;
     await fixtureAwait(() => act(async () => { toggle.click(); await fixtureAwait(() => flush()); }));
     expect(browserMock.storage.local.set).toHaveBeenCalledTimes(writes);
-    await fixtureAwait(() => act(async () => { held.resolve({ featureToggles: { 'command-palette': true }, featureSettings: {} }); await fixtureAwait(() => flush()); }));
+    await fixtureAwait(() => act(async () => { held.resolve({ featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'command-palette': true }, featureSettings: {} }); await fixtureAwait(() => flush()); }));
     expect(getByTestId(container, 'options-module-search')).toBe(search);
     expect(search.value).toBe('Command');
     expect(document.activeElement).toBe(search);
@@ -377,7 +378,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     let snapshotReply = () => Promise.resolve(state);
     let snapshotReads = 0;
     browserMock.storage.local.get.mockImplementation(async (keys?: unknown) => {
-      if (Array.isArray(keys) && keys.length === 2 && keys.includes('featureToggles') && keys.includes('featureSettings')) {
+      if (isPreferenceSnapshotRead(keys)) {
         snapshotReads += 1;
         return snapshotReply();
       }
@@ -434,7 +435,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     let snapshotReads = 0;
     const ready = { featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION };
     browserMock.storage.local.get.mockImplementation(async (...args: unknown[]) => {
-      if (Array.isArray(args[0]) && args[0].length === 2) return ++snapshotReads === 1 ? older.promise : { featureToggles: { 'command-palette': false }, featureSettings: {} };
+      if (isPreferenceSnapshotRead(args[0])) return ++snapshotReads === 1 ? older.promise : { ...ready, featureToggles: { 'command-palette': false }, featureSettings: {} };
       return ready;
     });
     window.history.replaceState(null, '', '/options.html#modules');
@@ -444,7 +445,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       await fixtureAwait(() => flush()); await fixtureAwait(() => flush());
     }));
     expect(getByTestId(container, 'options-feature-toggle-command-palette').getAttribute('aria-checked')).toBe('false');
-    await fixtureAwait(() => act(async () => { older.resolve({ featureToggles: { 'command-palette': true }, featureSettings: {} }); await fixtureAwait(() => flush()); }));
+    await fixtureAwait(() => act(async () => { older.resolve({ ...ready, featureToggles: { 'command-palette': true }, featureSettings: {} }); await fixtureAwait(() => flush()); }));
     expect(getByTestId(container, 'options-feature-toggle-command-palette').getAttribute('aria-checked')).toBe('false');
     expect(container.querySelector('[data-testid="preferences-state"]')).toBeNull();
   });
@@ -754,8 +755,10 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       assertNoRepairOrPreferenceWrite();
     });
 
-    it.each(['missing', 'rejected'] as const)('uses the Firefox user-agent fallback when getBrowserInfo is %s', async (mode) => {
-      const userAgent = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Firefox/128.0');
+    it.each(['missing', 'rejected'] as const)('recognizes the Firefox extension in an emulated tab when getBrowserInfo is %s', async (mode) => {
+      const userAgent = vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 Chrome/132 Safari/537.36');
+      const originalGetURL = browserMock.runtime.getURL.getMockImplementation()!;
+      browserMock.runtime.getURL.mockImplementation(path => `moz-extension://nsp-test${path}`);
       const originalBrowserInfo = Object.getOwnPropertyDescriptor(browserMock.runtime, 'getBrowserInfo')!;
       if (mode === 'missing') Object.defineProperty(browserMock.runtime, 'getBrowserInfo', { configurable: true, value: undefined });
       else browserMock.runtime.getBrowserInfo.mockRejectedValue(new Error('Browser metadata unavailable'));
@@ -770,6 +773,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       } finally {
         if (mounted) await fixtureAwait(() => act(async () => mounted!.root.unmount()));
         Object.defineProperty(browserMock.runtime, 'getBrowserInfo', originalBrowserInfo);
+        browserMock.runtime.getURL.mockImplementation(originalGetURL);
         userAgent.mockRestore();
       }
     });
@@ -778,7 +782,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
   it('previews and repairs duplicate, fragmented and external tabs from the popup', async () => {
     browserMock.storage.local.get.mockResolvedValue({
       featureSettings: { 'tab-grouping': { detachNonNetSuiteTabs: false } },
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'tab-grouping': true },
     });
     browserMock.runtime.sendMessage.mockImplementation(async (request: {
@@ -855,7 +859,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     beforeEach(() => {
       browserMock.storage.local.get.mockResolvedValue({
         featureSettings: { 'tab-grouping': { detachNonNetSuiteTabs: false } },
-        featureToggleMigrationVersion: 1, featureToggles: { 'tab-grouping': true },
+        featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'tab-grouping': true },
       });
       browserMock.runtime.sendMessage.mockImplementation(async (request) => ({
         action: 'scan', correlationId: request.correlationId, ok: true,
@@ -972,7 +976,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     it.each(['disable', 'policy'] as const)('discards an in-flight scan when an external %s changes its context', async (change) => {
       let storageState = {
         featureSettings: { 'tab-grouping': { detachNonNetSuiteTabs: false } },
-        featureToggleMigrationVersion: 1, featureToggles: { 'tab-grouping': true },
+        featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'tab-grouping': true },
       };
       browserMock.storage.local.get.mockImplementation(async () => storageState);
       const { container, root, runId, scanId } = await fixtureAwait(() => renderRepairSurface(surface));
@@ -1046,7 +1050,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       const { container, root, scanId, runId } = await fixtureAwait(() => renderRepairSurface(surface));
       const older = deferred<Record<string, unknown>>();
       const state = {
-        featureToggleMigrationVersion: 1, featureToggles: { 'tab-grouping': true },
+        featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'tab-grouping': true },
         featureSettings: { 'tab-grouping': { detachNonNetSuiteTabs: true } },
       };
       const notifySettings = () => {
@@ -1134,7 +1138,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('cancels the popup repair wait when its card closes, and reopening scans without replaying repair', async () => {
     browserMock.storage.local.get.mockResolvedValue({
-      featureToggleMigrationVersion: 1, featureToggles: { 'tab-grouping': true },
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'tab-grouping': true },
       featureSettings: { 'tab-grouping': { detachNonNetSuiteTabs: false } },
     });
     const scanResponse = (request: { correlationId: string }) => ({
@@ -1168,7 +1172,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('keeps a partial repair result visible when another popup action completes during the repair', async () => {
     browserMock.storage.local.get.mockResolvedValue({
-      featureToggleMigrationVersion: 1, featureToggles: { 'tab-grouping': true },
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'tab-grouping': true },
       featureSettings: { 'tab-grouping': { detachNonNetSuiteTabs: false } },
     });
     browserMock.runtime.sendMessage.mockImplementation(async (request) => ({
@@ -1209,7 +1213,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('refreshes side panel toggles after an external storage change', async () => {
     let storageState: Record<string, unknown> = {
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'field-id-overlay': true },
     };
     browserMock.storage.local.get.mockImplementation(async () => storageState);
@@ -1223,7 +1227,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       | undefined;
     expect(storageListener).toBeTypeOf('function');
     storageState = {
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'field-id-overlay': false },
     };
 
@@ -1640,7 +1644,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     window.history.replaceState(null, '', '/options.html#modules');
     let storageState: Record<string, unknown> = {
       featureSettings: { 'color-theme': { themePalette: 'graphite' } },
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'command-palette': false },
     };
     browserMock.storage.local.get.mockImplementation(async () => storageState);
@@ -1657,7 +1661,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
     expect(storageListener).toBeTypeOf('function');
     storageState = {
       featureSettings: { 'color-theme': { themePalette: 'warm' } },
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'command-palette': true },
     };
 
@@ -2539,7 +2543,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
   it('scans and previews explicit Tab Grouping repairs before enabling Repair', async () => {
     grantedPermissions.add('tabGroups');
     browserMock.storage.local.get.mockResolvedValue({
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'tab-grouping': true },
     });
     browserMock.runtime.sendMessage.mockImplementation(async (request: { action: string; correlationId: string }) => ({
@@ -2596,7 +2600,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
   it('reports a failed Tab Grouping repair scan without exposing Repair', async () => {
     grantedPermissions.add('tabGroups');
     browserMock.storage.local.get.mockResolvedValue({
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: { 'tab-grouping': true },
     });
     browserMock.runtime.sendMessage.mockResolvedValue({
@@ -2648,7 +2652,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('explains why Command Center cannot be disabled while a launcher still requires it', async () => {
     browserMock.storage.local.get.mockResolvedValue({
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: {
         'bulk-admin-studio': true,
         'command-palette': true,
@@ -2690,7 +2694,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('unlocks Command Center as soon as its final enabled launcher consumer is disabled', async () => {
     let storageState: Record<string, unknown> = {
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: {
         ...Object.fromEntries(featureRegistry.map((feature) => [feature.id, false])),
         'advanced-pdf-template-documenter': true,
@@ -2724,7 +2728,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       .toContain('Field ID Overlay');
 
     storageState = {
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: {
         ...Object.fromEntries(featureRegistry.map((feature) => [feature.id, false])),
         'advanced-pdf-template-documenter': false,
@@ -2752,7 +2756,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
       .toContain('Field ID Overlay');
 
     storageState = {
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: {
         ...Object.fromEntries(featureRegistry.map((feature) => [feature.id, false])),
         'advanced-pdf-template-documenter': false,
@@ -2788,7 +2792,7 @@ describe('Redwood popup and options surfaces', { timeout: 15_000 }, () => {
 
   it('renders required dependency chips and enforces Quick Actions dependency on search-result-exporter', async () => {
     browserMock.storage.local.get.mockResolvedValue({
-      featureToggleMigrationVersion: 1,
+      featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION,
       featureToggles: {
         'search-result-exporter': true,
         'contextual-actions-toolbar': true,

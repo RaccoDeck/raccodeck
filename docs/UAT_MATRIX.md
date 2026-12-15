@@ -9,8 +9,8 @@ Les niveaux Bronze/Silver/Gold décrivent uniquement le contenu des README. Ils 
   - **Fiches actives présentes** : 185
   - **Fiches consolidées présentes** : 22
 - **Fiches documentaires présentes** : 207 / 207
-- **Modules Gold (Documentation avec scénarios et nettoyage)** : 37
-- **Modules Silver (Documentés avec Personas)** : 12
+- **Modules Gold (Documentation avec scénarios et nettoyage)** : 36
+- **Modules Silver (Documentés avec Personas)** : 13
 - **Modules Bronze (En cours de formalisation)** : 136
 - **Modules Consolidés (Absorbés par module parent)** : 22
 
@@ -216,7 +216,7 @@ Les niveaux Bronze/Silver/Gold décrivent uniquement le contenu des README. Ils 
 | `three-way-match-helper` | Three-Way Match Helper | Bronze : partiel | générique | 0 | ✅ Oui |
 | `time-entry-textarea-expander` | Time Entry Textarea Expander | Silver : usage documenté | developer, consultant, finance, power-user, support | 12 | ✅ Oui |
 | `timesheet-utilisation-helper` | `timesheet-utilisation-helper` | Bronze : partiel | générique | 0 | — |
-| `transaction-journey-map` | Transaction Journey Map | Gold : scénarios documentés | developer, admin, consultant, finance, power-user, support | 20 | ✅ Oui |
+| `transaction-journey-map` | Transaction Journey Map | Silver : usage documenté | developer, admin, consultant, finance, power-user, support | 6 | ✅ Oui |
 | `turbo-mode` | Turbo Mode | Bronze : partiel | générique | 0 | ✅ Oui |
 | `url-context-tools` | URL Context Tools | Bronze : partiel | générique | 0 | ✅ Oui |
 | `visible-table-exporter` | Visible Table Exporter | Gold : scénarios documentés | developer, admin, consultant, finance | 17 | ✅ Oui |

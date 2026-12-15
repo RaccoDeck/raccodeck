@@ -1,3 +1,4 @@
+import { JOURNEY_HOST_CHANNEL, JOURNEY_SHELL_AVAILABLE } from './core/messaging/journey-frame';
 import { browser } from 'wxt/browser';
 import type { ContentScriptContext } from 'wxt/utils/content-script-context';
 import { handleCommandCenterShortcut } from '../src/core/command-center-shortcut';
@@ -188,6 +189,39 @@ export async function runContentRuntime(ctx: ContentScriptContext): Promise<void
     prepareOverlayRuntime(document);
     void preloadNativeIconCatalog();
     const frame = { isTopFrame: window.top === window };
+    let signalJourneyShell: ((loadedFrame?: EventTarget | null) => void) | undefined;
+    if (frame.isTopFrame && browser.runtime.onConnect) {
+      const hostLeases = new Set<() => void>();
+      const connect = (port: ReturnType<typeof browser.runtime.connect>) => {
+        if (port.name !== JOURNEY_HOST_CHANNEL) return;
+        let closed = false;
+        let release: (() => void) | undefined;
+        port.onDisconnect.addListener(() => { closed = true; if (release) hostLeases.delete(release); });
+        void import('./modules/transaction-journey-map/next-frame-channel').then(({ serveJourneyHost }) => {
+          if (closed || ctx.isInvalid) return;
+          release = serveJourneyHost(port, window);
+          if (!closed) hostLeases.add(release);
+        }).catch(() => port.disconnect());
+      };
+      browser.runtime.onConnect.addListener(connect);
+      let announcer: Promise<(loadedFrame?: EventTarget | null) => void> | undefined;
+      signalJourneyShell = loadedFrame => {
+        if (!location.pathname.startsWith('/next/')) return;
+        announcer ??= import('./modules/transaction-journey-map/next-frame-channel')
+          .then(({ createJourneyShellAnnouncer }) => createJourneyShellAnnouncer(window, () => {
+            void browser.runtime.sendMessage(JOURNEY_SHELL_AVAILABLE).catch(() => undefined);
+          }));
+        void announcer.then(notify => { if (!ctx.isInvalid) notify(loadedFrame); }).catch(() => undefined);
+      };
+      signalJourneyShell();
+      ctx.addEventListener(document, 'load', event => {
+        if (event.isTrusted && (event.target as Element | null)?.localName === 'iframe') signalJourneyShell?.(event.target);
+      }, { capture: true });
+      ctx.onInvalidated(() => {
+        browser.runtime.onConnect.removeListener(connect);
+        for (const release of hostLeases) release();
+      });
+    }
     if (!frame.isTopFrame) {
       void browser.runtime.sendMessage({
         type: CONTENT_SCRIPT_WRAPPER_FRAME_READY_MESSAGE,
@@ -369,7 +403,7 @@ export async function runContentRuntime(ctx: ContentScriptContext): Promise<void
     browser.runtime.onMessage.addListener(healthMessageListener);
 
     const refreshCommandCenterShortcutState = async (generation: number) => {
-      const preferences = await getFeaturePreferencesSnapshot();
+      const preferences = await getFeaturePreferencesSnapshot(() => isRuntimeCurrent(generation) && isContentRuntimeActive());
       if (!isRuntimeCurrent(generation)) return preferences;
       const { settings, toggles } = preferences;
       commandCenterToggleEnabled = toggles['command-palette'] === true;
@@ -529,8 +563,12 @@ export async function runContentRuntime(ctx: ContentScriptContext): Promise<void
           return;
         }
 
+        signalJourneyShell?.();
+        const generation = runtimeGeneration;
         handlePageLoad(url, frame).catch((error) => {
-          console.error('[content] page load orchestration failed', error);
+          if (isRuntimeCurrent(generation) && isContentRuntimeActive() && url === location.href) {
+            console.error('[content] page load orchestration failed', error);
+          }
         });
     };
     const startPage = (reconcile = true): void => {
@@ -558,17 +596,17 @@ export async function runContentRuntime(ctx: ContentScriptContext): Promise<void
     };
     const bootstrapPage = async (generation: number, reconcile = true): Promise<void> => {
       try {
-      if (!temporaryPageBypass) {
-        const preferences = await refreshCommandCenterShortcutState(generation);
-        if (!isRuntimeCurrent(generation) || !isContentRuntimeActive()) return;
-        await applyEarlyColorThemeFromStorage(() => isRuntimeCurrent(generation) && isContentRuntimeActive() && !temporaryPageBypass, preferences);
-        if (!isRuntimeCurrent(generation) || !isContentRuntimeActive()) return;
-      }
-      if (!isRuntimeCurrent(generation)) return;
-      bootstrapReady = true;
-      startPage(reconcile);
-      } catch (error) {
+        if (!temporaryPageBypass) {
+          const preferences = await refreshCommandCenterShortcutState(generation);
+          if (!isRuntimeCurrent(generation) || !isContentRuntimeActive()) return;
+          await applyEarlyColorThemeFromStorage(() => isRuntimeCurrent(generation) && isContentRuntimeActive() && !temporaryPageBypass, preferences);
+          if (!isRuntimeCurrent(generation) || !isContentRuntimeActive()) return;
+        }
         if (!isRuntimeCurrent(generation)) return;
+        bootstrapReady = true;
+        startPage(reconcile);
+      } catch (error) {
+        if (!isRuntimeCurrent(generation) || !isContentRuntimeActive()) return;
         bootstrapReady = false;
         commandCenterToggleEnabled = false;
         cleanupEarlyColorTheme();

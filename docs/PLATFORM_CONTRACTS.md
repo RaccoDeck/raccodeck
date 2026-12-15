@@ -2,6 +2,8 @@
 
 ## One contribution, one definition
 
+Device emulation applies to every module. Use the shared browser capability service for browser eligibility. Changing the viewport, touch settings or advertised user agent must preserve the features supported by the installed extension browser. Check required APIs and NetSuite page controls where the feature uses them.
+
 Each module has a `module.definition.ts` next to its manifest and lazy implementation. `src/composition/module-catalog.ts` discovers these definitions. The content catalog, background catalog and activation graph derive from that same source. Adding a module no longer requires editing several central lists.
 
 The manifest is the module's metadata fragment, not a second registry. It contains explicit UX placement, dependencies, settings, risk and technical compatibility declarations. The definition adds lifecycle status, deterministic catalog order, lazy runtime loaders and absorption lineage. Never replace a secured entry loader with its unguarded implementation.

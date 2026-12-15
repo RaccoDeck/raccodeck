@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as orchestrator from '../src/core/content-orchestrator';
+import * as featureToggles from '../src/core/storage/feature-toggles';
 import { getContextualQuickActions, getSearchAllCommandsAction, quickActionDefinitions } from '../src/core/quick-actions';
 import {
   cleanupContextualActionsToolbar,
@@ -111,14 +113,14 @@ describe('contextual quick actions', () => {
     ]);
   });
 
-  it('mounts the canonical toolbar and overlay in embedded Next record content', () => {
+  it('mounts the canonical toolbar and overlay in embedded Next entity content', () => {
     document.documentElement.innerHTML = '<head></head><body data-page-theme="next"><iframe id="classicIframe"></iframe></body>';
     const contentDocument = document.querySelector<HTMLIFrameElement>('#classicIframe')!.contentDocument!;
     contentDocument.body.innerHTML = '<div class="uir-buttons"><button>Actions</button></div>';
     const uiAdapter = resolveNetSuiteUiAdapter(document);
     const context = {
       uiAdapter,
-      url: 'https://td3050000.app.netsuite.com/next/sales-order/6606',
+      url: 'https://td3050000.app.netsuite.com/next/customer/6606',
       frame: { isTopFrame: true },
     };
 
@@ -206,6 +208,95 @@ describe('contextual quick actions', () => {
     expect(actionIds).toContain('copy-record-id');
     expect(actionIds).toContain('record-inspector');
     expect(actionIds).not.toContain('record-xml-view');
+  });
+
+  it('keeps Journey visible in Tools on an enabled Next invoice and launches the shell action on click', async () => {
+    const url = 'https://td3050000.app.netsuite.com/next/invoice/900';
+    const featureId = 'transaction-journey-map';
+    const enabledFeatureIds = quickActionDefinitions.flatMap(action => action.featureId ? [action.featureId] : []);
+    const actions = (target: string, enabled = enabledFeatureIds) =>
+      getContextualQuickActions(target, document, { enabledFeatureIds: enabled, limit: 7 });
+    expect(actions(url).find(action => action.id === featureId)).toMatchObject({ section: 'tools', priorityAction: true });
+    for (const target of [url + '/edit', url + '?e=T', url.replace('900', 'new'), url.replace('invoice', 'customer')]) {
+      expect(actions(target).some(action => action.id === featureId)).toBe(false);
+    }
+    expect(actions(url, []).some(action => action.id === featureId)).toBe(false);
+
+    document.body.innerHTML = '<header data-automation-id="header-title-wrapper"><div data-automation-id="header-actions"><button>Edit</button></div></header>';
+    const frame = { isTopFrame: true };
+    const toggles = vi.spyOn(featureToggles, 'getFeatureToggles').mockResolvedValue({ [featureId]: true });
+    const launch = vi.spyOn(orchestrator, 'launchFeature').mockResolvedValue({ ok: false, error: 'The matching invoice form is unavailable.' });
+    try {
+      const host = mountContextualActionsToolbar({ url, frame });
+      await flush();
+      toolbarTrigger(host)!.click();
+      const menu = menuSurface()!;
+      const tools = menu.querySelector('[data-nsp-qat-section="tools"]')!;
+      for (const id of ['copy-record-id', 'gl-impact-live-simulator', 'suiteql-query-visualizer', featureId]) {
+        expect(tools.querySelector(`[data-nsp-quick-action="${id}"]`)).not.toBeNull();
+      }
+      const command = tools.querySelector<HTMLButtonElement>('[data-nsp-quick-action="transaction-journey-map"]')!;
+      expect(command.textContent).toContain('Transaction Journey');
+      expect(launch).not.toHaveBeenCalled();
+      command.click();
+      await flush();
+      expect(launch).toHaveBeenCalledExactlyOnceWith(featureId, url, frame, expect.objectContaining({ activateIfDisabled: false }));
+      expect(menu.textContent).toContain('The matching invoice form is unavailable.');
+    } finally {
+      launch.mockRestore();
+      toggles.mockRestore();
+    }
+  });
+
+  it.each([['invoice', 'custinvc', 'Open invoice in standard view'], ['sales-order', 'salesord', 'Open transaction in standard view']])(
+    'offers the standard %s only for an unavailable matching Journey form', async (slug, file, linkText) => {
+    const priorUrl = location.href;
+    const url = 'https://td3050000.app.netsuite.com/next/' + slug + '/900';
+    const standard = 'https://td3050000.app.netsuite.com/app/accounting/transactions/' + file + '.nl?id=900';
+    const happyDOM = (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM;
+    happyDOM.setURL(url);
+    try {
+      document.body.innerHTML = '<header data-automation-id="header-title-wrapper"><div data-automation-id="header-actions"><button>Edit</button></div></header>';
+      const iframe = document.createElement('iframe');
+      iframe.id = 'classicIframe';
+      iframe.src = standard + '&classicIframe=T';
+      document.body.append(iframe);
+      const featureId = 'transaction-journey-map';
+      const failure = vi.fn(async () => ({ ok: false, error: '' }));
+      const host = mountContextualActionsToolbar({ url, frame: { isTopFrame: true } }, {
+        getActions: target => getContextualQuickActions(target, document, { enabledFeatureIds: [featureId] }),
+        runFeatureAction: failure,
+      });
+      toolbarTrigger(host)!.click();
+      const menu = menuSurface()!;
+      const command = menu.querySelector<HTMLButtonElement>('[data-nsp-quick-action="transaction-journey-map"]')!;
+      const status = menu.querySelector('.nsp-qat-status')!;
+      const fail = async (error: string) => {
+        failure.mockResolvedValueOnce({ ok: false, error });
+        command.click();
+        await flush();
+      };
+      for (const error of ['Feature disabled.', 'Privacy policy blocked the action.', 'Bypass is active.']) {
+        await fail(error);
+        expect(status.querySelector('a')).toBeNull();
+      }
+      const unavailable = 'The transaction form did not confirm opening Journey. Retry once the form is ready.';
+      await fail(unavailable);
+      const link = status.querySelector('a')!;
+      expect(link.textContent).toBe(linkText);
+      expect(link.href).toBe(standard + '&noNextRedirect=T');
+      expect(link.target).toBe('_blank');
+      expect(link.rel).toBe('noopener noreferrer');
+      link.focus();
+      expect(menu.activeElement).toBe(link);
+      iframe.src = standard.replace('900', '901') + '&classicIframe=T';
+      const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+      expect(link.dispatchEvent(click)).toBe(false);
+      await fail(unavailable);
+      expect(status.querySelector('a')).toBeNull();
+    } finally {
+      happyDOM.setURL(priorUrl);
+    }
   });
 
   it('caps the visible action list and keeps Search all commands separate', () => {
@@ -429,6 +520,211 @@ describe('contextual quick actions', () => {
     expect(host?.dataset.nspUiMode).toBe('next');
     expect(host?.parentElement?.getAttribute('data-automation-id')).toBe('header-actions');
     cleanupContextualActionsToolbar();
+  });
+
+  it('waits for the Next invoice action row and survives a native button repaint', async () => {
+    vi.useFakeTimers();
+    document.documentElement.innerHTML = '<head></head><body><iframe id="classicIframe"></iframe></body>';
+    const content = document.querySelector('iframe')!.contentDocument!;
+    content.body.setAttribute('data-page-theme', 'redwood');
+    content.body.innerHTML = '<div class="uir-buttons"><button>Actions</button></div>';
+    const context = {
+      uiAdapter: resolveNetSuiteUiAdapter(document),
+      url: 'https://td3050000.app.netsuite.com/next/invoice/18',
+      frame: { isTopFrame: true },
+    };
+    let notify: (() => void) | undefined;
+    const dependencies = { subscribe: vi.fn((_id: string, callback: (records: MutationRecord[]) => void) => {
+      notify = () => callback([]);
+      return () => {};
+    }) };
+    const first = mountContextualActionsToolbar(context, dependencies);
+    expect(first).toBeUndefined();
+    expect(content.getElementById('nsp-contextual-actions-toolbar')).toBeNull();
+    document.body.insertAdjacentHTML('afterbegin', `<div class="ns-ui-toolkit-header__actions"><oj-toolbar role="toolbar">
+      <div class="ns-ui-toolkit-header-actions__secondary-buttons"><oj-c-button><button aria-label="More actions">…</button></oj-c-button></div>
+    </oj-toolbar></div>`);
+    notify!();
+    await vi.advanceTimersByTimeAsync(200);
+    const host = document.getElementById('nsp-contextual-actions-toolbar');
+    expect(host?.parentElement?.className).toBe('ns-ui-toolkit-header-actions__secondary-buttons');
+    expect(host?.previousElementSibling?.localName).toBe('oj-c-button');
+    expect(content.getElementById('nsp-contextual-actions-toolbar')).toBeNull();
+    host!.previousElementSibling!.innerHTML = '<button aria-label="More actions">…</button>';
+    expect(host!.isConnected).toBe(true);
+    toolbarTrigger(host)?.click();
+    expect(menuSurface()?.querySelector('.nsp-qat-context-header')?.textContent).toContain('next');
+    expect(document.querySelectorAll('#nsp-contextual-actions-toolbar')).toHaveLength(1);
+  });
+
+  it.each([
+    ['opportunity', 'opprtnty'], ['estimate', 'estimate'], ['sales-order', 'salesord'], ['item-fulfillment', 'itemship'],
+    ['invoice', 'custinvc'], ['customer-payment', 'custpymt'], ['return-authorization', 'rtnauth'],
+    ['item-receipt', 'itemrcpt'], ['credit-memo', 'custcred'],
+  ])('keeps the %s view menu in the shell and offers Journey only when enabled', async (slug, file) => {
+    const origin = 'https://example.app.netsuite.com';
+    const url = origin + '/next/' + slug + '/701';
+    const native = origin + '/app/accounting/transactions/' + file + '.nl?id=701';
+    const id = 'transaction-journey-map';
+    const actions = (target: string, enabledFeatureIds: string[]) => getContextualQuickActions(target, document, { enabledFeatureIds });
+    expect(actions(url, [id]).some(action => action.id === id)).toBe(true);
+    for (const target of [url + '?edit=T', url + '/edit', url.replace('701', 'new'), url + '?id=702']) {
+      expect(actions(target, [id]).some(action => action.id === id)).toBe(false);
+    }
+    expect(actions(url, []).some(action => action.id === id)).toBe(false);
+
+    document.body.innerHTML = '<div class="uir-buttons"><button>Actions</button></div>';
+    expect(mountContextualActionsToolbar({ url: native + '&classicIframe=T', frame: { isTopFrame: false } })).toBeUndefined();
+    expect(mountContextualActionsToolbar({ url: native, frame: { isTopFrame: true } })).toBeDefined();
+    cleanupContextualActionsToolbar();
+
+    vi.useFakeTimers();
+    document.body.innerHTML = '<nav class="ns-ui-omni-box-bottom-bar"><oj-toolbar><button>Home</button></oj-toolbar></nav><iframe id="classicIframe"></iframe>';
+    const child = document.querySelector('iframe')!.contentDocument!;
+    child.body.innerHTML = '<div class="uir-buttons"><button>Classic action</button></div>';
+    const context = { url, frame: { isTopFrame: true }, uiAdapter: resolveNetSuiteUiAdapter(document) };
+    let notify!: () => void;
+    const subscribe = vi.fn((_id: string, callback: (records: MutationRecord[]) => void) => {
+      notify = () => callback([]); return () => {};
+    });
+    expect(mountContextualActionsToolbar(context, { subscribe })).toBeUndefined();
+    expect(child.querySelector('#nsp-contextual-actions-toolbar')).toBeNull();
+    document.body.insertAdjacentHTML('afterbegin', '<div class="ns-ui-toolkit-header__actions"><oj-toolbar>' +
+      '<div class="ns-ui-toolkit-header-actions__secondary-buttons"><oj-c-button><button>More</button></oj-c-button></div>' +
+      '</oj-toolbar></div>');
+    notify();
+    await vi.advanceTimersByTimeAsync(200);
+    const host = document.getElementById('nsp-contextual-actions-toolbar');
+    expect(host?.parentElement?.className).toBe('ns-ui-toolkit-header-actions__secondary-buttons');
+    expect(host?.dataset.nspUiMode).toBe('next');
+    toolbarTrigger(host)!.click();
+    expect(menuSurface()).toBeDefined();
+    expect(child.querySelector('#nsp-contextual-actions-toolbar, .nsp-qat-popover')).toBeNull();
+  });
+
+  it('waits for a native record form before using its direct header, and excludes the same header in a hybrid view', () => {
+    document.body.innerHTML = '<header><div data-automation-id="header-actions"><button>Actions</button></div></header><main></main>';
+    const context = { url: 'https://example.app.netsuite.com/next/sales-order/701', frame: { isTopFrame: true } };
+    expect(mountContextualActionsToolbar(context)).toBeUndefined();
+    document.querySelector('main')!.innerHTML = '<oj-form-layout></oj-form-layout>';
+    document.body.insertAdjacentHTML('beforeend', '<iframe id="classicIframe"></iframe>');
+    expect(mountContextualActionsToolbar(context)).toBeUndefined();
+    document.querySelector('iframe')!.remove();
+    const menu = mountContextualActionsToolbar(context);
+    expect(menu?.parentElement).toBe(document.querySelector('header > [data-automation-id="header-actions"]'));
+  });
+
+  it.each(['/next/purchase-order/701', '/next/records/sales-order/701'])('preserves the existing Journey command on %s', path => {
+    const id = 'transaction-journey-map';
+    const actions = getContextualQuickActions('https://example.app.netsuite.com' + path, document, { enabledFeatureIds: [id] });
+    expect(actions.some(action => action.id === id)).toBe(true);
+  });
+
+  it.each(['return-authorization', 'customer-payment', 'opportunity'])('keeps the %s menu on the same flex row as both native button groups', async slug => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<div class="ns-ui-toolkit-header__actions"><oj-toolbar style="display:flex">' +
+      '<div class="ns-ui-toolkit-header-actions__secondary" data-automation-type="header-secondary-actions"><oj-c-button>' +
+      '<button>More</button></oj-c-button><oj-menu hidden></oj-menu></div>' +
+      '<div class="ns-ui-toolkit-header-actions__primary"><oj-c-button><button>Edit</button></oj-c-button></div>' +
+      '</oj-toolbar></div>';
+    const toolbar = document.querySelector<HTMLElement>('oj-toolbar')!;
+    const secondary = toolbar.firstElementChild!;
+    const primary = toolbar.lastElementChild!;
+    const children = Array.from(secondary.children);
+    const url = 'https://example.app.netsuite.com/next/' + slug + '/701';
+    const context = { url, frame: { isTopFrame: true } };
+    let notify!: () => void;
+    const subscribe = vi.fn((_id: string, callback: (records: MutationRecord[]) => void) => {
+      notify = () => callback([]); return () => {};
+    });
+    const host = mountContextualActionsToolbar(context, { subscribe })!;
+    expect(Array.from(toolbar.children)).toEqual([secondary, host, primary]);
+    expect(Array.from(secondary.children)).toEqual(children);
+    const trigger = toolbarTrigger(host)!;
+    trigger.focus();
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    notify();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(document.getElementById(host.id)).toBe(host);
+    expect(document.querySelectorAll('#nsp-contextual-actions-toolbar')).toHaveLength(1);
+  });
+
+  it('leaves toolbar ownership with the shell for a Next invoice embedded as a native form', () => {
+    document.body.innerHTML = '<div class="uir-buttons"><button>Actions</button></div>';
+    const url = 'https://example.app.netsuite.com/app/accounting/transactions/custinvc.nl?id=701';
+    expect(mountContextualActionsToolbar({ url: url + '&classicIframe=T', frame: { isTopFrame: false } })).toBeUndefined();
+    expect(document.getElementById('nsp-contextual-actions-toolbar')).toBeNull();
+    expect(mountContextualActionsToolbar({ url, frame: { isTopFrame: true } })).toBeDefined();
+  });
+
+  it.each(['compact', 'wide'])('never mounts over the bottom nav while an unclassified Next invoice hydrates (%s)', async width => {
+    vi.useFakeTimers();
+    document.body.innerHTML = '<nav class="ns-ui-omni-box-bottom-bar"><oj-toolbar><button>Home</button></oj-toolbar></nav>';
+    const context = { url: 'https://example.app.netsuite.com/next/invoice/701', frame: { isTopFrame: true } };
+    const host = () => document.getElementById('nsp-contextual-actions-toolbar');
+    let notify!: () => void;
+    const dependencies = { subscribe: vi.fn((_id: string, callback: (records: MutationRecord[]) => void) => {
+      notify = () => callback([]); return () => {};
+    }) };
+    expect(mountContextualActionsToolbar(context, dependencies)).toBeUndefined();
+    expect(host()).toBeNull();
+    const header = document.createElement('header');
+    header.className = 'ns-ui-toolkit-header__actions';
+    header.innerHTML = '<oj-toolbar><div data-automation-type="header-secondary-actions" class="ns-ui-toolkit-header-actions__secondary"><div class="ns-ui-toolkit-header-actions__secondary-buttons"></div></div></oj-toolbar>';
+    document.body.append(header);
+    const row = header.querySelector(width === 'wide' ? '.ns-ui-toolkit-header-actions__secondary-buttons' : '[data-automation-type="header-secondary-actions"]')!;
+    notify();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(host()).toBeNull();
+    row.insertAdjacentHTML('afterbegin', '<oj-c-button><button>More actions</button></oj-c-button>');
+    notify();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(host()?.parentElement).toBe(row);
+    expect(host()?.dataset.nspUiMode).toBe('next');
+    document.querySelector('nav')!.append(host()!);
+    header.remove();
+    notify();
+    expect(host()).toBeNull();
+    await vi.advanceTimersByTimeAsync(200);
+    expect(host()).toBeNull();
+    document.body.append(header);
+    window.dispatchEvent(new Event('resize'));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(host()?.parentElement).toBe(row);
+    expect(document.querySelectorAll('#nsp-contextual-actions-toolbar')).toHaveLength(1);
+  });
+
+  it('keeps the button beside More actions in the compact Next toolbar and moves it into the wide row on resize', async () => {
+    vi.useFakeTimers();
+    document.body.innerHTML = `<div class="ns-ui-toolkit-header__actions"><oj-toolbar>
+      <div data-automation-type="header-secondary-actions" class="ns-ui-toolkit-header-actions__secondary oj-flex-item">
+        <oj-c-button id="more"><button>More actions</button></oj-c-button>
+        <div class="ns-ui-toolkit-header-actions__secondary-buttons" style="display:none"><oj-c-button id="wide-action"></oj-c-button></div>
+      </div>
+      <oj-c-button id="edit"><button>Edit</button></oj-c-button>
+    </oj-toolbar></div>`;
+    const context = { url: 'https://example.app.netsuite.com/next/invoice/701', frame: { isTopFrame: true } };
+    const compact = document.querySelector<HTMLElement>('[data-automation-type="header-secondary-actions"]')!;
+    const wide = compact.querySelector<HTMLElement>('.ns-ui-toolkit-header-actions__secondary-buttons')!;
+    const getHost = () => document.getElementById('nsp-contextual-actions-toolbar');
+    mountContextualActionsToolbar(context, { subscribe: () => () => {} });
+    expect(getHost()?.parentElement).toBe(compact);
+    expect(getHost()?.previousElementSibling?.id).toBe('more');
+    expect(compact.nextElementSibling?.id).toBe('edit');
+
+    wide.style.removeProperty('display');
+    window.dispatchEvent(new Event('resize'));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(getHost()?.parentElement).toBe(wide);
+    expect(getHost()?.previousElementSibling?.id).toBe('wide-action');
+
+    wide.remove();
+    window.dispatchEvent(new Event('resize'));
+    await vi.advanceTimersByTimeAsync(200);
+    expect(getHost()?.parentElement).toBe(compact);
+    expect(getHost()?.previousElementSibling?.id).toBe('more');
+    expect(document.querySelectorAll('#nsp-contextual-actions-toolbar')).toHaveLength(1);
   });
 
   it('mounts after oj-button container instead of inserting inside the custom element', () => {

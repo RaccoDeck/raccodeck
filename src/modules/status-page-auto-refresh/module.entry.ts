@@ -3,6 +3,7 @@ import { createSvgIcon } from '../../core/icons/svg-icon';
 import { t } from '../../ui/i18n';
 import { acquireScriptLogControls, findScriptLogRefreshButton, type ScriptLogControlsLease } from '../../core/netsuite/script-log-controls';
 import { subscribeDomMutations } from '../../core/observer/observer-bus';
+import { safeUrl } from '../../core/utils/url';
 
 export const REFRESH_SELECTOR =
   'input#refresh, button#refresh, input[name="refresh"], input[type="button"][value="Refresh" i], input[type="submit"][value="Refresh" i], button[data-action="refresh"]';
@@ -16,6 +17,8 @@ export const STORAGE_KEY_STOP_COMPLETE = 'nsp_status_page_refresh_stop_complete'
 const DEFAULT_INTERVAL = 10;
 const MIN_INTERVAL = 2;
 const MAX_INTERVAL = 300;
+const STATUS_PAGE_PATH = /^\/app\/(?:common\/scripting\/(?:scriptstatus|mapreducestatus)|setup\/(?:upload\/)?(?:csv\/)?(?:csvstatus|csvimportstatus)|common\/search\/searchjobstatus)\.nl$/i;
+const SCRIPT_RECORD_PATH = /^\/app\/common\/scripting\/(?:script|scriptrecord|scriptdeploy)\.nl$/i;
 
 export interface AutoRefreshState {
   active: boolean;
@@ -341,6 +344,13 @@ export function initializeStatusPageAutoRefresh(context?: FeatureContext): void 
   activeDocument = context?.uiAdapter?.contentDocument ?? document;
   activeWindow = activeDocument.defaultView ?? window;
 
+  const contentPath = activeDocument.location?.pathname;
+  const pathname = contentPath?.startsWith('/app/')
+    ? contentPath
+    : safeUrl(context?.url ?? '')?.pathname ?? '';
+  const isScriptRecord = SCRIPT_RECORD_PATH.test(pathname);
+  if (!isScriptRecord && !STATUS_PAGE_PATH.test(pathname)) return;
+
   // Shared delivery only: no module-specific observer or polling loop. Own
   // mutations are ignored while the current lease/widget is still connected.
   unsubscribeMutations = subscribeDomMutations('status-page-auto-refresh', () => {
@@ -348,7 +358,9 @@ export function initializeStatusPageAutoRefresh(context?: FeatureContext): void 
     initializeStatusPageAutoRefresh(context);
   }, activeDocument.documentElement);
 
-  const refreshBtn = findRefreshButton(activeDocument);
+  const refreshBtn = isScriptRecord
+    ? findScriptLogRefreshButton(activeDocument)
+    : findRefreshButton(activeDocument);
   if (!refreshBtn) return;
 
   const storedInterval = clampInterval(readStoredPreference(STORAGE_KEY_INTERVAL, DEFAULT_INTERVAL));

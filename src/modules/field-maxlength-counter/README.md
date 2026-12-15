@@ -1,6 +1,6 @@
 # Field Maxlength Counter
 
-`field-maxlength-counter` is an experimental, **default-on** UI Enhancement declared as **read**. It adds inline counters beside bounded text inputs and textareas, and opens a Workbench summary on action. It never writes field values, but it changes the host document DOM. The manifest declares Classic, Redwood, Next and Chromium/Firefox/Safari support; those fields are declarations rather than browser or account qualification.
+`field-maxlength-counter` is a **default-on** UI Enhancement declared as **read**. It shows counters for bounded text inputs and textareas and opens a Workbench summary on action. The manifest declares Classic, Redwood, Next and Chromium/Firefox/Safari support.
 
 ## Fields, limits and count units
 
@@ -16,17 +16,19 @@ Length is JavaScript `string.length`: UTF-16 code units, not graphemes or bytes.
 
 ## Updates, panel and lifecycle
 
+Suitelets show one compact badge next to the focused field. It uses RaccoDeck's shared overlay manager to stay outside the form and let pointer events pass through. The badge follows the field on scroll and resize and disappears when focus leaves the field. The Workbench reads field limits directly from the page, including fields that have never been focused.
+
 Recognized Script execution-log From/To filters use the shared owned decoration
 reserve below their native filter table, together with date hints. Counters never
 move the native input/calendar or add to the filter row's flow. Each owner releases
-its own lease; other fields retain the existing sibling placement. This provisional
+its own lease. Other fields on standard pages use sibling placement. This provisional
 integration still requires real-browser geometry and authenticated visual UAT.
 
 Each counter is an owned `<span>` near its input, marked with `data-nsp-maxlength-counter="1"`; the field receives `data-nsp-mlc-field`. A per-field weak association, not immediate sibling order, keeps one counter even when a peer date hint sits between it and the input. A native parent move relocates the same counter. Scans retire connected counters whose original input was removed, including their old listeners, before decorating a replacement input. Reconciliation refreshes the current value and limit but skips unchanged text/title/styles; no self-generated child-list feedback is needed. Reusing a counter with a new activation signal rebinds its input/keyup/change listeners. The scan's return count still includes reused counters. `teardownCounters` releases known bindings as well as owned DOM/markers; activation clears previous duplicate residue while preserving peer date hints. Programmatic values need a normal input event or subsequent scan to update.
 
-Enable creates a module-global AbortController, clears this owner's old residue, scans, then subscribes through [the observer bus](../../core/observer/observer-bus.ts) to child-list/subtree mutations on the host. Every delivered batch rescans without a cap; attribute changes are not subscribed and the entry has no `onPageLoad`. Unchanged scans do not rewrite or relocate a connected same-parent counter. Previous-host document handoff and old-scope/global-controller ownership remain separate limitations. Disable uses the document from its supplied context. Marker-based discovery is limited to nodes still found there; weak associations do not enumerate detached subtrees.
+Enable clears this owner's old residue and subscribes through [the observer bus](../../core/observer/observer-bus.ts) to child-list/subtree mutations on the host. Standard pages rescan bounded fields. Suitelets inspect only the focused field. Each activation owns its listeners and subscription, and disabling the feature releases that activation’s controls.
 
-The action opens the shared Workbench. The panel is a render-time snapshot of marked fields, showing name/ID, tag name, used/max counts and status; it does not subscribe to value changes. It re-extracts limits immediately; inline counters refresh captured limits on subsequent scans. Its three heading/intro/empty translation keys are absent from the current EN/FR dictionaries, so `t()` uses English fallbacks; table headings/statuses are also English. Field names/IDs are interpolated unescaped into `innerHTML` and can become markup. Inline counters lack an accessible field association and live announcement; the table lacks header scope/caption. No module-specific SVG, focus handling or keyboard shortcut is supplied.
+The action opens the shared Workbench. The panel is a render-time snapshot of bounded fields showing name/ID, tag name, used/max counts and status. It reads the limits when it renders and displays field names and IDs as text. Its heading, introduction and empty state use English fallbacks. Counters are visual indicators.
 
 ## Document and privacy boundary
 
@@ -40,4 +42,4 @@ The host-document choice means an embedded Classic content document in a Next sh
 
 ## Follow-up
 
-Validate actual limit sources and UTF-16 versus NetSuite enforcement, then decide content-versus-host ownership for Next. Product validation should cover dynamic/relocated fields, programmatic updates, repeated scope lifecycles, unsafe field labels, accessible announcements, and real shell/browser behavior before relying on the default-on counter.
+Validate actual limit sources and UTF-16 versus NetSuite enforcement, then decide content-versus-host ownership for Next. Product validation should cover dynamic fields, programmatic updates, accessible announcements, and real shell/browser behavior.

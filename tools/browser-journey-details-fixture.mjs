@@ -37,11 +37,13 @@ const report = {
 };
 const sourcePath = path => JSON.stringify(resolve(path).replaceAll('\\', '/'));
 const entry = `
-import { buildTransactionJourneyReport, renderTransactionJourneyMap, cleanupTransactionJourneyMap } from ${sourcePath('src/modules/transaction-journey-map/module.entry.ts')};
+import { buildTransactionJourneyReport, mergeTransactionJourneySearchResult, renderTransactionJourneyMap, cleanupTransactionJourneyMap } from ${sourcePath('src/modules/transaction-journey-map/module.entry.ts')};
 import { claimOverlay, OVERLAY_LAYER, OVERLAY_LANE } from ${sourcePath('src/core/ui-kit/overlay-layer-manager.ts')};
 import { LifecycleScope } from ${sourcePath('src/core/lifecycle-scope.ts')};
 const url='https://123456.app.netsuite.com/app/accounting/transactions/salesord.nl?id=910000042';
 const host=()=>document.getElementById('nsp-transaction-journey-map');
+const tab=()=>host()?.querySelector('.nsp-tjm-tab');
+const rect=node=>node?.getBoundingClientRect().toJSON()??null;
 const panel=()=>document.getElementById('nsp-transaction-journey-map-details');
 const button=(root,label)=>[...(root?.querySelectorAll('button')??[])].find(node=>node.textContent.trim()===label);
 const opener=()=>button(host(),'Details');
@@ -52,6 +54,7 @@ function state(){const active=deepActive();return {
   nativeHTML:document.getElementById('fixture-native').innerHTML,
   nativeValues:[...document.querySelectorAll('#fixture-native input')].map(node=>node.value),
   sentinel:document.getElementById('fixture-peer').outerHTML,
+  hostRect:rect(host()),tabRect:rect(tab()),tabFocused:active===tab(),drawerCloseFocused:active===host()?.querySelector('.nsp-tjm-btn-collapse'), links:[...(host()?.querySelectorAll('a[href]')??[])].map(node=>node.href),
   panel:Boolean(panel()),panelFocused:Boolean(panel()?.contains(active)),openerFocused:active===opener(),
   active:active?.id||active?.textContent?.trim().slice(0,80)||active?.tagName,
   statusHTML:status()?.innerHTML??null,baseline,
@@ -61,13 +64,39 @@ function state(){const active=deepActive();return {
   panelRect:panel()?{x:panel().getBoundingClientRect().x,width:panel().getBoundingClientRect().width,right:panel().getBoundingClientRect().right}:null,
 };}
 window.journeyFixture={state,
-  async initialize(){await peerScope?.dispose();peerScope=undefined;peer=undefined;peerClosed=0;await scope?.dispose();cleanupTransactionJourneyMap(document);
+  async initialize(collapsed=false){await peerScope?.dispose();peerScope=undefined;peer=undefined;peerClosed=0;await scope?.dispose();cleanupTransactionJourneyMap(document);
     scope=new LifecycleScope();scope.add(()=>cleanupTransactionJourneyMap(document));
     const built=buildTransactionJourneyReport(document,url,{settings:{allowTreeDeletion:false},now:'2026-10-21T12:00:00.000Z'});
-    renderTransactionJourneyMap(document,built,{currentUrl:url,defaultCollapsed:false,settings:{allowTreeDeletion:false}});
-    baseline=status().innerHTML;return {state:state(),record:built.current,stages:built.stages.length,links:built.links.length,urlInput:url};
+    renderTransactionJourneyMap(document,built,{currentUrl:url,defaultCollapsed:collapsed,settings:{allowTreeDeletion:false}});
+    baseline=status()?.innerHTML??null;return {state:state(),record:built.current,stages:built.stages.length,links:built.links.length,urlInput:url};
   },
-  focus(which){const target=which==='open'?opener():which==='close'?button(panel(),'Close'):which==='native'?document.getElementById('native-input'):which==='peer'?peer?.host.querySelector('input'):button(host(),'Collapse');if(!target)throw new Error('Missing focus target '+which);target.focus();if(deepActive()!==target)throw new Error('Focus failed '+which);return state();},
+  invoiceShipments(){
+    document.querySelector('.uir-page-title').textContent='Invoice INV-731';
+    const invoiceUrl=url.replace('salesord.nl?id=910000042','custinvc.nl?id=7001');
+    const built=buildTransactionJourneyReport(document,invoiceUrl,{settings:{allowTreeDeletion:false}});
+    const lines=[
+      ['7101','salesorder','Sales Order SO-1042'],
+      ['7102','salesorder','Sales Order SO-1086'],
+      ['7201','itemfulfillment','Shipment IF-201','7101'],
+      ['7202','itemfulfillment','Shipment IF-202','7101'],
+      ['7203','itemfulfillment','Shipment IF-203','7102'],
+    ];
+    const relatedTransactions=lines.map(([recordId,recordType,text,parentSalesOrderId])=>({
+      recordId,recordType,text,parentSalesOrderId,source:'N/query',
+      relationship:parentSalesOrderId?'created-from-source':'created-from',
+      url:new URL((parentSalesOrderId?'itemship.nl':'salesord.nl')+'?id='+recordId,invoiceUrl).href,
+    }));
+    const report=mergeTransactionJourneySearchResult(built,{
+      current:{recordId:'7001',recordType:'invoice',relationship:'current',tranId:'INV-731'},
+      relatedTransactions,warnings:[],
+    });
+    renderTransactionJourneyMap(document,report,{currentUrl:invoiceUrl,defaultCollapsed:false});
+    const rows=[...host().querySelectorAll('[data-stage-id="fulfillment"] li')];
+    return rows.map(row=>[...row.querySelectorAll('a')].map(anchor=>({
+      text:anchor.textContent,path:new URL(anchor.href).pathname,id:new URL(anchor.href).searchParams.get('id'),
+    })));
+  },
+  focus(which){const target=which==='tab'?tab():which==='open'?opener():which==='close'?button(panel(),'Close'):which==='native'?document.getElementById('native-input'):which==='peer'?peer?.host.querySelector('input'):host()?.querySelector('.nsp-tjm-btn-collapse');if(!target)throw new Error('Missing focus target '+which);target.focus();if(deepActive()!==target)throw new Error('Focus failed '+which);return state();},
   alterOpener(mode){const target=opener();if(mode==='disabled')target.disabled=true;else target.remove();return state();},
   newerStatus(){status().textContent='Controlled newer evidence status';return state();},
   async peerClaim(modal){peerClosed=0;peerScope=new LifecycleScope();const close=()=>{peerClosed++;peer.release();};
@@ -98,9 +127,9 @@ function preserve(current){assert.equal(current.nativeHTML,nativeBaseline.native
 function health(current){assert.equal(current.health?.installed,true);for(const key of ['errors','console','policyViolations'])assert.deepEqual(current.health[key],[],key);const browser=harness.health();if(browser.pageErrors!==null)assert.deepEqual(browser.pageErrors,[]);if(browser.console!==null)assert.deepEqual(browser.console,[]);return {document:current.health,browser};}
 async function check(name,callback){try{const evidence=await callback(),current=await state();preserve(current);report.checks.push({name,result:'passed',evidence,health:health(current)});console.log('PASS '+browserName+': '+name);}catch(error){report.checks.push({name,result:'failed',error:String(error)});throw error;}finally{writeReport();}}
 async function capture(name){const before=await state();await harness.screenshot(name);report.screenshots.push(name);const after=await state();(report.screenshotDiagnostics??=[]).push({name,before,after});writeReport();assert.equal(after.nativeHTML,before.nativeHTML,'Screenshot must not mutate native DOM');assert.deepEqual(after.nativeValues,before.nativeValues);assert.equal(after.sentinel,before.sentinel);}
-async function initialize(){const result=await call('initialize');assert.equal(result.stages>0,true);assert.equal(result.record.recordId,'910000042');assert.equal(result.state.panel,false);assert.equal(result.state.owners.length,0);return result;}
-async function open(){await call('focus','open');await harness.key('Enter');const current=await state();assert.equal(current.panel,true);assert.equal(current.panelFocused,true);assert.equal(current.owners.filter(owner=>owner.owner==='transaction-journey-map').length,1);return current;}
-function closed(current,focus=true){assert.equal(current.panel,false);assert.equal(current.owners.filter(owner=>owner.owner==='transaction-journey-map').length,0);assert.equal(current.statusHTML,current.baseline);if(focus)assert.equal(current.openerFocused,true);}
+async function initialize(){const result=await call('initialize');assert.equal(result.stages>0,true);assert.equal(result.record.recordId,'910000042');assert.equal(result.state.panel,false);assert.deepEqual(result.state.owners,[{owner:'transaction-journey-map',slot:'drawer'}]);return result;}
+async function open(){await call('focus','open');await harness.key('Enter');const current=await state();assert.equal(current.panel,true);assert.equal(current.panelFocused,true);assert.equal(current.owners.filter(owner=>owner.owner==='transaction-journey-map'&&owner.slot==='details').length,1);return current;}
+function closed(current,focus=true){assert.equal(current.panel,false);assert.equal(current.owners.filter(owner=>owner.owner==='transaction-journey-map'&&owner.slot==='details').length,0);assert.equal(current.statusHTML,current.baseline);if(focus)assert.equal(current.openerFocused,true);}
 function existingDriver(){const explicit=options.get('--firefox-driver');const candidates=explicit?[resolve(explicit)]:(process.env.PATH||'').split(delimiter).map(path=>join(path,process.platform==='win32'?'geckodriver.exe':'geckodriver'));const found=candidates.find(path=>existsSync(path));if(!found)throw new Error('No local geckodriver; downloads forbidden');return found;}
 async function startBrowser(){const proxy='127.0.0.1:'+server.address().port;
   if(browserName==='chrome'){
@@ -123,6 +152,27 @@ try{
   server.on('connect',(req,socket)=>{report.deniedRequests.push({method:'CONNECT',target:req.url});socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');});await new Promise((done,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',done);});baseUrl='http://127.0.0.1:'+server.address().port;report.origin=baseUrl;
   harness=await startBrowser();await harness.viewport(1280,900);await harness.navigate(baseUrl+'/');await harness.ready();nativeBaseline=await state();
   await check('identity and real report builder',async()=>{assert.equal(nativeBaseline.url,baseUrl+'/');assert.match(nativeBaseline.title,/Journey Details renderer contract/);return initialize();});
+  for (const [label,width,height] of [['desktop',1280,900],['narrow',390,844]]) {
+    await check(label+' edge tab and drawer keyboard navigation',async()=>{
+      await harness.viewport(width,height);
+      const initial=(await call('initialize',true)).state;
+      assert.ok(initial.tabRect.width>0 && initial.tabRect.width<64);
+      assert.ok(Math.abs(initial.tabRect.right-initial.viewport.width)<=1);
+      await capture(label+'-edge-tab.png');
+      await call('focus','tab');await harness.key('Enter');
+      const drawer=await state();
+      assert.equal(drawer.drawerCloseFocused,true);
+      assert.deepEqual(drawer.owners,[{owner:'transaction-journey-map',slot:'drawer'}]);
+      assert.ok(drawer.hostRect.x>=0 && Math.abs(drawer.hostRect.right-drawer.viewport.width)<=1);
+      assert.ok(drawer.hostRect.bottom<=drawer.viewport.height+1);
+      assert.ok(drawer.links.some(href=>new URL(href).searchParams.get('id')==='7001'),'Controlled invoice linked from drawer');
+      await capture(label+'-drawer.png');
+      await harness.key('Escape');const after=await state();assert.equal(after.tabFocused,true);
+      assert.deepEqual(after.owners,[{owner:'transaction-journey-map',slot:'edge-tab'}]);
+      return {initial,drawer,after};
+    });
+  }
+  await harness.viewport(1280,900);
   await check('desktop closed and open screenshots',async()=>{await initialize();await capture('desktop-closed.png');const opened=await open();await capture('desktop-open.png');return opened;});
   await check('keyboard Close restores exact prior status and opener focus',async()=>{await call('focus','close');await harness.key('Enter');const current=await state();closed(current);return current;});
   await check('keyboard Escape restores exact prior status and opener focus',async()=>{await open();await harness.key('Escape');const current=await state();closed(current);return current;});
@@ -141,6 +191,20 @@ try{
     assert.ok(opened.panelRect.right<=opened.viewport.width,'Details right edge must remain inside the actual viewport');
     await harness.key('Escape');closed(await state());const cleaned=await call('dispose');
     assert.equal(cleaned.owners.length,0);assert.equal(cleaned.panel,false);return {opened,cleaned};
+  });
+  await check('invoice shipments link back to their individual source orders',async()=>{
+    await harness.viewport(1280,1080);
+    const rows=await call('invoiceShipments');
+    assert.equal(rows.length,3);
+    const expected=[['7201','IF-201','7101','SO-1042'],['7202','IF-202','7101','SO-1042'],['7203','IF-203','7102','SO-1086']];
+    for(const [shipmentId,shipmentNumber,orderId,orderNumber] of expected){
+      assert.deepEqual(rows.find(row=>row[0]?.id===shipmentId),[
+        {text:'Shipment '+shipmentNumber,path:'/app/accounting/transactions/itemship.nl',id:shipmentId},
+        {text:'Sales Order '+orderNumber,path:'/app/accounting/transactions/salesord.nl',id:orderId},
+      ]);
+    }
+    await capture('invoice-shipments.png');
+    return rows;
   });
   report.result='passed';
 }catch(error){report.result='failed';report.errors.push(String(error.stack||error));process.exitCode=1;console.error(error);}

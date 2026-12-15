@@ -57,13 +57,34 @@ function lexicalLeaves(node, ast) {
   visit(node);
   return leaves;
 }
-function compactTrivia(gap) {
+function isDelimiter(kind) {
+  return kind === ts.SyntaxKind.OpenParenToken || kind === ts.SyntaxKind.CloseParenToken ||
+    kind === ts.SyntaxKind.OpenBraceToken || kind === ts.SyntaxKind.CloseBraceToken ||
+    kind === ts.SyntaxKind.OpenBracketToken || kind === ts.SyntaxKind.CloseBracketToken ||
+    kind === ts.SyntaxKind.CommaToken || kind === ts.SyntaxKind.SemicolonToken;
+}
+// These punctuators cannot merge with a neighbouring name or literal. Two
+// adjacent operators still keep their space (for example "a + +b").
+const spacedOperators = new Set([
+  ts.SyntaxKind.EqualsToken, ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken,
+  ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken, ts.SyntaxKind.ColonToken,
+]);
+function isWordOrLiteral(kind) {
+  return kind === ts.SyntaxKind.Identifier || kind === ts.SyntaxKind.NumericLiteral ||
+    kind === ts.SyntaxKind.StringLiteral || kind >= ts.SyntaxKind.FirstKeyword && kind <= ts.SyntaxKind.LastKeyword;
+}
+function compactTrivia(gap, left, right) {
   if (!gap) return '';
   // Retain every existing line-terminator boundary, including one inside a
   // comment. This preserves ASI and restrictive return/throw/postfix/async grammar.
   const separator = /[\r\n\u2028\u2029]/.test(gap) ? '\n' : ' ';
   const notices = legalNotices(gap);
-  return notices.length ? separator + notices.join(separator) + separator : separator;
+  if (notices.length) return separator + notices.join(separator) + separator;
+  // Delimiters are already separate tokens. Preserve every line break, including ASI boundaries.
+  if (separator === ' ' && (isDelimiter(left.kind) || isDelimiter(right.kind) ||
+    spacedOperators.has(left.kind) && isWordOrLiteral(right.kind) ||
+    spacedOperators.has(right.kind) && isWordOrLiteral(left.kind))) return '';
+  return separator;
 }
 
 /** Compact only a used expression; never optimize a discarded script's completion value. */
@@ -95,7 +116,7 @@ export async function compactPageWriteReceiver(source) {
   const leaves = lexicalLeaves(expressionNode, input);
   let compact = '', previous;
   for (const leaf of leaves) {
-    if (previous) compact += compactTrivia(source.slice(previous.end, leaf.start));
+    if (previous) compact += compactTrivia(source.slice(previous.end, leaf.start), previous, leaf);
     compact += leaf.text; previous = leaf;
   }
   const outside = legalNotices(source.slice(0, leaves[0].start))
@@ -281,7 +302,7 @@ export async function compactCanonicalReceiver(source) {
 
 /** @param {string} receiver @param {string} name
  * @param {{root?: string}} options @returns {import('vite').Plugin} */
-function createCanonicalRawPlugin(receiver, name, options) {
+function createCanonicalRawPlugin(receiver, name, options, compactSource = compactCanonicalReceiver) {
   let root = resolve(options.root ?? PROJECT_ROOT);
   const canonical = () => normalize(resolve(root, receiver));
   function matches(id, importer) {
@@ -304,7 +325,7 @@ function createCanonicalRawPlugin(receiver, name, options) {
       if (!matches(id)) return null;
       const path = resolve(root, receiver);
       this.addWatchFile(path);
-      const compact = await compactCanonicalReceiver(readFileSync(path, 'utf8'));
+      const compact = await compactSource(readFileSync(path, 'utf8'));
       return 'export default ' + JSON.stringify(compact).replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029') + ';';
     },
   };
@@ -319,4 +340,23 @@ export function createPageWriteRawPlugin(options = {}) {
  * @param {{root?: string}} options @returns {import('vite').Plugin} */
 export function createPageReadRawPlugin(options = {}) {
   return createCanonicalRawPlugin(READ_RECEIVER, 'raccodeck:page-read-raw-expression', options);
+}
+
+async function compactReaderFunction(source) {
+  // The shared verifier accepts an IIFE. Return only the enclosed function
+  // expression so injecting it still creates an inert, lexically scoped reader.
+  const wrapped = await compactCanonicalReceiver('(function(){return (' + source + '\n);})()');
+  const ast = parse(wrapped);
+  const call = unwrap(ast.statements[0].expression);
+  const statements = unwrap(call.expression).body.statements;
+  const result = statements[0];
+  if (statements.length !== 1 || !ts.isReturnStatement(result) || !result.expression
+    || !ts.isFunctionExpression(unwrap(result.expression))) throw new Error('Expected an inert reader function.');
+  return result.expression.getText(ast);
+}
+
+/** @param {{root?: string}} options @returns {import('vite').Plugin[]} */
+export function createPageReaderFunctionRawPlugins(options = {}) {
+  return ['fsm-exact-source', 'native-popup-evidence', 'stock-inventory-reader'].map(name =>
+    createCanonicalRawPlugin('src/core/page-bridge/' + name + '.js', 'raccodeck:reader-' + name, options, compactReaderFunction));
 }

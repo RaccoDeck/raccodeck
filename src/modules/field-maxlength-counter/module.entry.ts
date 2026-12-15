@@ -1,12 +1,22 @@
 import type { FeatureContext, FeatureEntry } from '../../core/feature-contract';
 import { getFeatureHostDocument as getHostDocument } from '../../core/dom/document';
 import { subscribeDomMutations } from '../../core/observer/observer-bus';
+import { claimOverlay, OVERLAY_LANE, OVERLAY_LAYER, type OverlayLease } from '../../core/ui-kit/overlay-layer-manager';
 import { openWorkbench } from '../../core/ui-kit/workbench';
+import { safeUrl } from '../../core/utils/url';
 import { t } from '../../ui/i18n';
 import { acquireScriptFilterDecoration, type ScriptFilterDecorationLease } from '../../core/netsuite/script-filter-decorations';
 
 const FIELD_ATTR = 'data-nsp-mlc-field';
 const COUNTER_ATTR = 'data-nsp-maxlength-counter';
+const BOUNDED_FIELDS = [
+  'input[maxlength]',
+  'textarea[maxlength]',
+  'input[data-maxlength]',
+  'textarea[data-maxlength]',
+  'input[onchange*="onchange_field_maxlen"]',
+  'textarea[onchange*="onchange_field_maxlen"]',
+].join(',');
 const IGNORED_INPUT_TYPES = new Set(['hidden', 'checkbox', 'radio', 'button', 'submit', 'reset', 'image', 'file']);
 
 export interface MaxlengthFieldInfo {
@@ -17,8 +27,7 @@ export interface MaxlengthFieldInfo {
   tagName: string;
 }
 
-let activeAbortController: AbortController | null = null;
-let unsubscribeMutations: (() => void) | null = null;
+let stopActiveCounters: (() => void) | undefined;
 type CounterField = HTMLInputElement | HTMLTextAreaElement;
 interface FieldCounterState {
   counter: HTMLElement;
@@ -180,16 +189,7 @@ export function scanAndAttachCounters(root: Document | HTMLElement = document, s
   for (const field of ownedFields(doc)) {
     if (!field.isConnected) releaseFieldCounter(field);
   }
-  const selector = [
-    'input[maxlength]',
-    'textarea[maxlength]',
-    'input[data-maxlength]',
-    'textarea[data-maxlength]',
-    'input[onchange*="onchange_field_maxlen"]',
-    'textarea[onchange*="onchange_field_maxlen"]',
-  ].join(',');
-
-  const elements = root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selector);
+  const elements = root.querySelectorAll<CounterField>(BOUNDED_FIELDS);
   let count = 0;
   for (const el of elements) {
     if (attachCounterToField(el, signal)) {
@@ -223,7 +223,7 @@ export function teardownCounters(root: Document | HTMLElement = document): void 
 }
 
 export function collectMaxlengthFields(root: Document | HTMLElement = document): MaxlengthFieldInfo[] {
-  const fields = root.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(`[${FIELD_ATTR}="1"]`);
+  const fields = root.querySelectorAll<CounterField>(BOUNDED_FIELDS);
   const list: MaxlengthFieldInfo[] = [];
 
   fields.forEach((field) => {
@@ -240,6 +240,81 @@ export function collectMaxlengthFields(root: Document | HTMLElement = document):
   });
 
   return list;
+}
+
+function attachSuiteletCounter(doc: Document, signal: AbortSignal): () => void {
+  const view = doc.defaultView;
+  if (!view) return () => {};
+
+  const badge = doc.createElement('span');
+  badge.setAttribute(COUNTER_ATTR, '1');
+  badge.style.cssText = [
+    'display:block', 'margin:0', 'padding:1px 5px',
+    'border:1px solid #cbd5e1', 'border-radius:4px', 'background:#fff',
+    'font:11px/14px system-ui,sans-serif', 'white-space:nowrap',
+  ].join(';');
+  let overlay: OverlayLease | undefined;
+  const hide = () => {
+    overlay?.release();
+    overlay = undefined;
+    badge.remove();
+  };
+
+  const sync = () => {
+    const field = doc.activeElement;
+    // Read only the field receiving input. No children or styles are added to
+    // the Suitelet form, including its flex/grid containers.
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)
+      || !field.isConnected || !field.matches(BOUNDED_FIELDS)) {
+      hide();
+      return;
+    }
+    const maxLength = extractFieldMaxLength(field);
+    const rect = field.getBoundingClientRect();
+    const width = doc.documentElement.clientWidth || view.innerWidth;
+    const height = doc.documentElement.clientHeight || view.innerHeight;
+    if (maxLength <= 0 || !rect.width || !rect.height
+      || rect.bottom <= 0 || rect.top >= height || rect.right <= 0 || rect.left >= width) {
+      hide();
+      return;
+    }
+
+    updateFieldCounter(field, badge, maxLength);
+    if (!overlay?.host.isConnected) {
+      hide();
+      overlay = claimOverlay({
+        document: doc,
+        owner: 'field-maxlength-counter',
+        slot: 'suitelet-field',
+        lane: OVERLAY_LANE.free,
+        layer: OVERLAY_LAYER.inline,
+      });
+      overlay.host.style.pointerEvents = 'none';
+    }
+    const { host } = overlay;
+    if (badge.parentElement !== host) host.append(badge);
+    const gap = 4;
+    const top = rect.bottom + gap + badge.offsetHeight <= height
+      ? rect.bottom + gap
+      : rect.top - badge.offsetHeight - gap;
+    host.style.top = `${top}px`;
+    host.style.left = `${Math.max(gap, Math.min(rect.right, width - gap) - badge.offsetWidth)}px`;
+    host.style.visibility = top >= 0 ? 'visible' : 'hidden';
+  };
+
+  const capture = { capture: true, signal };
+  doc.addEventListener('focusin', sync, capture);
+  doc.addEventListener('focusout', hide, capture);
+  doc.addEventListener('input', sync, capture);
+  doc.addEventListener('change', sync, capture);
+  view.addEventListener('scroll', sync, { ...capture, passive: true });
+  view.addEventListener('resize', sync, { signal });
+  const unsubscribe = subscribeDomMutations('field-maxlength-counter', sync, doc.documentElement);
+  sync();
+  return () => {
+    unsubscribe();
+    hide();
+  };
 }
 
 export function renderMaxlengthPanel(container: HTMLElement, sourceDocument: Document = container.ownerDocument): void {
@@ -298,12 +373,13 @@ export function renderMaxlengthPanel(container: HTMLElement, sourceDocument: Doc
       }
 
       tr.innerHTML = `
-        <td style="padding: 6px; font-weight: 500;">${f.name || f.id || '(unnamed)'}</td>
+        <td style="padding: 6px; font-weight: 500;"></td>
         <td style="padding: 6px; color: #64748b;">${f.tagName}</td>
         <td style="padding: 6px;">${f.currentLength.toLocaleString()}</td>
         <td style="padding: 6px;">${f.maxLength.toLocaleString()}</td>
         <td style="padding: 6px; color: ${statusColor}; font-weight: 600;">${statusText}</td>
       `;
+      tr.cells[0].textContent = f.name || f.id || '(unnamed)';
       tbody.append(tr);
     }
     table.append(tbody);
@@ -316,33 +392,29 @@ export function renderMaxlengthPanel(container: HTMLElement, sourceDocument: Doc
 const entry: FeatureEntry = {
   onEnable(context) {
     const doc = getHostDocument(context);
-    activeAbortController?.abort();
+    stopActiveCounters?.();
     // Remove only this owner's old residue, including pre-fix duplicates.
     teardownCounters(doc);
-    activeAbortController = new AbortController();
+    const controller = new AbortController();
+    const { signal } = controller;
+    const suitelet = /\/scriptlet\.nl$/i.test(safeUrl(context.url)?.pathname ?? '');
+    if (!suitelet) scanAndAttachCounters(doc, signal);
+    const stopPlacement = suitelet
+      ? attachSuiteletCounter(doc, signal)
+      : subscribeDomMutations('field-maxlength-counter', () => scanAndAttachCounters(doc, signal), doc.documentElement);
 
-    scanAndAttachCounters(doc, activeAbortController.signal);
-
-    unsubscribeMutations?.();
-    unsubscribeMutations = subscribeDomMutations('field-maxlength-counter', () => {
-      scanAndAttachCounters(doc, activeAbortController?.signal);
-    }, doc.documentElement);
-
-    context.scope?.add(() => {
-      activeAbortController?.abort();
-      activeAbortController = null;
-      unsubscribeMutations?.();
-      unsubscribeMutations = null;
+    const stop = () => {
+      if (stopActiveCounters !== stop) return;
+      stopActiveCounters = undefined;
+      controller.abort();
+      stopPlacement();
       teardownCounters(doc);
-    });
+    };
+    stopActiveCounters = stop;
+    context.scope?.add(stop);
   },
-  onDisable(context) {
-    const doc = getHostDocument(context);
-    activeAbortController?.abort();
-    activeAbortController = null;
-    unsubscribeMutations?.();
-    unsubscribeMutations = null;
-    teardownCounters(doc);
+  onDisable() {
+    stopActiveCounters?.();
   },
   onAction(context) {
     openWorkbench({ initialFeatureId: 'field-maxlength-counter', context });

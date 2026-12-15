@@ -2063,7 +2063,7 @@
     "message": "Transaction Journey Map"
   },
   "featureTransactionJourneyMapDescription": {
-    "message": "Maps a bounded read-only Order-to-Cash journey from visible evidence and explicit relationship reads."
+    "message": "Trace sales and purchasing transactions in a side panel. Open an invoice to find its source orders and their shipments."
   },
   "featureRequiredFieldChecklistName": {
     "message": "Required Field Checklist"
@@ -3721,6 +3721,12 @@
   "quickActionRecordEditorDescription": {
     "message": "Edit one validated field or sublist cell after an explicit action."
   },
+  "quickActionJourneyStandardTransaction": {
+    "message": "Open transaction in standard view"
+  },
+  "quickActionJourneyStandardInvoice": {
+    "message": "Open invoice in standard view"
+  },
   "quickActionEditAndSaveLabel": {
     "message": "Edit and Save"
   },
@@ -4490,11 +4496,44 @@
   "featureSavedSearchSplitViewDescription": {
     "message": "Open a saved search result beside the current record in a split view."
   },
+  "tjmOpenDrawer": {
+    "message": "Open transaction journey"
+  },
+  "tjmCloseDrawer": {
+    "message": "Close transaction journey"
+  },
+  "tjmJourneyTab": {
+    "message": "Journey"
+  },
+  "tjmUnverifiedFulfillmentOrder": {
+    "message": "Some fulfillments have no verified sales order. If RaccoDeck was updated, reload the extension and the invoice, then read related transactions again."
+  },
+  "tjmPaymentApplied": {
+    "message": "Applied to this payment"
+  },
+  "tjmPaymentVia": {
+    "message": "Via"
+  },
+  "tjmViaOrder": {
+    "message": "Via sales order"
+  },
+  "tjmReadFailed": {
+    "message": "Could not load related records. You can retry the read."
+  },
+  "tjmLoading": {
+    "message": "Loading transaction links…"
+  },
+  "tjmShowMoreLinks": {
+    "message": "More records"
+  },
+  "tjmOrderScope": {
+    "message": "Shipments are shown by sales order. Individual invoice lines may cover only part of an order."
+  },
   "settingTjmDefaultCollapsedLabel": {
     "message": "Start collapsed (lazy load)"
   },
   "settingTjmDefaultCollapsedDesc": {
-    "message": "Mount a lightweight Redwood ribbon initially and lazy-load full journey details only upon expansion."
+    "message": "Show a tab at the right edge of the record. Opening it reads the visible record and looks up related transactions."
   },
   "settingTjmEnableO2CLabel": {
     "message": "Enable Order-to-Cash (O2C)"

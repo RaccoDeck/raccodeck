@@ -1,3 +1,4 @@
+import { getJourneyNextTarget } from '../netsuite/journey-target';
 import { browser } from 'wxt/browser';
 import {
   PAGE_READ_MAIN_WORLD_SOURCE,
@@ -39,7 +40,7 @@ interface ScriptingExecutor {
   executeScript<T>(injection: {
     args: [string];
     func: (source: string) => Promise<T>;
-    target: { allFrames?: boolean; frameIds?: number[]; tabId: number };
+    target: { allFrames?: boolean; documentIds?: string[]; frameIds?: number[]; tabId: number };
     world: 'MAIN';
   }): Promise<Array<{ documentId?: string; error?: string; frameId: number; result?: T }>>;
 }
@@ -87,7 +88,7 @@ function isSameNextRoute(left: URL, right: URL): boolean {
 function validateSenderAndTarget(
   request: ReturnType<typeof getValidatedRequest>,
   sender: PageReadMessageSender,
-): { frameId: number; pageUrl: URL; tabId: number } | { error: string } {
+): { frameId: number; pageUrl: URL; tabId: number; historyDocument?: string } | { error: string } {
   if (!sender.id || sender.id !== browser.runtime.id) {
     return { error: 'Page read source extension did not match.' };
   }
@@ -129,12 +130,23 @@ function validateSenderAndTarget(
   // NetSuite Next can update transient query parameters between the content
   // script snapshot and Chrome's MessageSender snapshot while keeping the
   // authenticated SPA route (including its record id) unchanged.
+  let historyDocument: string | undefined;
   if (!isSamePage(senderUrl, pageUrl) && !isSameNextRoute(senderUrl, pageUrl)) {
-    return { error: 'Page read target no longer matches the requesting NetSuite page.' };
+    // Chromium can retain the document's initial sender URL after pushState.
+    // Only a document-bound Journey read may follow a change of transaction.
+    const route = getJourneyNextTarget(pageUrl.href);
+    if (request.command !== 'transactionJourneySearch' || sender.frameId !== 0 || !sender.documentId || !sender.url
+      || senderUrl.origin !== pageUrl.origin || !getJourneyNextTarget(senderUrl.href)
+      || !route || route.recordId !== request.payload.recordId || route.recordType !== request.payload.recordType
+      || request.payload.documentTimeOrigin === undefined || new URL(String(request.payload.url)).origin !== pageUrl.origin) {
+      return { error: 'Page read target no longer matches the requesting NetSuite page.' };
+    }
+    historyDocument = sender.documentId;
   }
 
   return {
     frameId: Number(sender.frameId ?? 0),
+    historyDocument,
     pageUrl,
     tabId: Number(sender.tab?.id),
   };
@@ -207,6 +219,12 @@ export async function runPageReadOperationInBackground(
   try {
     const userScripts = getUserScriptsExecutor();
     const scripting = getScriptingExecutor();
+    if (target.historyDocument) {
+      const tab = await withTimeout(browser.tabs.get(target.tabId), timeoutMs);
+      if (tab.id !== target.tabId || tab.url !== target.pageUrl.href || tab.pendingUrl || (!userScripts && !scripting)) {
+        return failure(request.command, request.correlationId, 'The active transaction document could not be confirmed.');
+      }
+    }
     if (!userScripts && !scripting) {
       // This discrimination authorizes only the existing one-shot Firefox
       // reader. Execution/security errors never enter the fallback branch.
@@ -231,7 +249,9 @@ export async function runPageReadOperationInBackground(
         ? scripting.executeScript({
           args: [source],
           func: executePageReadSource,
-          target: { frameIds: [target.frameId], tabId: target.tabId },
+          target: target.historyDocument
+            ? { documentIds: [target.historyDocument], tabId: target.tabId }
+            : { frameIds: [target.frameId], tabId: target.tabId },
           world: 'MAIN',
         })
         : Promise.reject(new Error('MAIN-world execution is unavailable in this browser.')),

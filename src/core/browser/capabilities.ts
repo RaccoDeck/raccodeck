@@ -12,8 +12,21 @@ function detectFromUserAgent(): BrowserKey {
   return 'chromium';
 }
 
+function detectFromExtensionUrl(): BrowserKey {
+  // Device emulation can change a tab's user agent, but not the extension URL.
+  try {
+    const { protocol } = new URL(browser.runtime.getURL('/'));
+    if (protocol === 'chrome-extension:') return 'chromium';
+    if (protocol === 'moz-extension:') return 'firefox';
+    if (protocol === 'safari-web-extension:') return 'safari';
+  } catch {
+    // Fall back when the runtime does not expose an extension URL.
+  }
+  return detectFromUserAgent();
+}
+
 export async function getBrowserSupport(): Promise<BrowserSupport> {
-  const detected = await safeExecute(async (): Promise<BrowserKey> => {
+  const reported = await safeExecute(async (): Promise<BrowserKey | undefined> => {
     const info = await (browser.runtime as any).getBrowserInfo?.();
     const name = `${info?.name ?? ''}`.toLowerCase();
     if (name.includes('firefox')) return 'firefox';
@@ -21,8 +34,9 @@ export async function getBrowserSupport(): Promise<BrowserSupport> {
     if (name.includes('chrome') || name.includes('chromium') || name.includes('brave') || name.includes('edge')) {
       return 'chromium';
     }
-    return detectFromUserAgent();
-  }, detectFromUserAgent());
+    return undefined;
+  }, undefined);
+  const detected = reported ?? detectFromExtensionUrl();
 
   return {
     chromium: detected === 'chromium',

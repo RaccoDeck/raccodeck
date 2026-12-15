@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-storage-keys';
 import type { FeatureContext, FeatureEntry } from '../src/core/feature-contract';
 
 const control = vi.hoisted(() => ({
@@ -27,11 +28,10 @@ vi.mock('../src/core/feature-loader', () => ({ loadFeatureEntry: async (feature:
 } }));
 vi.mock('wxt/browser', () => ({ browser: { storage: { local: { get: async () => {
   const failure = control.preferenceFailure;
-  const snapshot = control.missingPreferences ? {} : { featureToggles: failure === 'malformed' ? [] : { ...control.toggles }, featureSettings: failure === 'settings' ? { auto: [] } : structuredClone(control.settings) };
+  const snapshot = control.missingPreferences ? {} : { featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: failure === 'malformed' ? [] : { ...control.toggles }, featureSettings: failure === 'settings' ? { auto: [] } : structuredClone(control.settings) };
   await control.holds.toggles?.(); await control.holds.settings?.();
   if (failure === 'io') throw Error('fixture storage unavailable'); return snapshot;
 } } } } }));
-vi.mock('../src/core/storage/feature-storage-client', () => ({ runFeatureStorageMutation: async () => undefined }));
 vi.mock('../src/core/storage/feature-toggles', async importOriginal => ({
   ...(await importOriginal<typeof import('../src/core/storage/feature-toggles')>()),
   getFeatureToggles: async () => { const snapshot = control.preferenceFailure ? {} : { ...control.toggles }; await control.holds.toggles?.(); return snapshot; },
