@@ -102,6 +102,11 @@ export interface RecordObjectSnapshotOptions {
 export interface TransactionJourneySearchRecord {
   amount?: string;
   date?: string;
+  /** A typed source Sales Order independently linked to this fulfillment. */
+  parentSalesOrderId?: string;
+  /** The admitted transaction on the other end of this verified relationship. */
+  viaRecordId?: string;
+  viaRecordType?: 'opportunity' | 'estimate' | 'salesorder' | 'itemfulfillment' | 'invoice' | 'customerpayment' | 'returnauthorization' | 'itemreceipt' | 'creditmemo';
   recordId?: string;
   recordType?: string;
   relationship:
@@ -111,10 +116,14 @@ export interface TransactionJourneySearchRecord {
     | 'created-from-source'
     | 'line-link-next'
     | 'line-link-previous'
+    | 'journey-edge'
+    | 'payment-applied-invoice'
+    | 'payment-chain-source'
     | 'current';
   source?: 'N/query' | 'N/search';
   statusText?: string;
   text?: string;
+  title?: string;
   tranId?: string;
   url?: string;
 }
@@ -408,7 +417,7 @@ export async function readSavedSearchDefinition(
 }
 
 export async function runTransactionJourneySearch(
-  payload: { recordId?: string; recordType?: string; url?: string },
+  payload: { recordId?: string; recordType?: string; url?: string; documentTimeOrigin?: number },
   timeoutMs = 12000,
 ): Promise<BridgeResult<TransactionJourneySearchResult>> {
   return runPageBridgeCommand<TransactionJourneySearchResult>('transactionJourneySearch', payload, timeoutMs);

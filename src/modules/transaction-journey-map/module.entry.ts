@@ -1,5 +1,6 @@
 import {
   claimOverlay,
+  type OverlayLease,
   OVERLAY_LANE,
   OVERLAY_LAYER,
 } from '../../core/ui-kit/overlay-layer-manager';
@@ -13,8 +14,16 @@ import type {
 } from '../../core/page-bridge/page-bridge';
 import type { FeatureContext, FeatureEntry } from '../../core/feature-contract';
 import { resolveNetSuiteUiAdapter } from '../../core/netsuite/ui-adapter';
+import { evaluateNetSuiteUiCompatibility } from '../../core/netsuite/ui-support';
+import { captureReadableJourneyTransaction, getJourneyStandardViewUrl, listenForJourneyOpen, matchesReadableJourneyHost, observeJourneyChild,
+  openJourneyFromShell, watchReadableJourneyHost, type JourneyChildLease } from './next-frame-channel';
+import { disposeJourneyRail, mountJourneyRail, setJourneyRailExpanded, takeJourneyRailFocus } from './invoice-rail';
+import { getJourneyNextTarget, isJourneyNextRecordType, normalizeTransactionRecordType } from './record-type';
+export { normalizeTransactionRecordType } from './record-type';
+import { journeyNextSlugs } from '../../core/netsuite/journey-next-routes';
 import { isNetSuiteHostname } from '../../core/netsuite/hosts';
 import { runRecordWriteOperation } from '../../core/page-bridge/page-write-runner';
+import { t } from '../../ui/i18n';
 import { createSvgIcon } from '../../core/icons/svg-icon';
 
 export type TransactionFlowType = 'order-to-cash' | 'procure-to-pay';
@@ -57,6 +66,10 @@ export interface TransactionJourneySettings {
 
 export interface TransactionJourneyEvidence {
   confidence: TransactionJourneyConfidence;
+  parentSalesOrderId?: string;
+  relationship?: TransactionJourneySearchRecord['relationship'];
+  viaRecordType?: string;
+  viaRecordId?: string;
   rawId?: string;
   rawLabel?: string;
   rawUrl?: string;
@@ -68,6 +81,13 @@ export interface TransactionJourneyEvidence {
 
 export interface TransactionJourneyLink {
   evidenceSource: TransactionJourneyEvidenceSource;
+  /** An order-level or sibling relationship is for navigation only. */
+  navigationOnly?: boolean;
+  detail?: string;
+  journeySources?: Array<{ recordType: string; recordId: string; text: string; url: string }>;
+  paymentApplied?: boolean;
+  paymentSources?: Array<{ recordType: string; recordId: string; text: string; url: string }>;
+  parentSalesOrders?: Array<{ recordId: string; text: string; url: string }>;
   recordId?: string;
   recordType: string;
   stageId: string;
@@ -102,6 +122,7 @@ export interface TransactionJourneyReport {
     recordType?: string;
     statusText?: string;
     tranId?: string;
+    detail?: string;
     url: string;
   };
   enrichment: {
@@ -134,8 +155,16 @@ export interface RenderTransactionJourneyOptions {
   currentUrl?: string;
   defaultCollapsed?: boolean;
   isCollapsed?: boolean;
+  isSurfaceCurrent?: () => boolean;
+  confirmSurface?: () => Promise<boolean>;
+  sourceDocument?: Document;
+  loadRelationships?: () => Promise<TransactionJourneyReport>;
+  standardViewUrl?: () => string | undefined;
+  shellNavigationUrl?: (link: Pick<TransactionJourneyLink, 'recordType' | 'recordId' | 'url'>) => string;
   loadReport?: () => Promise<TransactionJourneyReport>;
+  loadOnOpen?: (isCurrent: () => boolean) => Promise<TransactionJourneyReport>;
   onToggleCollapse?: (collapsed: boolean) => void;
+  takeReturnFocus?: () => HTMLElement | undefined;
   settings?: TransactionJourneySettings;
 }
 
@@ -149,8 +178,8 @@ interface StageDisplayState {
 const HOST_ID = 'nsp-transaction-journey-map';
 const STYLE_ID = 'nsp-transaction-journey-map-style';
 const DETAILS_ID = 'nsp-transaction-journey-map-details';
+const drawerDisposers = new WeakMap<Document, () => void>();
 const detailsSessions = new WeakMap<Document, { close: (restoreFocus?: boolean) => void }>();
-const mountGenerations = new WeakMap<Document, number>();
 
 export const TRANSACTION_JOURNEY_LINK_CANDIDATE_LIMIT = 2_000;
 export const TRANSACTION_JOURNEY_LINK_LIMIT = 200;
@@ -179,6 +208,7 @@ export const ORDER_TO_CASH_STAGES: JourneyStageDefinition[] = [
     label: 'Application / Credit / Return',
     expectedRecordTypes: [
       'creditmemo',
+      'itemreceipt',
       'customercredit',
       'returnauthorization',
       'customerrefund',
@@ -200,57 +230,11 @@ export const PROCURE_TO_PAY_STAGES: JourneyStageDefinition[] = [
   },
 ];
 
-const TRANSACTION_FILE_TO_RECORD_TYPE: Record<string, string> = {
-  // Order to Cash
-  cashrfnd: 'cashrefund',
-  cashrefund: 'cashrefund',
-  cashsale: 'cashsale',
-  custcred: 'creditmemo',
-  customercredit: 'creditmemo',
-  customerpayment: 'customerpayment',
-  customerrefund: 'customerrefund',
-  custinvc: 'invoice',
-  custpymt: 'customerpayment',
-  custrfnd: 'customerrefund',
-  estimate: 'estimate',
-  invoice: 'invoice',
-  itemfulfillment: 'itemfulfillment',
-  itemship: 'itemfulfillment',
-  opportunity: 'opportunity',
-  opprtnty: 'opportunity',
-  returnauthorization: 'returnauthorization',
-  rtnauth: 'returnauthorization',
-  salesord: 'salesorder',
-  salesorder: 'salesorder',
-
-  // Procure to Pay
-  itemrcpt: 'itemreceipt',
-  itemreceipt: 'itemreceipt',
-  purchaserequisition: 'purchaserequisition',
-  purchaseorder: 'purchaseorder',
-  purchord: 'purchaseorder',
-  purchreq: 'purchaserequisition',
-  vendauth: 'vendorreturnauthorization',
-  vendbill: 'vendorbill',
-  vendcred: 'vendorcredit',
-  vendorbill: 'vendorbill',
-  vendorcredit: 'vendorcredit',
-  vendorpayment: 'vendorpayment',
-  vendorreturnauthorization: 'vendorreturnauthorization',
-  vendpymt: 'vendorpayment',
-};
-
 const ORDER_TO_CASH_STAGE_ORDER = new Map(ORDER_TO_CASH_STAGES.map((stage, index) => [stage.id, index]));
 const PROCURE_TO_PAY_STAGE_ORDER = new Map(PROCURE_TO_PAY_STAGES.map((stage, index) => [stage.id, index]));
 
 function normalizeWhitespace(value: string | undefined): string {
   return (value ?? '').trim().replace(/\s+/g, ' ').slice(0, 2_000);
-}
-
-export function normalizeTransactionRecordType(value: string | undefined): string | undefined {
-  const normalized = value?.toLowerCase().replace(/\.nl$/i, '').replace(/[^a-z0-9]/g, '');
-  if (!normalized) return undefined;
-  return TRANSACTION_FILE_TO_RECORD_TYPE[normalized] ?? normalized;
 }
 
 export function detectTransactionFlowType(recordType?: string): TransactionFlowType {
@@ -426,8 +410,26 @@ export function isTransactionJourneyPage(currentUrl: string): boolean {
 export function isTransactionJourneyUnavailableNotice(root: ParentNode = document): boolean {
   const doc = getDocument(root);
   if (/^(?:notice|netsuite login)$/i.test(doc.title.trim()) || doc.querySelector('input[type="password"]')) return true;
-  const text = normalizeWhitespace(doc.body?.innerText || doc.body?.textContent || '').slice(0, 40_000).toLowerCase();
-  return /record does not exist|permission violation|you do not have permission|unexpected error|your session has timed out/.test(text);
+  if (!doc.body) return false;
+  const limit = 40_000;
+  const walker = doc.createTreeWalker(doc.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
+    acceptNode(node) {
+      if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
+      const element = node as Element;
+      return element.matches(OWNED_SELECTOR) || element.matches('script, style, template, [hidden]')
+        ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+    },
+  });
+  const parts: string[] = [];
+  let length = 0;
+  for (let node = walker.nextNode(); node && length < limit; node = walker.nextNode()) {
+    const part = (node.textContent ?? '').slice(0, limit - length);
+    parts.push(part);
+    length += part.length + 1;
+  }
+  return /record does not exist|permission violation|you do not have permission|unexpected error|your session has timed out/i.test(
+    normalizeWhitespace(parts.join(' ')),
+  );
 }
 
 function currentRecordFromOption(
@@ -508,14 +510,55 @@ function classifyTransactionLink(
   ).slice(0, 160);
   if (!text) return undefined;
 
+  const presentation = visibleJourneyPresentation(target.recordType, text, target.recordId);
   return {
     evidenceSource,
     recordId: target.recordId,
     recordType: target.recordType,
     stageId,
-    text,
+    ...presentation,
     url: buildSafeTransactionUrl(target.url, target.recordType, target.recordId),
   };
+}
+
+// Only recognize a bare DOM code when its prefix identifies this transaction type.
+const visibleNumberPrefixes: Record<string, RegExp> = {
+  opportunity: /^OPP-?\d+$/i, estimate: /^(?:EST|QT)-?\d+$/i, salesorder: /^SO-?\d+$/i,
+  itemfulfillment: /^IF-?\d+$/i, invoice: /^INV-?\d+$/i, customerpayment: /^PAY-?\d+$/i,
+  returnauthorization: /^(?:RA|RMA)-?\d+$/i, itemreceipt: /^IR-?\d+$/i, creditmemo: /^CM-?\d+$/i,
+  cashsale: /^CS-?\d+$/i, purchaseorder: /^PO-?\d+$/i, purchaserequisition: /^(?:PR|REQ)-?\d+$/i,
+  vendorbill: /^VB-?\d+$/i, vendorpayment: /^BP-?\d+$/i, vendorcredit: /^VC-?\d+$/i,
+};
+
+function journeyLabel(type: string, number?: string, visible?: string): string {
+  const label = recordDisplayType(type);
+  let value = normalizeWhitespace(number || visible).slice(0, 160);
+  const aliases = [label, type, ...(type === 'estimate' ? ['Quote / Estimate', 'Quote'] : [])];
+  let explicitType = false;
+  for (const prefix of aliases.sort((a, b) => b.length - a.length)) {
+    if (value.toLowerCase() === prefix.toLowerCase()) return label;
+    if (value.toLowerCase().startsWith(prefix.toLowerCase()) && /^[\s#:]/.test(value.slice(prefix.length))) {
+      explicitType = true;
+      value = value.slice(prefix.length).trim();
+      break;
+    }
+  }
+  value = value.replace(/^[#:]+\s*/, '');
+  if (!value || /^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}(?:\s|$)/.test(value)) return label;
+  if (!number && !/^\d+$/.test(value) && !visibleNumberPrefixes[type]?.test(value)) {
+    if (!explicitType || !/^[A-Z0-9][A-Z0-9._/-]*\d[A-Z0-9._/-]*$/i.test(value)) return label;
+  }
+  return label + ' ' + value;
+}
+
+function visibleJourneyPresentation(type: string, value: string, internalId: string): { text: string; detail?: string } {
+  const match = /^(.+?)\s+[-–—]\s+(.+)$/.exec(value);
+  if ((match?.[1] ?? value).replace(/^#\s*/, '') === internalId) return { text: recordDisplayType(type) };
+  if (match) {
+    const text = journeyLabel(type, undefined, match[1]);
+    if (text !== recordDisplayType(type)) return { text, detail: match[2].trim().slice(0, 160) };
+  }
+  return { text: journeyLabel(type, undefined, value) };
 }
 
 function searchRecordLabel(record: TransactionJourneySearchRecord): string {
@@ -523,6 +566,13 @@ function searchRecordLabel(record: TransactionJourneySearchRecord): string {
   if (label) return label;
   if (record.recordType && record.recordId) return `${record.recordType} #${record.recordId}`;
   return record.recordType ?? 'Related transaction';
+}
+
+function journeyDetail(record: TransactionJourneySearchRecord): string | undefined {
+  const title = normalizeWhitespace(record.title);
+  const status = normalizeWhitespace(record.statusText);
+  const detail = title || (status.length > 1 && /[a-z]/i.test(status) && !/[:_]/.test(status) ? status : '');
+  return detail && detail !== record.tranId ? detail.slice(0, 160) : undefined;
 }
 
 function transactionLinkFromSearchRecord(
@@ -549,7 +599,8 @@ function transactionLinkFromSearchRecord(
     recordId: record.recordId ?? url.searchParams.get('id') ?? undefined,
     recordType,
     stageId,
-    text: searchRecordLabel(record).slice(0, 160),
+    text: journeyLabel(recordType, record.tranId),
+    detail: journeyDetail(record),
     url: buildSafeTransactionUrl(target.url, target.recordType, target.recordId),
   };
 }
@@ -571,8 +622,16 @@ export function collectTransactionJourneyLinks(
   currentUrl = location.href,
   settings: TransactionJourneySettings = {},
 ): TransactionJourneyLink[] {
+  return readTransactionJourneyLinks(root, currentUrl, settings).links;
+}
+
+function readTransactionJourneyLinks(
+  root: ParentNode,
+  currentUrl: string,
+  settings: TransactionJourneySettings,
+): { links: TransactionJourneyLink[]; totalCandidates: number } {
   const source = parseTransactionTarget(currentUrl);
-  if (!source) return [];
+  if (!source) return { links: [], totalCandidates: 0 };
   const currentPage = source.url;
   const flowType = detectTransactionFlowType(source.recordType);
 
@@ -580,25 +639,27 @@ export function collectTransactionJourneyLinks(
   const seen = new Set<string>();
   const current = inferTransactionRecordFromUrl(currentPage.toString());
   const currentKey = transactionIdentityKey(current.recordType, current.recordId);
-  const anchors = Array.from(root.querySelectorAll<HTMLAnchorElement>('a[href]'))
-    .slice(0, TRANSACTION_JOURNEY_LINK_CANDIDATE_LIMIT);
-  for (const anchor of anchors) {
+  let totalCandidates = 0;
+  for (const anchor of root.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    if (anchor.closest(OWNED_SELECTOR)) continue;
+    totalCandidates += 1;
+    if (totalCandidates > TRANSACTION_JOURNEY_LINK_CANDIDATE_LIMIT || links.length >= TRANSACTION_JOURNEY_LINK_LIMIT) continue;
     const link = classifyTransactionLink(anchor, currentPage, currentUrl, 'visible-link', flowType, settings);
     if (!link) continue;
     const key = transactionLinkIdentityKey(link);
     if ((currentKey && key === currentKey) || seen.has(key)) continue;
     seen.add(key);
     links.push(link);
-    if (links.length >= TRANSACTION_JOURNEY_LINK_LIMIT) break;
   }
 
   const stageOrderMap = flowType === 'procure-to-pay' ? PROCURE_TO_PAY_STAGE_ORDER : ORDER_TO_CASH_STAGE_ORDER;
 
-  return links.sort((a, b) => {
+  links.sort((a, b) => {
     const stageDelta = (stageOrderMap.get(a.stageId) ?? 999) - (stageOrderMap.get(b.stageId) ?? 999);
     if (stageDelta) return stageDelta;
     return `${a.recordType}:${a.text}`.localeCompare(`${b.recordType}:${b.text}`);
   });
+  return { links, totalCandidates };
 }
 
 function addDomFieldEvidence(
@@ -623,6 +684,7 @@ function addDomFieldEvidence(
     if (id === 'status' || id === 'orderstatus' || id === 'shipstatus') {
       current.statusText = current.statusText || value;
     }
+    if (id === 'title') current.detail = value.slice(0, 160);
     if (id === 'entity' || id === 'customer' || id === 'vendor') {
       current.entity = current.entity || value;
     }
@@ -653,7 +715,7 @@ function addDomFieldEvidence(
             recordId: targetFromHref.recordId,
             recordType: targetFromHref.recordType,
             stageId,
-            text: value,
+            ...visibleJourneyPresentation(targetFromHref.recordType, value, targetFromHref.recordId),
             url: buildSafeTransactionUrl(targetFromHref.url, targetFromHref.recordType, targetFromHref.recordId),
           });
         }
@@ -672,7 +734,8 @@ function currentSelfLink(current: TransactionJourneyReport['current'], stageId: 
     recordId: current.recordId,
     recordType: current.recordType ?? 'transaction',
     stageId,
-    text: current.tranId ? `${current.recordType ?? 'transaction'} ${current.tranId}` : current.recordType ?? 'Current transaction',
+    text: journeyLabel(current.recordType ?? 'transaction', current.tranId),
+    detail: current.detail,
     url: current.url,
   };
 }
@@ -712,7 +775,7 @@ function buildStages(
       id: definition.id,
       label: definition.label,
       links: stageLinks,
-      primaryLink: stageLinks[0] ?? selfLink,
+      primaryLink: selfLink ?? stageLinks[0],
       status,
     };
   });
@@ -742,8 +805,8 @@ export function buildLightweightTransactionJourneyReport(
   const flowDisabled = !isFlowEnabled(flowType, settings);
 
   const doc = getDocument(root);
-  const tranId = doc.querySelector<HTMLElement>('#tranid')?.textContent?.trim() ||
-    doc.querySelector<HTMLElement>('.uir-record-id')?.textContent?.trim();
+  const tranField = doc.querySelector<HTMLInputElement>('#tranid');
+  const tranId = normalizeWhitespace(tranField?.value || tranField?.textContent || '');
 
   const current: TransactionJourneyReport['current'] = {
     recordId: currentFromUrl.recordId,
@@ -810,11 +873,12 @@ export function buildTransactionJourneyReport(
     recordId: currentRecord.snapshot?.id ?? currentFromUrl.recordId,
     recordType: effectiveRecordType,
     statusText: findCurrentRecordField(currentRecord.snapshot, 'status'),
+    detail: findCurrentRecordField(currentRecord.snapshot, 'title'),
     tranId: findCurrentRecordField(currentRecord.snapshot, 'tranid'),
     url: currentFromUrl.url,
   };
 
-  const links = collectTransactionJourneyLinks(root, currentUrl, settings);
+  const { links, totalCandidates: linkCandidatesTotal } = readTransactionJourneyLinks(root, currentUrl, settings);
   const evidence: TransactionJourneyEvidence[] = [];
 
   if (current.recordType) {
@@ -862,7 +926,6 @@ export function buildTransactionJourneyReport(
   }
 
   const boundedEvidence = evidence.slice(0, TRANSACTION_JOURNEY_EVIDENCE_LIMIT);
-  const linkCandidatesTotal = root.querySelectorAll('a[href]').length;
   const linkCandidatesCaptured = Math.min(linkCandidatesTotal, TRANSACTION_JOURNEY_LINK_CANDIDATE_LIMIT);
   const truncated = linkCandidatesTotal > TRANSACTION_JOURNEY_LINK_CANDIDATE_LIMIT ||
     links.length >= TRANSACTION_JOURNEY_LINK_LIMIT ||
@@ -909,21 +972,138 @@ export function mergeTransactionJourneySearchResult(
   const current: TransactionJourneyReport['current'] = {
     ...report.current,
     statusText: report.current.statusText || searchResult.current?.statusText,
-    tranId: report.current.tranId || searchResult.current?.tranId,
+    tranId: searchResult.current?.tranId || report.current.tranId,
+    detail: (searchResult.current && journeyDetail(searchResult.current)) || report.current.detail,
   };
-  const links = [...report.links];
+
+  const sourceOrders = new Map<string, { recordId: string; text: string; url: string }>();
+  const records = searchResult.relatedTransactions.slice(0, TRANSACTION_JOURNEY_LINK_LIMIT);
+  const returnReceipt = current.recordType === 'itemreceipt' && records.some(row =>
+    row.relationship === 'journey-edge' && row.source === 'N/query' && row.recordType === 'returnauthorization' &&
+    row.viaRecordType === 'itemreceipt' && row.viaRecordId === current.recordId &&
+    transactionLinkFromSearchRecord(row, currentPage, 'order-to-cash'));
+  const flowType = returnReceipt ? 'order-to-cash' : report.flowType;
+  const links = report.links.map(link => returnReceipt ? { ...link, stageId: stageIdForRecordType(link.recordType, flowType) ?? link.stageId } : link);
+  const paymentParents = new Map<string, NonNullable<TransactionJourneyLink['paymentSources']>[number]>();
+  const paymentRows = new Set<TransactionJourneySearchRecord>();
+  if (current.recordType === 'customerpayment') {
+    // Process each level after its possible parents, independent of the reader's row order.
+    for (const type of ['invoice', 'salesorder', 'estimate', 'opportunity']) {
+      for (const row of records) {
+        if (row.recordType !== type) continue;
+        if (row.relationship === 'payment-chain-source' && row.viaRecordType && row.viaRecordId) {
+          const from = row.viaRecordType;
+          if (!(type === 'salesorder' && from === 'invoice' || type === 'estimate' && from === 'salesorder' ||
+            type === 'opportunity' && (from === 'salesorder' || from === 'estimate'))) continue;
+          if (!paymentParents.has(from + ':' + row.viaRecordId)) continue;
+        } else if (row.relationship !== 'payment-applied-invoice' || type !== 'invoice') continue;
+        // A hidden stage still supplies evidence for other stages that are visible.
+        const link = transactionLinkFromSearchRecord(row, currentPage, flowType);
+        if (!link?.recordId) continue;
+        const text = link.text;
+        paymentParents.set(type + ':' + link.recordId, { recordType: type, recordId: link.recordId, text, url: link.url });
+        paymentRows.add(row);
+      }
+    }
+  }
+  for (const record of records) {
+    if (record.recordType !== 'salesorder' || record.relationship !== 'created-from') continue;
+    const order = transactionLinkFromSearchRecord(record, currentPage, flowType, report.settings);
+    if (order?.recordId && !sourceOrders.has(order.recordId)) {
+      sourceOrders.set(order.recordId, { recordId: order.recordId, text: order.text, url: order.url });
+    }
+  }
+  if (current.recordType === 'salesorder' && current.recordId) {
+    sourceOrders.set(current.recordId, {
+      recordId: current.recordId, text: journeyLabel('salesorder', current.tranId), url: current.url,
+    });
+  }
   const evidence = [...report.evidence];
   const warnings = [...report.warnings, ...searchResult.warnings];
   const settings = report.settings ?? {};
 
-  for (const record of searchResult.relatedTransactions.slice(0, TRANSACTION_JOURNEY_LINK_LIMIT)) {
-    const link = transactionLinkFromSearchRecord(record, currentPage, report.flowType, settings);
-    const added = pushUniqueLink(links, link);
+  // Only expose paths connected to this record or to its verified payment applications.
+  const graphNodes = new Map(paymentParents);
+  const graphVia = new Map<TransactionJourneySearchRecord, NonNullable<TransactionJourneyLink['journeySources']>[number]>();
+  if (current.recordId && current.recordType) {
+    graphNodes.set(current.recordType + ':' + current.recordId, {
+      recordType: current.recordType, recordId: current.recordId, url: current.url,
+      text: journeyLabel(current.recordType, current.tranId),
+    });
+  }
+  const graphRows = records.filter(row => row.relationship === 'journey-edge' && row.source === 'N/query');
+  let previousSize: number;
+  do {
+    previousSize = graphNodes.size;
+    for (const row of graphRows) {
+      if (graphVia.has(row) || !row.viaRecordType || !row.viaRecordId ||
+        (row.recordType === current.recordType && row.recordId === current.recordId)) continue;
+      const via = graphNodes.get(row.viaRecordType + ':' + row.viaRecordId);
+      if (!via) continue;
+      const link = transactionLinkFromSearchRecord(row, currentPage, flowType);
+      if (!link?.recordId) continue;
+      graphVia.set(row, via);
+      graphNodes.set(link.recordType + ':' + link.recordId, {
+        recordType: link.recordType, recordId: link.recordId, url: link.url, text: link.text,
+      });
+    }
+  } while (graphNodes.size > previousSize);
+  const paymentEdges = new Set<string>();
+  for (const record of records) {
+    const graphSource = graphVia.get(record);
+    if (record.relationship === 'journey-edge' && !graphSource) continue;
+    const paymentRow = paymentRows.has(record);
+    if ((record.relationship === 'payment-chain-source' || record.relationship === 'payment-applied-invoice') && !paymentRow) continue;
+    const via = paymentRow && record.viaRecordType && record.viaRecordId
+      ? paymentParents.get(record.viaRecordType + ':' + record.viaRecordId) : undefined;
+    const link = transactionLinkFromSearchRecord(record, currentPage, flowType, settings);
+    const orderSources = current.recordType === 'customerpayment' ? paymentParents : sourceOrders;
+    const parent = record.parentSalesOrderId && record.recordType === 'itemfulfillment'
+      ? graphSource?.recordType === 'salesorder' && graphSource.recordId === record.parentSalesOrderId
+        ? graphSource : orderSources.get((current.recordType === 'customerpayment' ? 'salesorder:' : '') + record.parentSalesOrderId)
+      : undefined;
+    if (current.recordType === 'customerpayment' && record.relationship === 'created-from-source' && !parent) continue;
+    if (graphSource || paymentRow || (parent && current.recordType === 'customerpayment')) {
+      const edge = [record.relationship, record.recordType, record.recordId, (graphSource ?? via)?.recordType, (graphSource ?? via)?.recordId, parent?.recordId].join(':');
+      if (paymentEdges.has(edge)) continue;
+      paymentEdges.add(edge);
+    }
+    const applied = paymentRow && record.relationship === 'payment-applied-invoice';
+    const verifiedLabel = record.tranId && link?.text;
+    if (link && applied) link.paymentApplied = true;
+    if (link && via) link.paymentSources = [via];
+    if (link && graphSource) link.journeySources = [graphSource];
+    const navigationOnly = Boolean(graphSource) || paymentRow || record.relationship === 'created-from-source' || Boolean(parent) ||
+      (current.recordType === 'invoice' && record.recordType === 'salesorder');
+    if (link && navigationOnly) link.navigationOnly = true;
+    if (link && parent) link.parentSalesOrders = [parent];
+    const existingIndex = link ? links.findIndex((existing) => transactionLinkIdentityKey(existing) === transactionLinkIdentityKey(link)) : -1;
+    const added = existingIndex < 0 && pushUniqueLink(links, link);
+    if (existingIndex >= 0 && (navigationOnly || verifiedLabel || link?.detail)) {
+      const existing = links[existingIndex];
+      const parentSalesOrders = existing.parentSalesOrders ?? [];
+      links[existingIndex] = {
+        ...existing,
+        ...(navigationOnly ? { navigationOnly: true } : {}),
+        ...(link?.detail ? { detail: link.detail } : {}),
+        ...(verifiedLabel ? { text: verifiedLabel } : {}),
+        ...(applied ? { paymentApplied: true } : {}),
+        ...(graphSource && !existing.journeySources?.some(source => source.recordType === graphSource.recordType && source.recordId === graphSource.recordId)
+          ? { journeySources: [...existing.journeySources ?? [], graphSource] } : {}),
+        ...(via && !existing.paymentSources?.some(source => source.recordType === via.recordType && source.recordId === via.recordId)
+          ? { paymentSources: [...existing.paymentSources ?? [], via] } : {}),
+        ...(parent && !parentSalesOrders.some((order) => order.recordId === parent.recordId)
+          ? { parentSalesOrders: [...parentSalesOrders, parent] } : {}),
+      };
+    }
     const recordType = normalizeTransactionRecordType(record.recordType);
-    const stageId = stageIdForRecordType(recordType, report.flowType, settings);
+    const stageId = stageIdForRecordType(recordType, flowType, settings);
     if (!stageId) continue;
     if (evidence.length < TRANSACTION_JOURNEY_EVIDENCE_LIMIT) evidence.push({
       confidence: added ? 'high' : 'medium',
+      ...(parent ? { parentSalesOrderId: parent.recordId } : {}),
+      ...((graphSource || via) ? { viaRecordType: (graphSource ?? via)?.recordType, viaRecordId: (graphSource ?? via)?.recordId } : {}),
+      relationship: record.relationship,
       rawId: record.recordId,
       rawLabel: searchRecordLabel(record),
       rawUrl: link?.url ?? record.url,
@@ -934,33 +1114,47 @@ export function mergeTransactionJourneySearchResult(
     });
   }
 
+  // Older background readers return siblings without the source ID. Preserve each
+  // navigable fulfillment and require an actual edge before attributing it to an order.
+  const attributedFulfillments = new Set(links.filter((link) =>
+    link.recordType === 'itemfulfillment' && link.parentSalesOrders?.length,
+  ).map((link) => link.recordId));
+  const missingOrderContext = current.recordType === 'invoice' && searchResult.relatedTransactions.some((record) =>
+    record.relationship === 'created-from-source' && record.recordType === 'itemfulfillment' &&
+    !attributedFulfillments.has(record.recordId),
+  );
+  if (missingOrderContext) {
+    warnings.push(t('tjmUnverifiedFulfillmentOrder', 'Some fulfillments have no verified sales order. If RaccoDeck was updated, reload the extension and the invoice, then read related transactions again.'));
+  }
   const dedupedWarnings = [...new Set(warnings)];
   const hasCreatedFromSearchEvidence = searchResult.relatedTransactions.some((record) => {
     if (record.relationship !== 'created-from') return false;
-    return Boolean(stageIdForRecordType(normalizeTransactionRecordType(record.recordType), report.flowType, settings));
+    return Boolean(stageIdForRecordType(normalizeTransactionRecordType(record.recordType), flowType, settings));
   });
   const resolvedWarnings = hasCreatedFromSearchEvidence
     ? dedupedWarnings.filter((warning) => !isCreatedFromInferenceWarning(warning))
     : dedupedWarnings;
   return {
     ...report,
+    flowType,
+    flowDisabled: !isFlowEnabled(flowType, settings),
     capture: {
       ...report.capture,
       evidenceCaptured: evidence.length,
       linksCaptured: links.length,
-      truncated: report.capture.truncated ||
+      truncated: report.capture.truncated || searchResult.warnings.some((warning) => warning.includes('limit.')) ||
         searchResult.relatedTransactions.length > TRANSACTION_JOURNEY_LINK_LIMIT ||
         links.length >= TRANSACTION_JOURNEY_LINK_LIMIT ||
         evidence.length >= TRANSACTION_JOURNEY_EVIDENCE_LIMIT,
     },
     current,
     enrichment: {
-      note: 'Includes explicit read-only N/query SuiteQL enrichment for transactionLine Created From, sibling transactions from the same source, line-link applications, plus N/search fallback when NetSuite exposes those fields there. No writes, transforms, or native Run/Submit controls are used.',
-      status: searchResult.warnings.length ? 'search-partial' : 'search-ok',
+      note: 'Source orders and fulfillments are linked when their transaction relationships are visible to this role. Fulfillments on the same order may cover other invoices.',
+      status: searchResult.warnings.length || missingOrderContext ? 'search-partial' : 'search-ok',
     },
     evidence,
     links,
-    stages: buildStages(current, links, evidence, report.flowType, settings),
+    stages: buildStages(current, links, evidence, flowType, settings),
     warnings: resolvedWarnings,
   };
 }
@@ -1001,7 +1195,9 @@ export async function loadTransactionJourneyReportWithSearch(
   if (!target || isTransactionJourneyUnavailableNotice(root) || !currentDocumentTargetMatches(root, currentUrl)) {
     throw new Error('Transaction Journey requires the unchanged authenticated transaction view target.');
   }
-  const report = baseReport ?? (await loadTransactionJourneyReport(root, currentUrl, settings));
+  const report = baseReport?.enrichment.status === 'not-run'
+    ? baseReport
+    : await loadTransactionJourneyReport(root, currentUrl, settings);
   if (report.current.recordId !== target.recordId || report.current.recordType !== target.recordType) {
     throw new Error('Transaction Journey report identity no longer matches the requested transaction.');
   }
@@ -1066,8 +1262,7 @@ function currentStageIndex(report: TransactionJourneyReport): number {
   return report.stages.findIndex((stage) => stage.status === 'current');
 }
 
-function currentDisplayType(report: TransactionJourneyReport): string {
-  const type = report.current.recordType ?? 'transaction';
+function recordDisplayType(type: string): string {
   const labels: Record<string, string> = {
     // Order to Cash
     cashrefund: 'Cash Refund',
@@ -1076,7 +1271,7 @@ function currentDisplayType(report: TransactionJourneyReport): string {
     customercredit: 'Customer Credit',
     customerpayment: 'Customer Payment',
     customerrefund: 'Customer Refund',
-    estimate: 'Quote / Estimate',
+    estimate: 'Estimate',
     invoice: 'Invoice',
     itemfulfillment: 'Item Fulfillment',
     opportunity: 'Opportunity',
@@ -1171,7 +1366,7 @@ function pipelineSummary(report: TransactionJourneyReport): string {
     (stage, index) => index > currentIndex && stage.status === 'observed',
   ).length;
   const relatedLinks = report.links.length;
-  const current = `${currentDisplayType(report)}${report.current.tranId ? ` ${report.current.tranId}` : ''}`;
+  const current = journeyLabel(report.current.recordType ?? 'transaction', report.current.tranId);
   const flowLabel = report.flowType === 'procure-to-pay' ? 'P2P' : 'O2C';
 
   if (!relatedLinks) return `[${flowLabel}] ${current} - no related transactions loaded yet`;
@@ -1191,182 +1386,60 @@ function enrichmentStatusLabel(report: TransactionJourneyReport): string {
 
 function ensureTransactionJourneyMapStyles(doc: Document): void {
   ensureDocumentStyle(doc, STYLE_ID, `
-    /* ========================================================================== */
-    /* 1. Base / Common Styles (Structural)                                       */
-    /* ========================================================================== */
     #${HOST_ID} {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid #d6dee8;
-      border-radius: 7px;
-      color: #1f2933;
-      font: 13px/1.4 Arial, Helvetica, sans-serif;
-      margin: 8px 0;
-      padding: 12px;
-      position: relative;
-      z-index: 5;
+      box-sizing: border-box;
+      color: #241f1c;
+      font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
     }
-    #${HOST_ID} * { box-sizing: border-box; }
-    #${HOST_ID}.nsp-tjm-collapsed {
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      border: 1px solid #d6dee8;
-      border-radius: 6px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      margin: 6px 0;
-      padding: 4px 10px;
+    #${HOST_ID} *, #${DETAILS_ID} * { box-sizing: border-box; }
+    #${HOST_ID} :focus-visible, #${DETAILS_ID} :focus-visible {
+      outline: 2px solid #087c84; outline-offset: 2px;
     }
-    #${HOST_ID} .nsp-tjm-ribbon {
-      align-items: center;
-      cursor: pointer;
-      display: flex;
-      gap: 10px;
-      justify-content: space-between;
-      min-height: 28px;
-      user-select: none;
+    #${HOST_ID} .nsp-tjm-tab {
+      display: flex; align-items: center; gap: 8px; writing-mode: vertical-rl;
+      min-width: 36px; padding: 14px 8px; border: 1px solid #42635c; border-right: 0;
+      border-radius: 9px 0 0 9px; color: white; background: #294e46;
+      font: 600 13px/1.25 "Segoe UI", system-ui, sans-serif;
+      box-shadow: 0 2px 10px #182e2626; cursor: pointer;
     }
-    #${HOST_ID} .nsp-tjm-ribbon:focus-visible {
-      outline: 2px solid #0066cc;
-      outline-offset: 1px;
+    #${HOST_ID} .nsp-tjm-tab:hover { background: #203e37; }
+    #${HOST_ID}.nsp-tjm-drawer {
+      display: flex; flex-direction: column; width: min(420px, 100vw); height: 100vh; height: 100dvh;
+      max-width: 100vw; background: #fcfbf8; border-left: 1px solid #cfcac2;
+      box-shadow: -8px 0 32px #25201a22; overflow: hidden;
+      animation: nsp-tjm-slide-in 150ms ease-out;
     }
-    #${HOST_ID} .nsp-tjm-ribbon-left {
-      align-items: center;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+    @keyframes nsp-tjm-slide-in { from { transform: translateX(24px); opacity: .6; } }
+    @media (prefers-reduced-motion: reduce) { #${HOST_ID}.nsp-tjm-drawer { animation: none; } }
+    #${HOST_ID} .nsp-tjm-header { padding: 20px 18px 14px; border-bottom: 1px solid #dedad3; background: #fff; }
+    #${HOST_ID} .nsp-tjm-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    #${HOST_ID} .nsp-tjm-title { display: flex; align-items: center; gap: 8px; margin: 0; font: 650 18px/1.3 "Segoe UI", system-ui, sans-serif; }
+    #${HOST_ID} .nsp-tjm-summary { color: #554f49; margin: 5px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+    #${HOST_ID} .nsp-tjm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px; border-bottom: 1px solid #dedad3; }
+    #${HOST_ID} .nsp-tjm-btn, #${DETAILS_ID} .nsp-tjm-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 6px 9px;
+      border: 1px solid #c8c5bc; border-radius: 5px; background: #fff; color: #2c332e;
+      font: 600 12px/1.4 "Segoe UI", system-ui, sans-serif; cursor: pointer;
     }
-    #${HOST_ID} .nsp-tjm-ribbon-title {
-      color: #102a43;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    #${HOST_ID} .nsp-tjm-ribbon-hint {
-      color: #627d98;
-      font-size: 11px;
-      font-style: italic;
-    }
-    #${HOST_ID} .nsp-tjm-badge {
-      border-radius: 999px;
-      display: inline-flex;
-      font-size: 11px;
-      font-weight: 600;
-      line-height: 1.3;
-      padding: 1px 7px;
-    }
-    #${HOST_ID} .nsp-tjm-badge-flow {
-      background: #ebf8ff;
-      border: 1px solid #bae3ff;
-      color: #00508a;
-    }
-    #${HOST_ID} .nsp-tjm-badge-target {
-      background: #f0f4f8;
-      border: 1px solid #d9e2ec;
-      color: #334e68;
-    }
-    #${HOST_ID} .nsp-tjm-header {
-      align-items: center;
-      display: flex;
-      gap: 10px;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-    #${HOST_ID} .nsp-tjm-title {
-      align-items: center;
-      display: flex;
-      font-size: 15px;
-      font-weight: 700;
-      gap: 8px;
-    }
-    #${HOST_ID} .nsp-tjm-summary { color: #52606d; font-size: 12px; margin-top: 2px; }
-    #${HOST_ID} .nsp-tjm-toolbar { display: flex; flex-wrap: wrap; gap: 6px; }
-    #${HOST_ID} .nsp-tjm-btn {
-      align-items: center;
-      background: #fff;
-      border: 1px solid #b6c5d6;
-      border-radius: 4px;
-      color: #102a43;
-      cursor: pointer;
-      display: inline-flex;
-      font: inherit;
-      gap: 5px;
-      padding: 4px 8px;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    #${HOST_ID} .nsp-tjm-btn:hover:not(:disabled) {
-      background: #f0f4f8;
-      border-color: #486581;
-    }
-    #${HOST_ID} .nsp-tjm-btn:disabled { cursor: wait; opacity: 0.65; }
-    @keyframes nsp-tjm-spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    #${HOST_ID} .nsp-tjm-spinner {
-      animation: nsp-tjm-spin 0.8s linear infinite;
-    }
-    #${HOST_ID} .nsp-tjm-btn-danger {
-      background: #fff5f5;
-      border-color: #fca5a5;
-      color: #b91c1c;
-      font-weight: 700;
-    }
-    #${HOST_ID} .nsp-tjm-btn-danger:hover:not(:disabled) {
-      background: #fee2e2;
-      border-color: #ef4444;
-    }
-    #${HOST_ID} .nsp-tjm-stages {
-      display: grid;
-      gap: 8px;
-      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
-      position: relative;
-    }
-    #${HOST_ID} .nsp-tjm-stage {
-      background: #fff;
-      border: 1px solid #d9e2ec;
-      border-radius: 6px;
-      min-height: 56px;
-      padding: 8px;
-      position: relative;
-    }
-    #${HOST_ID} .nsp-tjm-stage::before {
-      border-radius: 999px;
-      content: "";
-      display: block;
-      height: 4px;
-      margin-bottom: 7px;
-      width: 100%;
-    }
-    #${HOST_ID} .nsp-tjm-stage-label { display: block; font-weight: 700; }
-    #${HOST_ID} .nsp-tjm-stage-meta { color: #52606d; display: block; font-size: 11px; margin-top: 4px; }
-    #${HOST_ID} .nsp-tjm-current { background: #edf8ff; border-color: #2486c8; box-shadow: inset 0 0 0 1px #2486c8; }
-    #${HOST_ID} .nsp-tjm-current::before { background: #2486c8; }
-    #${HOST_ID} .nsp-tjm-observed { background: #f1f8f2; border-color: #7ab77e; }
-    #${HOST_ID} .nsp-tjm-observed::before { background: #4f9f58; }
-    #${HOST_ID} .nsp-tjm-missing { background: #fff; border-color: #d9e2ec; color: #3e4c59; }
-    #${HOST_ID} .nsp-tjm-missing::before { background: #d9e2ec; }
-    #${HOST_ID} .nsp-tjm-na { background: #f8fafc; border-style: dashed; color: #64748b; }
-    #${HOST_ID} .nsp-tjm-na::before { background: #cbd5e1; }
-    #${HOST_ID} .nsp-tjm-past { opacity: 0.95; }
-    #${HOST_ID} .nsp-tjm-future { opacity: 0.82; }
-    #${HOST_ID} .nsp-tjm-status {
-      align-items: center;
-      color: #334e68;
-      display: flex;
-      flex-wrap: wrap;
-      font-size: 12px;
-      gap: 6px;
-      margin-top: 9px;
-      min-height: 20px;
-    }
-    #${HOST_ID} .nsp-tjm-chip {
-      background: #eef2f7;
-      border: 1px solid #d6dee8;
-      border-radius: 999px;
-      padding: 2px 7px;
-    }
-    #${HOST_ID} .nsp-tjm-chip-warning {
-      background: #fff7ed;
-      border-color: #fdba74;
-      color: #7c2d12;
-    }
+    #${HOST_ID} .nsp-tjm-btn:hover { background: #eeefea; }
+    #${HOST_ID} .nsp-tjm-btn:disabled { cursor: wait; opacity: .65; }
+    #${HOST_ID} .nsp-tjm-read { color: #fff; background: #294e46; border-color: #294e46; }
+    #${HOST_ID} .nsp-tjm-read:hover { background: #203e37; }
+    #${HOST_ID} .nsp-tjm-body { min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 12px 18px 20px; }
+    #${HOST_ID} .nsp-tjm-stage { position: relative; padding: 10px 0 12px 24px; border-left: 2px solid #d1cfc5; margin-left: 6px; }
+    #${HOST_ID} .nsp-tjm-stage::before { content: ""; position: absolute; top: 16px; left: -6px; width: 10px; height: 10px; border: 2px solid #b4b1a8; border-radius: 50%; background: #fcfbf8; box-sizing: border-box; }
+    #${HOST_ID} .nsp-tjm-stage:last-child { border-left-color: transparent; }
+    #${HOST_ID} .nsp-tjm-current::before { border-color: #006e78; box-shadow: 0 0 0 3px #cee9e8; background: #006e78; }
+    #${HOST_ID} .nsp-tjm-observed::before { border-color: #537d65; background: #537d65; }
+    #${HOST_ID} .nsp-tjm-stage-label { font-weight: 650; }
+    #${HOST_ID} .nsp-tjm-stage-meta { display: block; font-size: 12px; color: #625f56; }
+    #${HOST_ID} .nsp-tjm-stage-links { margin: 5px 0 0; padding: 0; list-style: none; }
+    #${HOST_ID} .nsp-tjm-stage-links li { padding: 3px 0; overflow-wrap: anywhere; }
+    #${HOST_ID} .nsp-tjm-stage-links a { color: #165f67; text-decoration: underline; text-underline-offset: 2px; }
+    #${HOST_ID} .nsp-tjm-more summary { cursor: pointer; color: #165f67; margin-top: 4px; }
+    #${HOST_ID} .nsp-tjm-order-context { display: block; color: #625f56; font-size: 12px; }
+    #${HOST_ID} .nsp-tjm-status { display: grid; gap: 4px; margin: 12px 0; color: #56534c; font-size: 12px; }
+    #${HOST_ID} .nsp-tjm-chip-warning { color: #805113; }
     #${DETAILS_ID} {
       background: #fff;
       border: 1px solid #9fb3c8;
@@ -1404,63 +1477,7 @@ function ensureTransactionJourneyMapStyles(doc: Document): void {
       margin-top: 8px;
     }
 
-    /* ========================================================================== */
-    /* 2. Classic NetSuite Theme Scoped Overrides                                 */
-    /* ========================================================================== */
-    body.uir-classic #${HOST_ID},
-    .uir-page-title ~ #${HOST_ID} {
-      border-color: #cbd5e1;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-
-    /* ========================================================================== */
-    /* 3. Redwood NetSuite Theme Scoped Overrides                                 */
-    /* ========================================================================== */
-    body.ns-redwood #${HOST_ID},
-    [data-theme="redwood"] #${HOST_ID},
-    .oracle-redwood #${HOST_ID} {
-      border-radius: 8px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-    }
-    body.ns-redwood #${HOST_ID}.nsp-tjm-collapsed,
-    [data-theme="redwood"] #${HOST_ID}.nsp-tjm-collapsed,
-    .oracle-redwood #${HOST_ID}.nsp-tjm-collapsed {
-      background: #ffffff;
-      border-color: #d1d5db;
-      border-radius: 8px;
-    }
-    body.ns-redwood #${HOST_ID} .nsp-tjm-stage,
-    [data-theme="redwood"] #${HOST_ID} .nsp-tjm-stage {
-      border-radius: 8px;
-    }
-
-    /* ========================================================================== */
-    /* 4. NetSuite Next / SuiteExperience Theme Scoped Overrides                 */
-    /* ========================================================================== */
-    body.ns-next #${HOST_ID},
-    [data-theme="next"] #${HOST_ID},
-    .suite-experience #${HOST_ID} {
-      border-radius: 6px;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
   `);
-}
-
-function placeHost(doc: Document, host: HTMLElement): void {
-  const title = doc.querySelector<HTMLElement>('#div__title, .uir-page-title, .uir-record-name, h1');
-  if (title?.parentElement) {
-    title.insertAdjacentElement('afterend', host);
-    return;
-  }
-
-  const bodyAnchor = doc.querySelector<HTMLElement>('#div__body, form[name="main_form"], #main_form');
-  if (bodyAnchor?.parentElement) {
-    bodyAnchor.insertAdjacentElement('beforebegin', host);
-    return;
-  }
-
-  (doc.body || doc.documentElement).prepend(host);
 }
 
 function setButtonBusy(button: HTMLButtonElement, busy: boolean): void {
@@ -1623,12 +1640,13 @@ function renderDetailsPanel(
     if (allowDeletion) {
       const selectCell = doc.createElement('td');
       selectCell.className = 'nsp-tjm-detail-cell';
-      if (stage.links.length > 0 && stage.status !== 'current') {
+      const eligibleLinks = stage.links.filter(link => !link.navigationOnly);
+      if (eligibleLinks.length > 0 && stage.status !== 'current') {
         const checkbox = doc.createElement('input');
         checkbox.type = 'checkbox';
         checkbox.setAttribute('aria-label', `Select ${stage.label} transactions for deletion`);
         checkbox.addEventListener('change', () => {
-          for (const link of stage.links) {
+          for (const link of eligibleLinks) {
             const key = transactionLinkIdentityKey(link);
             if (checkbox.checked) selectedLinkKeys.add(key);
             else selectedLinkKeys.delete(key);
@@ -1652,11 +1670,13 @@ function renderDetailsPanel(
     linksCell.className = 'nsp-tjm-detail-cell';
     for (const link of stage.links) {
       const anchor = doc.createElement('a');
-      anchor.href = link.url;
+      anchor.href = report.flowType === 'order-to-cash' ? options.shellNavigationUrl?.(link) ?? link.url : link.url;
       anchor.rel = 'noopener noreferrer';
       anchor.target = '_blank';
       anchor.textContent = link.text;
-      linksCell.append(anchor, doc.createElement('br'));
+      linksCell.append(anchor);
+      if (link.detail) linksCell.append(' — ' + link.detail);
+      linksCell.append(doc.createElement('br'));
     }
     if (!stage.links.length) linksCell.textContent = '-';
     const evidenceCell = doc.createElement('td');
@@ -1702,7 +1722,7 @@ function renderDetailsPanel(
     };
 
     deleteBtn.addEventListener('click', async () => {
-      const targetLinks = report.links.filter((link) => selectedLinkKeys.has(transactionLinkIdentityKey(link)));
+      const targetLinks = report.links.filter((link) => !link.navigationOnly && selectedLinkKeys.has(transactionLinkIdentityKey(link)));
       if (targetLinks.length === 0) return;
 
       const ordered = sortTransactionsForDeletion(targetLinks, report.flowType);
@@ -1754,6 +1774,8 @@ function renderDetailsPanel(
   if (current() && openerCurrent() && doc.activeElement === opener && !hasModal()) close.focus({ preventScroll: true });
 }
 
+const renderedOpeners = new WeakMap<Document, () => boolean>();
+
 export function renderTransactionJourneyMap(
   root: ParentNode = document,
   report: TransactionJourneyReport,
@@ -1781,122 +1803,133 @@ export function renderTransactionJourneyMap(
   let isCollapsed = options.isCollapsed ?? options.defaultCollapsed ?? options.settings?.defaultCollapsed ?? report.settings?.defaultCollapsed ?? false;
   const targetUrl = options.currentUrl ?? location.href;
 
+  let lease: OverlayLease | undefined;
+  let pendingRead = false;
+  const stillCurrent = () => {
+    if (!host.isConnected || doc.getElementById(HOST_ID) !== host) return false;
+    if (options.isSurfaceCurrent?.() !== false && doc.documentElement === renderedDocumentRoot && doc.location?.href === renderedDocumentUrl
+      && currentDocumentTargetMatches(options.sourceDocument ?? root, targetUrl)) return true;
+    cleanupTransactionJourneyMap(doc);
+    return false;
+  };
+  const closeDrawer = () => {
+    const opener = options.takeReturnFocus?.();
+    const returnFocus = host.contains(doc.activeElement) || (!!opener && doc.activeElement === doc.body);
+    isCollapsed = true;
+    options.onToggleCollapse?.(true);
+    renderCollapsed();
+    if (returnFocus) (opener ?? host.querySelector('button'))?.focus({ preventScroll: true });
+  };
+  const onEscape = (event: KeyboardEvent) => {
+    if (event.key === 'Escape' && lease?.consumeEscape(event)) {
+      event.preventDefault();
+      closeDrawer();
+    }
+  };
+  const place = (collapsed: boolean) => {
+    const slot = collapsed ? 'edge-tab' : 'drawer';
+    if (lease?.slot === slot && !lease.released) return;
+    lease?.release();
+    lease = claimOverlay({
+      document: doc, owner: 'transaction-journey-map', slot, layer: OVERLAY_LAYER.panel,
+      lane: OVERLAY_LANE.free, onRequestClose: collapsed ? undefined : closeDrawer,
+    });
+    lease.host.style.inset = collapsed ? '50% 0 auto auto' : '0 0 auto auto';
+    lease.host.style.transform = collapsed ? 'translateY(-50%)' : '';
+    lease.host.append(host);
+  };
+  doc.addEventListener('keydown', onEscape, true);
+  drawerDisposers.set(doc, () => {
+    doc.removeEventListener('keydown', onEscape, true);
+    renderedOpeners.delete(doc);
+    lease?.release();
+  });
+
   const renderCollapsed = () => {
     closeDetailsPanel(doc);
+    place(true);
     host.replaceChildren();
     host.className = 'nsp-tjm-collapsed';
-
-    const ribbon = doc.createElement('div');
-    ribbon.className = 'nsp-tjm-ribbon';
-    ribbon.setAttribute('role', 'button');
-    ribbon.setAttribute('tabindex', '0');
-    ribbon.setAttribute('aria-expanded', 'false');
-    ribbon.setAttribute('title', 'Click to expand & load lifecycle stage map');
-
-    const ribbonLeft = doc.createElement('div');
-    ribbonLeft.className = 'nsp-tjm-ribbon-left';
-    const routeIcon = createSvgIcon(doc, 'route', { size: 16 });
-    const ribbonTitle = doc.createElement('strong');
-    ribbonTitle.className = 'nsp-tjm-ribbon-title';
-    ribbonTitle.textContent = 'Transaction Journey';
-
-    const flowBadge = doc.createElement('span');
-    flowBadge.className = 'nsp-tjm-badge nsp-tjm-badge-flow';
-    flowBadge.textContent = currentReport.flowType === 'procure-to-pay' ? 'Procure-to-Pay' : 'Order-to-Cash';
-
-    const targetBadge = doc.createElement('span');
-    targetBadge.className = 'nsp-tjm-badge nsp-tjm-badge-target';
-    const displayType = currentDisplayType(currentReport);
-    targetBadge.textContent = `${displayType}${currentReport.current.tranId ? ` #${currentReport.current.tranId}` : currentReport.current.recordId ? ` #${currentReport.current.recordId}` : ''}`;
-
-    const hint = doc.createElement('span');
-    hint.className = 'nsp-tjm-ribbon-hint';
-    const isLazy = currentReport.stages.length === 0;
-    hint.textContent = isLazy ? 'Click to expand & load lifecycle stage map' : pipelineSummary(currentReport);
-
-    ribbonLeft.append(routeIcon, ribbonTitle, flowBadge, targetBadge, hint);
-
-    const ribbonRight = doc.createElement('div');
-    ribbonRight.className = 'nsp-tjm-ribbon-right';
-    const expandBtn = doc.createElement('button');
-    expandBtn.type = 'button';
-    expandBtn.className = 'nsp-tjm-btn nsp-tjm-btn-toggle';
-    expandBtn.setAttribute('aria-expanded', 'false');
-    expandBtn.setAttribute('title', 'Expand transaction journey');
-    expandBtn.append(createSvgIcon(doc, 'chevron-right', { size: 14 }), 'Expand');
-
-    ribbonRight.append(expandBtn);
-    ribbon.append(ribbonLeft, ribbonRight);
-    host.append(ribbon);
-
-    let isExpanding = false;
-    const expand = async () => {
-      if (isExpanding) return;
-      if (currentReport.stages.length === 0 && options.loadReport) {
-        isExpanding = true;
-        expandBtn.disabled = true;
-        expandBtn.setAttribute('aria-busy', 'true');
-        expandBtn.replaceChildren();
-        const spinIcon = createSvgIcon(doc, 'spinner', { size: 14 });
-        spinIcon.classList.add('nsp-tjm-spinner');
-        expandBtn.append(spinIcon, 'Loading...');
-        hint.textContent = 'Loading journey stages & related transactions...';
-        try {
-          const loadedReport = await options.loadReport();
-          if (!host.isConnected || !currentDocumentTargetMatches(root, targetUrl)) {
-            cleanupTransactionJourneyMap(root);
-            return;
-          }
-          currentReport = loadedReport;
-          isCollapsed = false;
-          options.onToggleCollapse?.(false);
-          renderExpanded();
-        } catch (error) {
-          hint.textContent = error instanceof Error ? error.message : String(error);
-          expandBtn.disabled = false;
-          expandBtn.setAttribute('aria-busy', 'false');
-          expandBtn.replaceChildren();
-          expandBtn.append(createSvgIcon(doc, 'chevron-right', { size: 14 }), 'Retry');
-        } finally {
-          isExpanding = false;
-        }
-      } else {
-        isCollapsed = false;
-        options.onToggleCollapse?.(false);
-        renderExpanded();
-      }
-    };
-
-    expandBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      void expand();
-    });
-    ribbon.addEventListener('click', () => {
-      void expand();
-    });
-    ribbon.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        void expand();
-      }
-    });
+    host.removeAttribute('aria-busy');
+    const tab = doc.createElement('button');
+    tab.type = 'button';
+    tab.className = 'nsp-tjm-tab';
+    tab.setAttribute('aria-expanded', 'false');
+    tab.setAttribute('aria-label', t('tjmOpenDrawer', 'Open transaction journey'));
+    tab.title = tab.getAttribute('aria-label')!;
+    tab.append(createSvgIcon(doc, 'route', { size: 16 }), t('tjmJourneyTab', 'Journey'));
+    tab.addEventListener('click', openDrawer);
+    host.append(tab);
   };
 
-  const renderExpanded = () => {
-    closeDetailsPanel(doc);
-    host.replaceChildren();
-    host.className = '';
+  function openDrawer(): boolean {
+    if (!stillCurrent()) return false;
+    if (isCollapsed) {
+      isCollapsed = false;
+      options.onToggleCollapse?.(false);
+      renderExpanded();
+    }
+    host.querySelector<HTMLButtonElement>('.nsp-tjm-btn-collapse')?.focus({ preventScroll: true });
+    if (!currentReport.stages.length && !pendingRead) void loadInitial(true);
+    return true;
+  }
+  renderedOpeners.set(doc, openDrawer);
 
-    const header = doc.createElement('div');
-    header.className = 'nsp-tjm-header';
-    const titleWrap = doc.createElement('div');
-    const title = doc.createElement('div');
-    title.className = 'nsp-tjm-title';
-    title.append(createSvgIcon(doc, 'route', { size: 16 }), currentReport.flowType === 'procure-to-pay' ? 'Transaction Journey (Procure-to-Pay)' : 'Transaction Journey (Order-to-Cash)');
-    const summary = doc.createElement('div');
-    summary.className = 'nsp-tjm-summary';
+  const loadInitial = async (openedByUser: boolean) => {
+    const load = openedByUser ? options.loadOnOpen ?? options.loadReport : options.loadReport;
+    if (!load || pendingRead) return;
+    pendingRead = true;
+    renderExpanded(true);
+    try {
+      const next = await load(stillCurrent);
+      if (!stillCurrent()) return;
+      currentReport = next;
+    } catch {
+      if (!stillCurrent()) return;
+      if (!options.sourceDocument) currentReport = buildTransactionJourneyReport(root, targetUrl, { settings: options.settings });
+      else currentReport.enrichment = { status: 'search-failed', note: 'Native transaction verification or relationship reading was unavailable.' };
+      currentReport.warnings.push(t('tjmReadFailed', 'Could not load related records. You can retry the read.'));
+    } finally {
+      pendingRead = false;
+      if (!isCollapsed && stillCurrent()) renderExpanded(true);
+    }
+  };
+
+  // Keep the close control connected during a read so a pending native click keeps its target.
+  const header = doc.createElement('div');
+  header.className = 'nsp-tjm-header';
+  const titleWrap = doc.createElement('div');
+  const title = doc.createElement('h2');
+  title.className = 'nsp-tjm-title';
+  title.append(createSvgIcon(doc, 'route', { size: 20 }), t('featureTransactionJourneyMapName', 'Transaction Journey Map'));
+  const summary = doc.createElement('p');
+  summary.className = 'nsp-tjm-summary';
+  titleWrap.append(title, summary);
+
+  const collapse = doc.createElement('button');
+  collapse.type = 'button';
+  collapse.className = 'nsp-tjm-btn nsp-tjm-btn-collapse';
+  collapse.setAttribute('aria-expanded', 'true');
+  collapse.title = t('tjmCloseDrawer', 'Close transaction journey');
+  collapse.setAttribute('aria-label', t('tjmCloseDrawer', 'Close transaction journey'));
+  collapse.append(createSvgIcon(doc, 'close', { size: 16 }));
+
+  const heading = doc.createElement('div');
+  heading.className = 'nsp-tjm-heading';
+  heading.append(titleWrap, collapse);
+  header.append(heading);
+  collapse.dataset.tjmAction = 'collapse';
+  collapse.addEventListener('click', closeDrawer);
+
+  const renderExpanded = (preserveFocus = false) => {
+    const focused = preserveFocus && host.contains(doc.activeElement) ? doc.activeElement?.getAttribute('data-tjm-action') : null;
+    closeDetailsPanel(doc);
+    place(false);
+    if (header.parentElement !== host) host.replaceChildren(header);
     summary.textContent = pipelineSummary(currentReport);
-    titleWrap.append(title, summary);
+    if (currentReport.current.detail) summary.append(' — ' + currentReport.current.detail);
+    host.className = 'nsp-tjm-drawer';
+    host.setAttribute('aria-busy', String(pendingRead));
 
     const toolbar = doc.createElement('div');
     toolbar.className = 'nsp-tjm-toolbar';
@@ -1907,7 +1940,7 @@ export function renderTransactionJourneyMap(
 
     const readSearch = doc.createElement('button');
     readSearch.type = 'button';
-    readSearch.className = 'nsp-tjm-btn';
+    readSearch.className = 'nsp-tjm-btn nsp-tjm-read';
     readSearch.append(createSvgIcon(doc, 'search', { size: 14 }), 'Read related txns');
 
     const copyJson = doc.createElement('button');
@@ -1925,15 +1958,13 @@ export function renderTransactionJourneyMap(
     details.className = 'nsp-tjm-btn';
     details.append(createSvgIcon(doc, 'list-tree', { size: 14 }), 'Details');
 
-    const collapse = doc.createElement('button');
-    collapse.type = 'button';
-    collapse.className = 'nsp-tjm-btn nsp-tjm-btn-collapse';
-    collapse.setAttribute('aria-expanded', 'true');
-    collapse.setAttribute('title', 'Collapse transaction journey');
-    collapse.append(createSvgIcon(doc, 'chevron-down', { size: 14 }), 'Collapse');
-
-    toolbar.append(refresh, readSearch, copyJson, copyMarkdown, details, collapse);
-    header.append(titleWrap, toolbar);
+    for (const [action, button] of Object.entries({ refresh, readSearch, copyJson, copyMarkdown, details })) {
+      button.dataset.tjmAction = action;
+    }
+    toolbar.append(readSearch, refresh, details, copyMarkdown, copyJson);
+    refresh.disabled = pendingRead;
+    readSearch.disabled = pendingRead;
+    details.disabled = copyJson.disabled = copyMarkdown.disabled = pendingRead && !currentReport.stages.length;
 
     const stages = doc.createElement('div');
     stages.className = 'nsp-tjm-stages';
@@ -1950,6 +1981,67 @@ export function renderTransactionJourneyMap(
       meta.className = 'nsp-tjm-stage-meta';
       meta.textContent = display.statusLabel;
       segment.append(label, meta);
+      if (stage.links.length) {
+        const list = doc.createElement('ul');
+        list.className = 'nsp-tjm-stage-links';
+        const moreLinks = doc.createElement('ul');
+        moreLinks.className = 'nsp-tjm-stage-links';
+        for (const [linkIndex, link] of stage.links.entries()) {
+          const item = doc.createElement('li');
+          const anchor = doc.createElement('a');
+          anchor.href = currentReport.flowType === 'order-to-cash' ? options.shellNavigationUrl?.(link) ?? link.url : link.url;
+          anchor.rel = 'noopener noreferrer';
+          anchor.target = '_blank';
+          anchor.textContent = link.text;
+          item.append(anchor);
+          if (link.detail) {
+            const detail = doc.createElement('span');
+            detail.className = 'nsp-tjm-order-context';
+            detail.textContent = link.detail;
+            item.append(detail);
+          }
+          const sources = [...link.paymentSources ?? [], ...link.journeySources ?? []].filter((source, index, all) =>
+            !link.parentSalesOrders?.some(order => source.recordType === 'salesorder' && order.recordId === source.recordId) &&
+            all.findIndex(other => source.recordType === other.recordType && source.recordId === other.recordId) === index);
+          if (link.paymentApplied || sources.length) {
+            const context = doc.createElement('span');
+            context.className = 'nsp-tjm-order-context';
+            if (link.paymentApplied) context.append(t('tjmPaymentApplied', 'Applied to this payment'));
+            if (sources.length) context.append((link.paymentApplied ? ' · ' : '') + t('tjmPaymentVia', 'Via') + ' ');
+            for (const [index, source] of sources.entries()) {
+              if (index) context.append(', ');
+              const parent = anchor.cloneNode(false) as HTMLAnchorElement;
+              parent.href = currentReport.flowType === 'order-to-cash' ? options.shellNavigationUrl?.(source) ?? source.url : source.url;
+              parent.textContent = source.text;
+              context.append(parent);
+            }
+            item.append(context);
+          }
+          if (link.parentSalesOrders?.length) {
+            const context = doc.createElement('span');
+            context.className = 'nsp-tjm-order-context';
+            context.append(t('tjmViaOrder', 'Via sales order'), ' ');
+            for (const [index, order] of link.parentSalesOrders.entries()) {
+              if (index) context.append(', ');
+              const parent = anchor.cloneNode(false) as HTMLAnchorElement;
+              parent.href = currentReport.flowType === 'order-to-cash' ? options.shellNavigationUrl?.({ ...order, recordType: 'salesorder' }) ?? order.url : order.url;
+              parent.textContent = order.text;
+              context.append(parent);
+            }
+            item.append(context);
+          }
+          (linkIndex < 4 ? list : moreLinks).append(item);
+        }
+        segment.append(list);
+        if (moreLinks.childElementCount) {
+          const more = doc.createElement('details');
+          more.className = 'nsp-tjm-more';
+          const toggle = doc.createElement('summary');
+          toggle.textContent = t('tjmShowMoreLinks', 'More records') + ' (' + moreLinks.childElementCount + ')';
+          more.append(toggle, moreLinks);
+          segment.append(more);
+        }
+      }
       stages.append(segment);
     }
 
@@ -1971,66 +2063,58 @@ export function renderTransactionJourneyMap(
       enrichmentChip.textContent = enrichmentStatusLabel(currentReport);
       status.append(enrichmentChip);
     }
-    for (const warning of currentReport.warnings.slice(0, 2)) {
+    for (const warning of currentReport.warnings) {
       const warningChip = doc.createElement('span');
       warningChip.className = 'nsp-tjm-chip nsp-tjm-chip-warning';
       warningChip.textContent = friendlyWarning(warning);
       status.append(warningChip);
     }
 
-    collapse.addEventListener('click', () => {
-      isCollapsed = true;
-      options.onToggleCollapse?.(true);
-      renderCollapsed();
-    });
+    if (options.standardViewUrl && (currentReport.enrichment.status === 'search-failed'
+      || (currentReport.enrichment.status === 'search-partial' && currentReport.links.length === 0))) {
+      const url = options.standardViewUrl();
+      if (url) {
+        const anchor = doc.createElement('a');
+        anchor.href = url;
+        anchor.target = '_blank';
+        anchor.rel = 'noopener noreferrer';
+        anchor.textContent = currentReport.current.recordType === 'invoice'
+          ? t('quickActionJourneyStandardInvoice', 'Open invoice in standard view')
+          : t('quickActionJourneyStandardTransaction', 'Open transaction in standard view');
+        anchor.addEventListener('click', event => { if (!stillCurrent() || options.standardViewUrl?.() !== url) event.preventDefault(); });
+        status.append(anchor);
+      }
+    }
 
-    const setReadBusy = (button: HTMLButtonElement, busy: boolean) => {
-      refresh.disabled = busy;
-      readSearch.disabled = busy;
-      button.setAttribute('aria-busy', String(busy));
+    const read = async (button: HTMLButtonElement, message: string, load: () => Promise<TransactionJourneyReport>) => {
+      if (pendingRead || !stillCurrent()) return;
+      pendingRead = true;
+      refresh.disabled = readSearch.disabled = true;
+      host.setAttribute('aria-busy', 'true');
+      button.setAttribute('aria-busy', 'true');
+      status.textContent = message;
+      try {
+        const next = await load();
+        if (!stillCurrent()) return;
+        currentReport = next;
+      } catch {
+        if (!stillCurrent()) return;
+        currentReport = { ...currentReport,
+          ...(options.sourceDocument ? { enrichment: { status: 'search-failed' as const, note: 'Native transaction verification or relationship reading was unavailable.' } } : {}),
+          warnings: [...new Set([...currentReport.warnings,
+          t('tjmReadFailed', 'Could not load related records. You can retry the read.')])] };
+      } finally {
+        pendingRead = false;
+        if (!isCollapsed && stillCurrent()) renderExpanded(true);
+      }
     };
-
-    refresh.addEventListener('click', async () => {
-      if (host.getAttribute('aria-busy') === 'true') return;
-      setReadBusy(refresh, true);
-      host.setAttribute('aria-busy', 'true');
-      status.textContent = 'Refreshing visible evidence...';
-      try {
-        const next = await (options.loadReport ?? (() => loadTransactionJourneyReport(root, targetUrl, options.settings)))();
-        if (!host.isConnected || !currentDocumentTargetMatches(root, targetUrl)) {
-          cleanupTransactionJourneyMap(root);
-          return;
-        }
-        currentReport = next;
-        renderExpanded();
-      } catch (error) {
-        status.textContent = error instanceof Error ? error.message : String(error);
-      } finally {
-        setReadBusy(refresh, false);
-        host.setAttribute('aria-busy', 'false');
-      }
-    });
-
-    readSearch.addEventListener('click', async () => {
-      if (host.getAttribute('aria-busy') === 'true') return;
-      setReadBusy(readSearch, true);
-      host.setAttribute('aria-busy', 'true');
-      status.textContent = 'Searching related transactions read-only...';
-      try {
-        const next = await loadTransactionJourneyReportWithSearch(root, targetUrl, currentReport, options.settings);
-        if (!host.isConnected || !currentDocumentTargetMatches(root, targetUrl)) {
-          cleanupTransactionJourneyMap(root);
-          return;
-        }
-        currentReport = next;
-        renderExpanded();
-      } catch (error) {
-        status.textContent = error instanceof Error ? error.message : String(error);
-      } finally {
-        setReadBusy(readSearch, false);
-        host.setAttribute('aria-busy', 'false');
-      }
-    });
+    refresh.addEventListener('click', () => void read(refresh, 'Refreshing visible evidence...',
+      options.loadReport ?? (() => loadTransactionJourneyReport(root, targetUrl, options.settings))));
+    readSearch.addEventListener('click', () => void read(readSearch, 'Searching related transactions read-only...',
+      async () => {
+        if (options.confirmSurface && (!await options.confirmSurface() || !stillCurrent())) throw new Error('Transaction frame changed.');
+        return options.loadRelationships ? options.loadRelationships() : loadTransactionJourneyReportWithSearch(root, targetUrl, currentReport, options.settings);
+      }));
 
     copyJson.addEventListener('click', () => {
       void copyTransactionJourneyReport(JSON.stringify(currentReport, null, 2), status, copyJson, 'JSON');
@@ -2039,22 +2123,35 @@ export function renderTransactionJourneyMap(
       void copyTransactionJourneyReport(serializeTransactionJourneyMarkdown(currentReport), status, copyMarkdown, 'Markdown');
     });
     details.addEventListener('click', () => {
-      if (!host.isConnected || !host.contains(details) || !status.isConnected
+      if (!stillCurrent() || !host.contains(details) || !status.isConnected
         || doc.documentElement !== renderedDocumentRoot || doc.defaultView !== renderedView
         || (renderedView && renderedView.document !== doc) || doc.location?.href !== renderedDocumentUrl) return;
       renderDetailsPanel(doc, currentReport, options, details, status);
     });
 
-    host.append(header, stages, status);
+    const body = doc.createElement('div');
+    body.className = 'nsp-tjm-body';
+    if (pendingRead) status.textContent = t('tjmLoading', 'Loading transaction links…');
+    body.append(status);
+    if (['customerpayment', 'invoice'].includes(currentReport.current.recordType ?? '') && currentReport.links.some(link => link.parentSalesOrders?.length)) {
+      const note = doc.createElement('p');
+      note.className = 'nsp-tjm-summary';
+      note.textContent = t('tjmOrderScope', 'Shipments are shown by sales order. Individual invoice lines may cover only part of an order.');
+      body.append(note);
+    }
+    body.append(stages);
+    while (header.nextSibling) header.nextSibling.remove();
+    host.append(toolbar, body);
+    if (focused) host.querySelector<HTMLButtonElement>(`[data-tjm-action="${focused}"]`)?.focus({ preventScroll: true });
   };
 
   if (isCollapsed) {
     renderCollapsed();
   } else {
     renderExpanded();
+    if (!currentReport.stages.length) void loadInitial(false);
   }
 
-  placeHost(doc, host);
   return host;
 }
 
@@ -2068,7 +2165,7 @@ export function serializeTransactionJourneyMarkdown(report: TransactionJourneyRe
     '# Transaction Journey',
     '',
     `- Flow: ${flowName}`,
-    `- Current: ${escapeJourneyMarkdownText(report.current.recordType ?? 'transaction')}${report.current.tranId ? ` ${escapeJourneyMarkdownText(report.current.tranId)}` : ''}`,
+    `- Current: ${escapeJourneyMarkdownText(journeyLabel(report.current.recordType ?? 'transaction', report.current.tranId))}`,
     `- URL: ${report.current.url}`,
     `- Generated: ${report.generatedAt}`,
     '',
@@ -2081,6 +2178,32 @@ export function serializeTransactionJourneyMarkdown(report: TransactionJourneyRe
     lines.push(`| ${escapeJourneyMarkdownText(stage.label)} | ${stage.status} | ${stage.count} | ${link} |`);
   }
 
+  if (report.current.recordType === 'customerpayment') {
+    const markdownLink = (link: { text: string; url: string }) => `[${escapeJourneyMarkdownText(link.text)}](${link.url})`;
+    const rows = report.links.filter(link => link.paymentApplied || link.paymentSources?.length || link.parentSalesOrders?.length);
+    if (rows.length) lines.push('', '## Payment relationships', '');
+    for (const row of rows) {
+      const description = row.paymentApplied ? 'Applied to this payment' : row.parentSalesOrders?.length ? 'Via sales order' : 'Via';
+      const parents = row.parentSalesOrders ?? row.paymentSources ?? [];
+      lines.push(`- ${markdownLink(row)} — ${description}${parents.length ? ' ' + parents.map(markdownLink).join(', ') : ''}`);
+    }
+  }
+  const graphLinks = report.links.filter(link => link.journeySources?.length);
+  if (graphLinks.length) {
+    lines.push('', '## Transaction relationships', '');
+    for (const link of graphLinks) {
+      for (const source of link.journeySources ?? []) {
+        lines.push(`- [${escapeJourneyMarkdownText(link.text)}](${link.url}) — Via [${escapeJourneyMarkdownText(source.text)}](${source.url})`);
+      }
+    }
+  }
+  const details = [currentSelfLink(report.current, ''), ...report.links].filter(link => link.detail);
+  if (details.length) {
+    lines.push('', '## Transaction details', '');
+    for (const link of details) if (link.detail) {
+      lines.push(`- [${escapeJourneyMarkdownText(link.text)}](${link.url}) — ${escapeJourneyMarkdownText(link.detail)}`);
+    }
+  }
   lines.push('', `Limit: ${escapeJourneyMarkdownText(report.enrichment.note)}`);
   if (report.warnings.length) {
     lines.push('', 'Warnings:', ...report.warnings.map((warning) => `- ${escapeJourneyMarkdownText(warning)}`));
@@ -2090,75 +2213,220 @@ export function serializeTransactionJourneyMarkdown(report: TransactionJourneyRe
 
 export function cleanupTransactionJourneyMap(root: ParentNode = document): void {
   const doc = getDocument(root);
-  mountGenerations.set(doc, (mountGenerations.get(doc) ?? 0) + 1);
   removeTransactionJourneyMap(doc);
 }
 
 function removeTransactionJourneyMap(doc: Document): void {
+  closeDetailsPanel(doc);
+  drawerDisposers.get(doc)?.();
+  drawerDisposers.delete(doc);
   doc.getElementById(HOST_ID)?.remove();
   doc.getElementById(STYLE_ID)?.remove();
-  closeDetailsPanel(doc);
 }
 
-async function mountTransactionJourneyMap(context: FeatureContext): Promise<void> {
-  const doc = document;
-  const generation = (mountGenerations.get(doc) ?? 0) + 1;
-  mountGenerations.set(doc, generation);
-  if (!isTransactionJourneyPage(context.url) || isTransactionJourneyUnavailableNotice(doc) || !currentDocumentTargetMatches(doc, context.url)) {
-    cleanupTransactionJourneyMap(document);
-    return;
-  }
+const mountDisposers = new WeakMap<Document, () => void>();
+const authorizedOpeners = new WeakMap<Document, () => Promise<boolean>>();
+const shellTransactions = new WeakMap<Document, () => boolean>();
+const shellDisplayEvent = 'nsp:journey-shell-display';
 
-  const settings = (context.settings ?? {}) as TransactionJourneySettings;
-  const startCollapsed = settings.defaultCollapsed ?? true;
-
-  if (startCollapsed) {
-    const placeholder = buildLightweightTransactionJourneyReport(doc, context.url, { settings });
-    renderTransactionJourneyMap(doc, placeholder, {
-      currentUrl: context.url,
-      defaultCollapsed: true,
-      loadReport: () => loadTransactionJourneyReport(doc, context.url, settings),
-      settings,
-    });
-    return;
-  }
-
-  const initial = buildTransactionJourneyReport(doc, context.url, { settings });
-  renderTransactionJourneyMap(doc, initial, {
-    currentUrl: context.url,
-    defaultCollapsed: false,
-    loadReport: () => loadTransactionJourneyReport(doc, context.url, settings),
-    settings,
+async function authorizeReadableShellTransaction(
+  form: NonNullable<ReturnType<typeof captureReadableJourneyTransaction>>, assertCurrent: () => void,
+) {
+  assertCurrent();
+  if (isTransactionJourneyUnavailableNotice(form.doc)) throw new Error('The transaction frame changed.');
+  const { resolveFeatureLaunch } = await import('../../core/feature-launch-service');
+  const resolution = await resolveFeatureLaunch({
+    featureId: 'transaction-journey-map', url: form.url, frame: { isTopFrame: false }, root: form.doc, assertAuthorized: assertCurrent,
   });
-  try {
-    const report = await loadTransactionJourneyReport(doc, context.url, settings);
-    if (
-      mountGenerations.get(doc) !== generation ||
-      !currentDocumentTargetMatches(doc, context.url) ||
-      !doc.getElementById(HOST_ID)
-    ) return;
-    renderTransactionJourneyMap(doc, report, {
-      currentUrl: context.url,
-      defaultCollapsed: false,
-      loadReport: () => loadTransactionJourneyReport(doc, context.url, settings),
-      settings,
+  const compatibility = evaluateNetSuiteUiCompatibility(resolution.feature, resolveNetSuiteUiAdapter(form.doc));
+  if (!compatibility.allowed) throw new Error(compatibility.reason);
+  const settings: TransactionJourneySettings = { ...resolution.context.settings, allowTreeDeletion: false };
+  if (!isFlowEnabled(detectTransactionFlowType(form.recordType), settings)) throw new Error('This Journey flow is disabled.');
+  assertCurrent();
+  return settings;
+}
+
+async function openReadableShellTransaction(
+  view: Window, context: FeatureContext, form: NonNullable<ReturnType<typeof captureReadableJourneyTransaction>>,
+): Promise<void> {
+  const shell = view.document;
+  const current = () => !context.scope?.signal.aborted && form.current();
+  const assertCurrent = () => {
+    if (!current() || isTransactionJourneyUnavailableNotice(form.doc)) throw new Error('The transaction frame changed.');
+  };
+  const authorize = () => authorizeReadableShellTransaction(form, assertCurrent);
+  const settings = await authorize();
+  const existing = authorizedOpeners.get(shell);
+  if (existing && await existing()) return;
+  assertCurrent();
+  mountDisposers.get(shell)?.();
+  const empty = shell.implementation.createHTMLDocument('');
+  const report = buildLightweightTransactionJourneyReport(empty, form.url, { settings });
+  const read = async () => {
+    const currentSettings = await authorize();
+    const { runTransactionJourneySearch } = await import('../../core/page-bridge/page-bridge');
+    assertCurrent();
+    const result = await runTransactionJourneySearch({
+      recordId: form.recordId, recordType: form.recordType, url: report.current.url, documentTimeOrigin: form.documentTimeOrigin,
     });
-  } catch {
-    if (mountGenerations.get(doc) !== generation || !currentDocumentTargetMatches(doc, context.url)) {
-      removeTransactionJourneyMap(doc);
+    assertCurrent();
+    if (!result.ok) throw new Error(result.error);
+    if (!result.data.current || result.data.current.recordId !== form.recordId || result.data.current.recordType !== form.recordType) {
+      throw new Error('The native form returned a different transaction.');
+    }
+    return mergeTransactionJourneySearchResult(buildTransactionJourneyReport(form.doc, form.url, { settings: currentSettings }), result.data);
+  };
+  const host = renderTransactionJourneyMap(shell, report, {
+    sourceDocument: form.doc, currentUrl: form.url, settings, isCollapsed: true, isSurfaceCurrent: current,
+    onToggleCollapse: collapsed => setJourneyRailExpanded(shell, !collapsed), takeReturnFocus: () => takeJourneyRailFocus(shell),
+    loadReport: read, loadOnOpen: read, loadRelationships: read,
+    standardViewUrl: () => current() ? getJourneyStandardViewUrl(view) : undefined,
+    shellNavigationUrl: link => {
+      if (!current()) return link.url;
+      const native = parseTransactionTarget(link.url);
+      if (!native || native.url.origin !== view.location.origin || native.recordType !== link.recordType ||
+        native.recordId !== link.recordId) return link.url;
+      const slug = journeyNextSlugs.find(value => value.replace(/-/g, '') === native.recordType);
+      if (!slug) return link.url;
+      const href = new URL('/next/' + slug + '/' + native.recordId, native.url.origin).href;
+      const next = getJourneyNextTarget(href);
+      return next?.recordType === native.recordType && next.recordId === native.recordId ? href : link.url;
+    },
+  });
+  host.dataset.nspJourneyShellOwner = 'true';
+  // This signal changes presentation only. Each child still checks its own lease before reading.
+  const notifyChild = () => { try { form.doc.dispatchEvent(new Event(shellDisplayEvent)); } catch { /* The old document may have retired. */ } };
+  shellTransactions.set(shell, current);
+  notifyChild();
+  const open = async () => current() && renderedOpeners.get(shell)?.() === true;
+  authorizedOpeners.set(shell, open);
+  const unwatch = watchReadableJourneyHost(view, () => { if (!current()) dispose(); }, view);
+  function dispose() {
+    if (mountDisposers.get(shell) !== dispose) return;
+    mountDisposers.delete(shell);
+    authorizedOpeners.delete(shell);
+    shellTransactions.delete(shell);
+    setJourneyRailExpanded(shell, false);
+    unwatch();
+    cleanupTransactionJourneyMap(shell);
+    notifyChild();
+  }
+  mountDisposers.set(shell, dispose);
+  context.scope?.add(dispose);
+  if (!await open()) { dispose(); throw new Error('The transaction frame changed.'); }
+}
+
+function mountTransactionJourneyMap(context: FeatureContext): void {
+  const doc = document;
+  const shell = doc.defaultView;
+  const shellTarget = shell && getJourneyNextTarget(shell.location.href);
+  if (shell && shell === shell.top && context.frame?.isTopFrame !== false && shellTarget) {
+    if (shell.location.href === context.url && isFlowEnabled(detectTransactionFlowType(shellTarget.recordType), context.settings ?? {})) {
+      mountJourneyRail(shell, context, authorizeReadableShellTransaction);
+    } else { disposeJourneyRail(doc); }
+    if (!shellTransactions.get(doc)?.()) mountDisposers.get(doc)?.();
+    return;
+  }
+  disposeJourneyRail(doc);
+  mountDisposers.get(doc)?.();
+  if (!isTransactionJourneyPage(context.url)) return;
+  const embedded = context.frame?.isTopFrame === false || doc.defaultView?.top !== doc.defaultView;
+  if (embedded && (doc.defaultView?.parent !== doc.defaultView?.top || new URL(context.url).searchParams.get('classicIframe') !== 'T')) return;
+  if (!currentDocumentTargetMatches(doc, context.url) || isTransactionJourneyUnavailableNotice(doc)) return;
+  const settings = { ...context.settings, ...(embedded ? { allowTreeDeletion: false } : {}) } as TransactionJourneySettings;
+  let lease: JourneyChildLease | undefined;
+  let admitted = !embedded;
+  const view = doc.defaultView!;
+  function presentedByShell() {
+    try {
+      const top = view.top, frame = view.frameElement;
+      return !!frame && !!top && frame.ownerDocument === top.document
+        && top.document.querySelector('#' + HOST_ID + '[data-nsp-journey-shell-owner]') !== null;
+    } catch { return false; }
+  }
+  const isSurfaceCurrent = () => !context.scope?.signal.aborted && (!embedded
+    || (lease?.verifiesDocument() === true && (matchesReadableJourneyHost(view) ?? admitted) && !presentedByShell()));
+  const confirmSurface = async () => isSurfaceCurrent() && (!embedded || matchesReadableJourneyHost(view) === true
+    || await lease?.check() === true) && isSurfaceCurrent();
+  const loadVisible = async () => {
+    if (embedded && !await confirmSurface()) throw new Error('Transaction frame changed.');
+    return loadTransactionJourneyReport(doc, context.url, settings);
+  };
+  const loadOnOpen = async (isCurrent: () => boolean) => {
+    const visible = await loadVisible();
+    if (!isCurrent() || (embedded && !await confirmSurface()) || !isCurrent()) return visible;
+    return loadTransactionJourneyReportWithSearch(doc, context.url, visible, settings);
+  };
+  let mounted: HTMLElement | undefined;
+  const reconcile = () => {
+    if (!isSurfaceCurrent()) {
+      if (mounted) cleanupTransactionJourneyMap(doc);
+      mounted = undefined;
+      return;
+    }
+    if (mounted?.isConnected) return;
+    const placeholder = buildLightweightTransactionJourneyReport(doc, context.url, { settings });
+    mounted = renderTransactionJourneyMap(doc, placeholder, {
+      currentUrl: context.url, defaultCollapsed: settings.defaultCollapsed ?? true,
+      loadReport: loadVisible, loadOnOpen, settings, isSurfaceCurrent, confirmSurface: embedded ? confirmSurface : undefined,
+    });
+  };
+  const open = async () => {
+    if (!currentDocumentTargetMatches(doc, context.url) || isTransactionJourneyUnavailableNotice(doc) || !await confirmSurface()) return false;
+    reconcile();
+    return renderedOpeners.get(doc)?.() === true;
+  };
+  authorizedOpeners.set(doc, open);
+  let unwatch: (() => void) | undefined;
+  let unlisten: (() => void) | undefined;
+  if (embedded) {
+    lease = observeJourneyChild(view, allowed => { admitted = allowed; reconcile(); });
+    if (isJourneyNextRecordType(parseTransactionTarget(context.url)?.recordType ?? '')) {
+      doc.addEventListener(shellDisplayEvent, reconcile);
+      unwatch = watchReadableJourneyHost(view, reconcile);
+      unlisten = listenForJourneyOpen(view, isSurfaceCurrent, async expiresAt => {
+        const { launchFeature } = await import('../../core/content-orchestrator');
+        if (!isSurfaceCurrent() || !currentDocumentTargetMatches(doc, context.url)) return false;
+        const result = await launchFeature('transaction-journey-map', context.url, { isTopFrame: false }, { expiresAt });
+        return result.ok || (result.error === 'A matching transaction frame is unavailable.' ? false : 'blocked');
+      });
     }
   }
+  const dispose = () => {
+    if (mountDisposers.get(doc) !== dispose) return;
+    mountDisposers.delete(doc);
+    authorizedOpeners.delete(doc);
+    unlisten?.();
+    doc.removeEventListener(shellDisplayEvent, reconcile);
+    unwatch?.();
+    lease?.dispose();
+    cleanupTransactionJourneyMap(doc);
+  };
+  mountDisposers.set(doc, dispose);
+  context.scope?.add(dispose);
+  reconcile();
 }
 
 const entry: FeatureEntry = {
-  onDisable() {
-    cleanupTransactionJourneyMap(document);
-  },
-  onEnable(context) {
-    void mountTransactionJourneyMap(context);
-  },
-  onPageLoad(context) {
-    void mountTransactionJourneyMap(context);
+  onDisable() { disposeJourneyRail(document); mountDisposers.get(document)?.(); },
+  onEnable: mountTransactionJourneyMap,
+  onPageLoad: mountTransactionJourneyMap,
+  async onAction(context) {
+    const doc = document;
+    const view = doc.defaultView!;
+    const settings = context.settings as TransactionJourneySettings | undefined;
+    const shellTarget = getJourneyNextTarget(view.location.href);
+    if (context.frame?.isTopFrame !== false && view === view.top && shellTarget) {
+      if (!isFlowEnabled(detectTransactionFlowType(shellTarget.recordType), settings ?? {})) throw new Error('This Journey flow is disabled.');
+      if (!getJourneyStandardViewUrl(view)) throw new Error('A matching transaction frame is unavailable.');
+      const form = captureReadableJourneyTransaction(view);
+      if (form) return openReadableShellTransaction(view, context, form);
+      await openJourneyFromShell(view, () => !context.scope?.signal.aborted && view.location.href === context.url);
+      return;
+    }
+    const target = parseTransactionTarget(context.url);
+    if (target && !isFlowEnabled(detectTransactionFlowType(target.recordType), settings ?? {})) throw new Error('This Journey flow is disabled.');
+    if (!await authorizedOpeners.get(doc)?.()) throw new Error('A matching transaction frame is unavailable.');
   },
 };
 

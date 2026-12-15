@@ -15,6 +15,7 @@ import {
   inferTransactionRecordFromUrl,
   isTransactionJourneyPage,
   isTransactionJourneyUnavailableNotice,
+  loadTransactionJourneyReportWithSearch,
   mergeTransactionJourneySearchResult,
   ORDER_TO_CASH_STAGES,
   PROCURE_TO_PAY_STAGES,
@@ -120,9 +121,8 @@ describe('Journey Details dismissal', () => {
     const f = setup(); const panel = f.open();
     renderTransactionJourneyMap(f.doc, f.report, { currentUrl: SALES_ORDER_URL });
     expect(panel.isConnected).toBe(false);
-    expect(f.doc.querySelector('[data-nsp-overlay-owner="transaction-journey-map"]')).toBeNull();
+    expect(f.doc.querySelector('[data-nsp-overlay-slot="details"]')).toBeNull();
     const newOpener = Array.from(f.doc.querySelectorAll<HTMLButtonElement>('button')).find(node => node.textContent === 'Details')!;
-    expect(f.escape(newOpener).defaultPrevented).toBe(false);
     newOpener.click();
     const currentPanel = f.doc.getElementById('nsp-transaction-journey-map-details');
     f.opener.click();
@@ -148,10 +148,10 @@ describe('Journey Details dismissal', () => {
     f.button('Close', oldPanel).click(); expect(newPanel.isConnected).toBe(true);
     f.button('Close', newPanel).click(); expect(Array.from(f.status.childNodes)).toEqual(f.priorNodes);
     const collapsedPanel = f.open();
-    f.button('Collapse').click(); expect(collapsedPanel.isConnected).toBe(false);
+    f.host.querySelector<HTMLButtonElement>('[data-tjm-action="collapse"]')!.click(); expect(collapsedPanel.isConnected).toBe(false);
     expect(f.escape(f.host).defaultPrevented).toBe(false);
     renderTransactionJourneyMap(f.doc, f.report, { currentUrl: SALES_ORDER_URL });
-    expect(f.doc.querySelector('[data-nsp-overlay-owner="transaction-journey-map"]')).toBeNull();
+    expect(f.doc.querySelector('[data-nsp-overlay-slot="details"]')).toBeNull();
   });
 
   it('does not announce opening after the overlay runtime was disposed', () => {
@@ -307,6 +307,13 @@ describe('transaction-journey-map', () => {
     expect(isTransactionJourneyUnavailableNotice(document)).toBe(false);
   });
 
+  it('keeps permission warnings in the drawer separate from native access notices', () => {
+    document.body.innerHTML = '<section data-nsp-overlay-portal><p>Permission violation</p></section>';
+    expect(isTransactionJourneyUnavailableNotice(document)).toBe(false);
+    document.body.insertAdjacentHTML('beforeend', '<p>You do not have <strong>permission</strong> to open this record.</p>');
+    expect(isTransactionJourneyUnavailableNotice(document)).toBe(true);
+  });
+
   it('treats generic NetSuite Notice documents as unavailable transaction surfaces', () => {
     document.title = 'Notice';
     document.body.innerHTML = 'Notice Go Back';
@@ -406,7 +413,7 @@ describe('transaction-journey-map', () => {
 
     expect(markdown).toContain('# Transaction Journey');
     expect(markdown).toContain('| Sales Order / Cash Sale | current | 1 |');
-    expect(markdown).toContain('[Invoice #INV44](https://td3050000.app.netsuite.com/app/accounting/transactions/custinvc.nl?id=44)');
+    expect(markdown).toContain('[Invoice INV44](https://td3050000.app.netsuite.com/app/accounting/transactions/custinvc.nl?id=44)');
     expect(markdown).toContain('does not run SuiteQL');
   });
 
@@ -428,7 +435,7 @@ describe('transaction-journey-map', () => {
     expect(details).not.toBeNull();
     expect(overlayHost?.contains(details)).toBe(true);
     expect(overlayHost?.dataset.nspOverlayLayer).toBe('overlay');
-    expect(document.querySelectorAll('[data-nsp-overlay-owner="transaction-journey-map"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-nsp-overlay-owner="transaction-journey-map"]')).toHaveLength(2);
     expect(details?.querySelector('a')?.getAttribute('rel')).toBe('noopener noreferrer');
 
     cleanupTransactionJourneyMap(document);
@@ -458,6 +465,115 @@ describe('transaction-journey-map', () => {
     expect(report.evidence.some((item) => item.source === 'dom-field' && item.recordType === 'salesorder')).toBe(true);
   });
 
+  it('shows only verified payment paths, including multiple applied invoices, and isolates them from deletion', () => {
+    const url = SALES_ORDER_URL.replace('salesord.nl?id=6606', 'custpymt.nl?id=800');
+    const path = (file: string, id: string) => new URL(file + '.nl?id=' + id, url).href;
+    document.body.innerHTML = `<a href="${path('custinvc', '801')}">01/02/2030</a>
+      <a href="${path('rtnauth', '880')}">Return Authorization RA880</a>`;
+    const base = buildTransactionJourneyReport(document, url, { settings: { allowTreeDeletion: true } });
+    const order = { recordType: 'salesorder', recordId: '803', tranId: 'SO803', url: path('salesord', '803'),
+      relationship: 'payment-chain-source' as const, viaRecordType: 'invoice' as const, viaRecordId: '801' };
+    const readResult: Parameters<typeof mergeTransactionJourneySearchResult>[1] = { warnings: [], relatedTransactions: [
+      { ...order, viaRecordId: '802' }, order, order,
+      { ...order, recordId: '899', url: path('salesord', '899'), viaRecordId: '888' },
+      { recordType: 'itemfulfillment', recordId: '804', url: path('itemship', '804'), tranId: 'IF804',
+        relationship: 'created-from-source', parentSalesOrderId: '803' },
+      ...['801', '802'].map(id => ({ recordType: 'invoice', recordId: id, tranId: 'INV' + id,
+        url: path('custinvc', id), relationship: 'payment-applied-invoice' as const })),
+    ] };
+    const report = mergeTransactionJourneySearchResult(base, readResult);
+    const filtered = mergeTransactionJourneySearchResult(
+      buildTransactionJourneyReport(document, url, { settings: { o2cIncludeInvoices: false, o2cIncludeSalesOrders: false } }),
+      readResult,
+    );
+    expect(filtered.stages.some(stage => stage.id === 'invoice' || stage.id === 'salesorder')).toBe(false);
+    expect(filtered.links.find(item => item.recordId === '801')?.navigationOnly).toBe(true);
+    expect(filtered.links.find(item => item.recordId === '804')?.parentSalesOrders?.[0].text).toBe('Sales Order SO803');
+    const link = (id: string) => report.links.find(item => item.recordId === id);
+    expect(link('801')).toMatchObject({ text: 'Invoice INV801', paymentApplied: true, navigationOnly: true });
+    expect(link('803')?.paymentSources?.map(parent => parent.text).sort()).toEqual(['Invoice INV801', 'Invoice INV802']);
+    expect(link('804')?.parentSalesOrders?.map(parent => parent.text)).toEqual(['Sales Order SO803']);
+    expect(link('899')).toBeUndefined();
+    expect(link('880')?.text).toContain('RA880');
+    expect(report.evidence.filter(item => item.relationship === 'payment-chain-source')).toHaveLength(2);
+    const markdown = serializeTransactionJourneyMarkdown(report);
+    expect(markdown).toContain('[Invoice INV802](' + path('custinvc', '802') + ')');
+    expect(markdown).toContain('Via sales order [Sales Order SO803]');
+    const host = renderTransactionJourneyMap(document, report, { currentUrl: url });
+    const orderRow = host.querySelector('[data-stage-id="salesorder"] li')!;
+    expect(Array.from(orderRow.querySelectorAll('a'), node => node.textContent)).toEqual(['Sales Order SO803', 'Invoice INV802', 'Invoice INV801']);
+    host.querySelector<HTMLButtonElement>('[data-tjm-action="details"]')!.click();
+    const panel = document.getElementById('nsp-transaction-journey-map-details')!;
+    for (const id of ['801', '802', '803', '804']) {
+      const row = panel.querySelector(`a[href$="id=${id}"]`)?.closest('tr');
+      expect(row).toBeTruthy();
+      expect(row?.querySelector('input[type="checkbox"]')).toBeNull();
+    }
+  });
+
+  it('does not present a campaign title containing a year as an opportunity number', () => {
+    const opportunity = new URL('opprtnty.nl?id=801', SALES_ORDER_URL).href;
+    document.body.innerHTML = `<a href="${opportunity}">Spring-Campaign-2026</a>`;
+    const report = buildTransactionJourneyReport(document, SALES_ORDER_URL);
+    expect(report.links.find(link => link.recordId === '801')?.text).toBe('Opportunity');
+    const read = mergeTransactionJourneySearchResult(report, { relatedTransactions: [
+      { recordId: '801', recordType: 'opportunity', tranId: 'Custom-Region-2026', title: 'Spring-Campaign-2026',
+        relationship: 'created-from', url: opportunity },
+    ], warnings: [] });
+    expect(read.links.find(link => link.recordId === '801')).toMatchObject({
+      text: 'Opportunity Custom-Region-2026', detail: 'Spring-Campaign-2026',
+    });
+  });
+
+  it('shows verified document numbers and titles across a rooted graph even when rows arrive out of order', () => {
+    const url = SALES_ORDER_URL.replace('salesord.nl?id=6606', 'opprtnty.nl?id=701');
+    const path = (file: string, id: string) => new URL(file + '.nl?id=' + id, url).href;
+    document.body.innerHTML = `<a href="${path('salesord', '703')}">01/02/2030</a>
+      <a href="${path('custinvc', '705')}">705</a>`;
+    const base = buildTransactionJourneyReport(document, url, { settings: { allowTreeDeletion: true } });
+    expect(base.links[0].text).toBe('Sales Order');
+    const report = mergeTransactionJourneySearchResult(base, {
+      current: { recordType: 'opportunity', recordId: '701', tranId: '4', title: 'Replacement equipment', relationship: 'current' },
+      relatedTransactions: [
+        { recordType: 'salesorder', recordId: '703', viaRecordType: 'estimate', viaRecordId: '702', relationship: 'journey-edge',
+          source: 'N/query', tranId: 'SO5614', url: path('salesord', '703') },
+        { recordType: 'estimate', recordId: '702', viaRecordType: 'opportunity', viaRecordId: '701', relationship: 'journey-edge',
+          source: 'N/query', tranId: 'Estimate 4', title: 'Service renewal', url: path('estimate', '702') },
+        { recordType: 'invoice', recordId: '704', viaRecordType: 'salesorder', viaRecordId: '999', relationship: 'journey-edge',
+          source: 'N/query', url: path('custinvc', '704') },
+        { recordType: 'invoice', recordId: '705', viaRecordType: 'salesorder', viaRecordId: '703', relationship: 'journey-edge',
+          source: 'N/query', text: 'invoice #705', url: path('custinvc', '705') },
+      ],
+      warnings: [],
+    });
+    expect(report.links.find(link => link.recordId === '704')).toBeUndefined();
+    expect(report.links.find(link => link.recordId === '705')?.text).toBe('Invoice');
+    expect(report.links.every(link => link.navigationOnly)).toBe(true);
+    const md = serializeTransactionJourneyMarkdown(report);
+    expect(md).toContain('Current: Opportunity 4');
+    expect(md).toContain('Replacement equipment');
+    expect(md).toContain('Service renewal');
+    const host = renderTransactionJourneyMap(document, report, {currentUrl: url});
+    const estimate = host.querySelector('[data-stage-id="estimate"] li')!;
+    expect(estimate.querySelector('a')?.textContent).toBe('Estimate 4');
+    expect(estimate.textContent).toContain('Service renewal');
+    const order = host.querySelector('[data-stage-id="salesorder"] li')!;
+    expect(Array.from(order.querySelectorAll('a'), a => a.textContent)).toEqual(['Sales Order SO5614', 'Estimate 4']);
+  });
+
+  it('classifies a receipt as order-to-cash only on a proved return authorization for that receipt', () => {
+    const url = SALES_ORDER_URL.replace('salesord.nl?id=6606', 'itemrcpt.nl?id=901');
+    const receipt = buildTransactionJourneyReport(document, url);
+    const edge = { recordType: 'returnauthorization', recordId: '902', viaRecordType: 'itemreceipt' as const,
+      viaRecordId: '901', relationship: 'journey-edge' as const, source: 'N/query' as const,
+      url: url.replace('itemrcpt.nl?id=901', 'rtnauth.nl?id=902') };
+    expect(mergeTransactionJourneySearchResult(receipt, { relatedTransactions: [{ ...edge, viaRecordId: '903' }], warnings: [] }).flowType).toBe('procure-to-pay');
+    const report = mergeTransactionJourneySearchResult(receipt, { relatedTransactions: [edge], warnings: [] });
+    expect(report.flowType).toBe('order-to-cash');
+    expect(report.stages.find(stage => stage.id === 'application')?.status).toBe('current');
+    expect(report.links.find(link => link.recordId === '902')?.navigationOnly).toBe(true);
+  });
+
   it('merges explicit read-only search results into the journey', () => {
     const base = buildTransactionJourneyReport(
       document,
@@ -485,6 +601,7 @@ describe('transaction-journey-map', () => {
         {
           recordId: '15003',
           recordType: 'itemfulfillment',
+          parentSalesOrderId: '6606',
           relationship: 'created-from-source',
           source: 'N/query',
           text: 'Item Fulfillment IF0000273',
@@ -624,7 +741,7 @@ describe('transaction-journey-map', () => {
       currentUrl: SALES_ORDER_URL,
       loadReport: () => refreshPromise,
     });
-    const refreshButton = host.querySelector<HTMLButtonElement>('button')!;
+    const refreshButton = host.querySelector<HTMLButtonElement>('[data-tjm-action="refresh"]')!;
 
     refreshButton.click();
 
@@ -639,6 +756,47 @@ describe('transaction-journey-map', () => {
 
     expect(document.getElementById('nsp-transaction-journey-map')).not.toBeNull();
     expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it('keeps the focused close button continuously connected while a relationship read redraws the drawer', async () => {
+    const report = buildTransactionJourneyReport(document, SALES_ORDER_URL);
+    let finish!: (value: typeof report) => void;
+    const pending = new Promise<typeof report>(resolve => { finish = resolve; });
+    const host = renderTransactionJourneyMap(document, report, { currentUrl: SALES_ORDER_URL, loadRelationships: () => pending });
+    const close = host.querySelector<HTMLButtonElement>('[data-tjm-action="collapse"]')!;
+    host.querySelector<HTMLButtonElement>('[data-tjm-action="readSearch"]')!.click();
+    close.focus();
+    const removals: Node[] = [];
+    const observer = new MutationObserver(changes => changes.forEach(change => removals.push(...change.removedNodes)));
+    observer.observe(host, { childList: true, subtree: true });
+    try {
+      finish(report);
+      await vi.waitFor(() => expect(host.getAttribute('aria-busy')).toBe('false'));
+      expect(host.querySelector('[data-tjm-action="collapse"]')).toBe(close);
+      expect(removals.some(node => node === close || node.contains(close))).toBe(false);
+      expect(document.activeElement).toBe(close);
+      close.click();
+      expect(host.querySelector('.nsp-tjm-tab')?.getAttribute('aria-expanded')).toBe('false');
+    } finally {
+      observer.disconnect();
+    }
+  });
+
+  it('drops a previously discovered shipment when a new read can no longer verify it', async () => {
+    const bridge = await import('../src/core/page-bridge/page-bridge');
+    const base = buildTransactionJourneyReport(document, SALES_ORDER_URL);
+    const prior = mergeTransactionJourneySearchResult(base, {
+      relatedTransactions: [{
+        recordId: '889', recordType: 'itemfulfillment', relationship: 'created-from-current',
+        url: '/app/accounting/transactions/itemship.nl?id=889', source: 'N/query', tranId: 'IF889',
+      }], warnings: [],
+    });
+    expect(prior.links.some(link => link.recordId === '889')).toBe(true);
+    vi.spyOn(bridge, 'readCurrentRecordSnapshot').mockResolvedValue({ ok: false, error: 'unavailable' });
+    vi.spyOn(bridge, 'runTransactionJourneySearch').mockResolvedValue({ ok: false, error: 'restricted' });
+    const next = await loadTransactionJourneyReportWithSearch(document, SALES_ORDER_URL, prior);
+    expect(next.links.some(link => link.recordId === '889')).toBe(false);
+    expect(next.enrichment.status).toBe('search-failed');
   });
 
   it('prevents a refresh while an explicit relationship read is in flight', async () => {
@@ -692,7 +850,7 @@ describe('transaction-journey-map', () => {
       loadReport: () => refreshPromise,
     });
 
-    host.querySelector<HTMLButtonElement>('button')?.click();
+    host.querySelector<HTMLButtonElement>('[data-tjm-action="refresh"]')!.click();
     (window as any).happyDOM?.setURL(SALES_ORDER_URL.replace('id=6606', 'id=6607'));
     resolveReport(buildTransactionJourneyReport(document, SALES_ORDER_URL, { now: '2026-05-19T12:01:00.000Z' }));
 
@@ -898,31 +1056,40 @@ describe('transaction-journey-map', () => {
       const markdown = serializeTransactionJourneyMarkdown(report);
       expect(markdown).toContain('# Transaction Journey');
       expect(markdown).toContain('- Flow: Procure-to-Pay');
-      expect(markdown).toContain('- Current: purchaseorder PO7707');
+      expect(markdown).toContain('- Current: Purchase Order PO7707');
       expect(markdown).toContain('| Purchase Order | current | 1 |');
-      expect(markdown).toContain('| Item Receipt | observed | 1 | [Item Receipt #IR202]');
-      expect(markdown).toContain('| Vendor Bill | observed | 1 | [Vendor Bill #VB303]');
+      expect(markdown).toContain('| Item Receipt | observed | 1 | [Item Receipt IR202]');
+      expect(markdown).toContain('| Vendor Bill | observed | 1 | [Vendor Bill VB303]');
     });
 
-    it('renders P2P host with proper theme overrides in CSS', () => {
-      const report = buildTransactionJourneyReport(document, PURCHASE_ORDER_URL, {
-        now: '2026-08-15T12:00:00.000Z',
-      });
+    it('shows the purchase order and its P2P stages in the drawer', () => {
+      const report = buildTransactionJourneyReport(document, PURCHASE_ORDER_URL);
       const host = renderTransactionJourneyMap(document, report, { currentUrl: PURCHASE_ORDER_URL });
+      expect(host.querySelector('h2')?.textContent).toBe('Transaction Journey Map');
+      expect(host.querySelector('.nsp-tjm-summary')?.textContent).toContain('[P2P] Purchase Order');
+      expect(host.querySelector('[data-stage-id="vendorbill"]')).not.toBeNull();
+    });
 
-      expect(host.textContent).toContain('Transaction Journey (Procure-to-Pay)');
-      expect(host.textContent).toContain('[P2P]');
-
-      const style = document.getElementById('nsp-transaction-journey-map-style');
-      expect(style).toBeTruthy();
-      const css = style?.textContent ?? '';
-      expect(css).toContain('1. Base / Common Styles');
-      expect(css).toContain('2. Classic NetSuite Theme');
-      expect(css).toContain('3. Redwood NetSuite Theme');
-      expect(css).toContain('4. NetSuite Next / SuiteExperience Theme');
-      expect(css).toContain('body.ns-redwood');
-      expect(css).toContain('body.ns-next');
-      expect(css).toContain('body.uir-classic');
+    it('links each navigation-only fulfillment to its order and excludes it from deletion selections', () => {
+      const invoiceUrl = SALES_ORDER_URL.replace('salesord.nl?id=6606', 'custinvc.nl?id=22');
+      document.body.innerHTML = [301, 302].map(id =>
+        `<a href="/app/accounting/transactions/itemship.nl?id=${id}">Item Fulfillment IF${id}</a>`,
+      ).join('');
+      const report = buildTransactionJourneyReport(document, invoiceUrl, { settings: { allowTreeDeletion: true } });
+      const fulfillment = report.stages.find(stage => stage.id === 'fulfillment')!;
+      expect(fulfillment.links).toHaveLength(2);
+      for (const link of fulfillment.links) {
+        Object.assign(link, { navigationOnly: true, parentSalesOrders: [{ recordId: '6606', text: 'SO6606', url: SALES_ORDER_URL }] });
+      }
+      const host = renderTransactionJourneyMap(document, report, { currentUrl: invoiceUrl });
+      const rows = host.querySelectorAll('[data-stage-id="fulfillment"] li');
+      expect(Array.from(rows, row => row.querySelector('a')?.textContent)).toEqual(['Item Fulfillment IF301', 'Item Fulfillment IF302']);
+      for (const row of rows) expect(row.querySelector('.nsp-tjm-order-context a')?.getAttribute('href')).toBe(SALES_ORDER_URL);
+      host.querySelector<HTMLButtonElement>('[data-tjm-action="details"]')!.click();
+      const panel = document.getElementById('nsp-transaction-journey-map-details')!;
+      const detailsRow = Array.from(panel.querySelectorAll('tbody tr')).find(row => row.textContent?.includes('Item Fulfillment IF301'))!;
+      expect(detailsRow.querySelector('input[type="checkbox"]')).toBeNull();
+      expect(panel.textContent).toContain('Delete Selected Transactions');
     });
 
     it('filters stages dynamically when specific stage settings are disabled', () => {
@@ -1025,97 +1192,50 @@ describe('transaction-journey-map', () => {
       expect(report.enrichment.note).toContain('Lazy loading mode active');
     });
 
-    it('renders a compact Redwood ribbon when defaultCollapsed is true', () => {
+    it('loads the drawer on demand and restores focus after load and collapse', async () => {
       const placeholder = buildLightweightTransactionJourneyReport(document, SALES_ORDER_URL);
+      const report = buildTransactionJourneyReport(document, SALES_ORDER_URL);
+      const loadOnOpen = vi.fn(async () => report);
+      const loadReport = vi.fn(async () => report);
       const host = renderTransactionJourneyMap(document, placeholder, {
-        currentUrl: SALES_ORDER_URL,
-        defaultCollapsed: true,
+        currentUrl: SALES_ORDER_URL, defaultCollapsed: true, loadOnOpen, loadReport,
       });
-
-      expect(host.classList.contains('nsp-tjm-collapsed')).toBe(true);
-      const ribbon = host.querySelector('.nsp-tjm-ribbon');
-      expect(ribbon).not.toBeNull();
-      expect(ribbon?.getAttribute('aria-expanded')).toBe('false');
-
-      // Verify strict Redwood SVG icons
-      const routeIcon = host.querySelector('svg[data-nsp-icon="route"]');
-      const chevronIcon = host.querySelector('svg[data-nsp-icon="chevron-right"]');
-      expect(routeIcon).not.toBeNull();
-      expect(chevronIcon).not.toBeNull();
-
-      // Stages should not be mounted yet
+      const tab = () => host.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!;
+      const close = () => host.querySelector<HTMLButtonElement>('[data-tjm-action="collapse"]')!;
+      expect(tab().querySelector('svg[data-nsp-icon="route"]')).not.toBeNull();
+      expect(host.closest('[data-nsp-overlay-slot="edge-tab"]')).not.toBeNull();
       expect(host.querySelector('.nsp-tjm-stages')).toBeNull();
-      expect(host.textContent).toContain('Transaction Journey');
-      expect(host.textContent).toContain('Order-to-Cash');
+      expect(loadOnOpen).not.toHaveBeenCalled();
+      tab().click();
+      expect(host.getAttribute('aria-busy')).toBe('true');
+      expect(document.activeElement).toBe(close());
+      await vi.waitFor(() => expect(host.querySelector('[data-stage-id="salesorder"]')).not.toBeNull());
+      expect(document.activeElement).toBe(close());
+      expect(host.closest('[data-nsp-overlay-slot="drawer"]')).not.toBeNull();
+      close().click();
+      expect(document.activeElement).toBe(tab());
+      tab().click();
+      expect(loadOnOpen).toHaveBeenCalledTimes(1);
+      expect(loadReport).not.toHaveBeenCalled();
     });
 
-    it('lazy-loads full report and displays stages on expand click, then allows collapsing', async () => {
-      document.body.innerHTML = `
-        <span id="tranid">SO-6606</span>
-        <a href="/app/accounting/transactions/custinvc.nl?id=44">Invoice #INV44</a>
-      `;
+    it.each(['closed', 'replaced'])('keeps a pending initial read from reopening a %s drawer', async state => {
       const placeholder = buildLightweightTransactionJourneyReport(document, SALES_ORDER_URL);
-
-      let resolveLoaded: (rep: ReturnType<typeof buildTransactionJourneyReport>) => void = () => undefined;
-      const loadPromise = new Promise<ReturnType<typeof buildTransactionJourneyReport>>((resolve) => {
-        resolveLoaded = resolve;
-      });
-      const loadReport = vi.fn(() => loadPromise);
-
-      const host = renderTransactionJourneyMap(document, placeholder, {
-        currentUrl: SALES_ORDER_URL,
-        defaultCollapsed: true,
-        loadReport,
-      });
-
-      const expandBtn = host.querySelector<HTMLButtonElement>('.nsp-tjm-btn-toggle')!;
-      expect(expandBtn).not.toBeNull();
-      expandBtn.click();
-
-      // Should show loading spinner and busy state
-      expect(expandBtn.disabled).toBe(true);
-      expect(expandBtn.getAttribute('aria-busy')).toBe('true');
-      expect(host.querySelector('svg[data-nsp-icon="spinner"]')).not.toBeNull();
-      expect(loadReport).toHaveBeenCalledTimes(1);
-
-      // Resolve report
-      const fullReport = buildTransactionJourneyReport(document, SALES_ORDER_URL);
-      resolveLoaded(fullReport);
-      await loadPromise;
-      await Promise.resolve();
-
-      // Should now be expanded
-      expect(host.classList.contains('nsp-tjm-collapsed')).toBe(false);
-      expect(host.querySelector('.nsp-tjm-stages')).not.toBeNull();
-      expect(host.querySelector('[data-stage-id="salesorder"]')).not.toBeNull();
-      expect(host.querySelector('[data-stage-id="invoice"]')).not.toBeNull();
-
-      // Check toolbar icons
-      expect(host.querySelector('svg[data-nsp-icon="refresh"]')).not.toBeNull();
-      expect(host.querySelector('svg[data-nsp-icon="search"]')).not.toBeNull();
-      expect(host.querySelector('svg[data-nsp-icon="copy"]')).not.toBeNull();
-      expect(host.querySelector('svg[data-nsp-icon="clipboard"]')).not.toBeNull();
-      expect(host.querySelector('svg[data-nsp-icon="list-tree"]')).not.toBeNull();
-
-      // Click Collapse button
-      const collapseBtn = Array.from(host.querySelectorAll<HTMLButtonElement>('button')).find(
-        (b) => b.textContent === 'Collapse',
-      );
-      expect(collapseBtn).not.toBeNull();
-      collapseBtn?.click();
-
-      // Should be back to collapsed ribbon
-      expect(host.classList.contains('nsp-tjm-collapsed')).toBe(true);
-      expect(host.querySelector('.nsp-tjm-stages')).toBeNull();
-
-      // Re-expanding when already loaded should be instant without re-calling loadReport
-      const reExpandBtn = host.querySelector<HTMLButtonElement>('.nsp-tjm-btn-toggle')!;
-      reExpandBtn.click();
-
-      expect(loadReport).toHaveBeenCalledTimes(1);
-      expect(host.classList.contains('nsp-tjm-collapsed')).toBe(false);
-      expect(host.querySelector('.nsp-tjm-stages')).not.toBeNull();
+      const report = buildTransactionJourneyReport(document, SALES_ORDER_URL);
+      let finish!: (value: typeof report) => void;
+      const pending = new Promise<typeof report>(resolve => { finish = resolve; });
+      const options = { currentUrl: SALES_ORDER_URL, defaultCollapsed: true, loadOnOpen: vi.fn(() => pending) };
+      const host = renderTransactionJourneyMap(document, placeholder, options);
+      host.querySelector('button')!.click();
+      host.querySelector<HTMLButtonElement>('[data-tjm-action="collapse"]')!.click();
+      const current = state === 'replaced' ? renderTransactionJourneyMap(document, placeholder, options) : host;
+      finish(report);
+      await pending;
+      expect(document.getElementById('nsp-transaction-journey-map')).toBe(current);
+      expect(current.closest('[data-nsp-overlay-slot="edge-tab"]')).not.toBeNull();
+      expect(current.querySelector('[data-stage-id]')).toBeNull();
+      current.querySelector('button')!.click();
+      expect(options.loadOnOpen).toHaveBeenCalledTimes(state === 'replaced' ? 2 : 1);
     });
   });
 });
-

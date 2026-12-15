@@ -1,3 +1,4 @@
+import { JOURNEY_CHILD_CHANNEL, JOURNEY_OPEN_SHELL, JOURNEY_SHELL_AVAILABLE } from '../src/core/messaging/journey-frame';
 import { browser } from 'wxt/browser';
 import type { ManagedOptionalPermission } from '../src/core/feature-contract';
 import {
@@ -56,6 +57,10 @@ import { runSessionBrowserBackgroundAction } from '../src/modules/session-browse
 import { shouldResizePopupWindow } from '../src/modules/popup-window-auto-resizer/module.entry';
 
 export default defineBackground(() => {
+  browser.runtime.onConnect?.addListener(port => {
+    if (port.name === JOURNEY_CHILD_CHANNEL) void import('../src/modules/transaction-journey-map/next-frame-channel')
+      .then(({brokerJourneyFrame}) => brokerJourneyFrame(port)).catch(() => port.disconnect());
+  });
   const nextWrapperContentRecovery = new Map<number, Promise<void>>();
   const queueNextWrapperContentRecovery = (
     tabId: number,
@@ -254,6 +259,17 @@ export default defineBackground(() => {
   }
 
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type === JOURNEY_OPEN_SHELL) {
+      void import('../src/modules/transaction-journey-map/next-frame-channel')
+        .then(({ relayJourneyOpen }) => relayJourneyOpen(message, sender)).then(sendResponse, () => sendResponse(false));
+      return true;
+    }
+    if (message === JOURNEY_SHELL_AVAILABLE) {
+      void import('../src/modules/transaction-journey-map/next-frame-channel')
+        .then(({ relayJourneyShellAvailable }) => relayJourneyShellAvailable(sender)).catch(() => undefined);
+      return undefined;
+    }
+
     if (
       sender.id === browser.runtime.id
       && typeof sender.frameId === 'number'

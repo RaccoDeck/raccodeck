@@ -43,6 +43,8 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
   });
 }
 
+export class FeatureMigrationReplyLost extends Error {}
+
 export async function runFeatureStorageMutation(
   mutation: FeatureStorageMutation,
 ): Promise<void> {
@@ -56,10 +58,16 @@ export async function runFeatureStorageMutation(
   }
 
   const request = createFeatureStorageMutationRequest(mutation);
-  const response = await withTimeout(
-    Promise.resolve(browser.runtime.sendMessage(request)),
-    FEATURE_STORAGE_MUTATION_TIMEOUT_MS,
-  );
+  let response: unknown;
+  try {
+    response = await withTimeout(Promise.resolve(browser.runtime.sendMessage(request)), FEATURE_STORAGE_MUTATION_TIMEOUT_MS);
+  } catch (error) {
+    if (mutation.type === 'feature.migrate' && error instanceof Error
+      && /message (?:port|channel) closed before a response was received/i.test(error.message)) {
+      throw new FeatureMigrationReplyLost(error.message);
+    }
+    throw error;
+  }
 
   if (!isFeatureStorageMutationResponse(response) || response.correlationId !== request.correlationId) {
     throw new Error('Feature storage mutation returned an invalid response.');

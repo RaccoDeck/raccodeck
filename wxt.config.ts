@@ -2,7 +2,7 @@ import { defineConfig } from 'wxt';
 import { resolve } from 'node:path';
 import { applyHtmlLocaleCatalogueChunks, createHelpLocaleCataloguePlugin } from './modules/esm-content-runtime';
 import { createFsmPortablePlugin } from './tools/fsm-portable-plugin.mjs';
-import { createPageReadRawPlugin, createPageWriteRawPlugin } from './tools/page-write-raw-plugin.mjs';
+import { createPageReaderFunctionRawPlugins, createPageReadRawPlugin, createPageWriteRawPlugin } from './tools/page-write-raw-plugin.mjs';
 import {
   getNetSuiteMatchPatterns,
   resolveNetSuiteBuildProfile,
@@ -136,7 +136,7 @@ export default defineConfig({
     },
   },
   vite: ({ mode }) => ({
-    plugins: [createFsmPortablePlugin(), createPageWriteRawPlugin(), createPageReadRawPlugin()],
+    plugins: [createFsmPortablePlugin(), createPageWriteRawPlugin(), createPageReadRawPlugin(), ...createPageReaderFunctionRawPlugins()],
     build: {
       modulePreload: false,
     },

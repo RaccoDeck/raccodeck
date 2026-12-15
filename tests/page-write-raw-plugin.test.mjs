@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { build } from 'vite';
 import { Window } from 'happy-dom';
 import ts from 'typescript';
-import { compactCanonicalReceiver, compactPageReadReceiver, compactPageWriteReceiver, createPageWriteRawPlugin } from '../tools/page-write-raw-plugin.mjs';
+import { compactCanonicalReceiver, compactPageReadReceiver, compactPageWriteReceiver, createPageReaderFunctionRawPlugins, createPageWriteRawPlugin } from '../tools/page-write-raw-plugin.mjs';
 import { representPageWriteInjection } from './helpers/page-write-receiver-modes';
 
 const root = process.cwd(), path = resolve(root, 'public/page-write-runner.js');
@@ -139,6 +139,7 @@ describe('build-only exact page-write raw representation', () => {
 
   it.each([
     ['return newline', '(function(){ return\n{answer:1}; }());', undefined],
+    ['operator next to a name or literal', '(function(){ var value = 2; return value === 2 && true || false; }());', true],
     ['return CR', '(function(){ return\r{answer:1}; }());', undefined],
     ['return LS', '(function(){ return\u2028{answer:1}; }());', undefined],
     ['return PS', '(function(){ return\u2029{answer:1}; }());', undefined],
@@ -218,4 +219,26 @@ describe('build-only exact page-write raw representation', () => {
       }
       expect(outputs[1]).toEqual(outputs[0]);
     });
+});
+
+describe('embedded MAIN-world readers', () => {
+  it('packages only the three exact raw imports as inert functions', async () => {
+    const plugins = createPageReaderFunctionRawPlugins({ root });
+    for (const name of ['fsm-exact-source', 'native-popup-evidence', 'stock-inventory-reader']) {
+      const file = resolve(root, 'src/core/page-bridge', name + '.js');
+      const matches = plugins.filter(plugin => plugin.resolveId(file + '?raw'));
+      expect(matches).toHaveLength(1);
+      const [plugin] = matches;
+      expect(plugin.resolveId(file)).toBeNull();
+      expect(plugin.resolveId(file + '?raw&url')).toBeNull();
+      const module = await plugin.load.call({ addWatchFile() {} }, file + '?raw');
+      const source = JSON.parse(module.slice('export default '.length, -1));
+      const original = readFileSync(file, 'utf8');
+      const before = runInNewContext(original);
+      const after = runInNewContext(source);
+      expect(typeof after).toBe('function');
+      expect([after.name, after.length]).toEqual([before.name, before.length]);
+      expect(source.length).toBeLessThan(original.length);
+    }
+  });
 });

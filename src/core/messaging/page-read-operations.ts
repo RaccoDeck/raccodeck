@@ -1,3 +1,4 @@
+import { isJourneyNextRecordType, TRANSACTION_JOURNEY_FILE_TYPES } from '../netsuite/journey-target';
 import {
   isAdvancedPdfEditorSnapshotResult,
   isAdvancedPdfTemplateId,
@@ -157,26 +158,11 @@ function isEmptyPayload(value: UnknownRecord): boolean {
   return Object.keys(value).length === 0;
 }
 
-const TRANSACTION_JOURNEY_FILE_TYPES: Record<string, string> = {
-  cashsale: 'cashsale',
-  custcred: 'creditmemo',
-  customercredit: 'creditmemo',
-  customerpayment: 'customerpayment',
-  custinvc: 'invoice',
-  custpymt: 'customerpayment',
-  estimate: 'estimate',
-  invoice: 'invoice',
-  itemfulfillment: 'itemfulfillment',
-  itemship: 'itemfulfillment',
-  opprtnty: 'opportunity',
-  opportunity: 'opportunity',
-  salesord: 'salesorder',
-  salesorder: 'salesorder',
-};
-
 function parseTransactionJourneyPayload(value: UnknownRecord): { id: string; origin: string; recordType: string } | undefined {
   if (
-    !hasOnlyKeys(value, ['recordId', 'recordType', 'url']) ||
+    !hasOnlyKeys(value, ['recordId', 'recordType', 'url'], ['documentTimeOrigin']) ||
+    (value.documentTimeOrigin !== undefined && (!isJourneyNextRecordType(String(value.recordType)) || typeof value.documentTimeOrigin !== 'number'
+      || !Number.isFinite(value.documentTimeOrigin) || value.documentTimeOrigin <= 0)) ||
     !isNetSuiteInternalId(value.recordId) ||
     !isIdentifier(value.recordType, 128) ||
     !isNonEmptyString(value.url, 4_096)
@@ -192,6 +178,7 @@ function parseTransactionJourneyPayload(value: UnknownRecord): { id: string; ori
       url.password ||
       url.port ||
       !urlRecordType ||
+      (value.documentTimeOrigin !== undefined && (!/^\/app\/accounting\/transactions\/[a-z]+\.nl$/.test(url.pathname) || url.searchParams.getAll('id').length !== 1)) ||
       urlRecordType !== value.recordType ||
       url.searchParams.get('id') !== value.recordId ||
       Array.from(url.searchParams.keys()).some((key) => key !== 'id') ||
@@ -442,6 +429,9 @@ const TRANSACTION_RELATIONSHIPS = new Set([
   'created-from-source',
   'line-link-next',
   'line-link-previous',
+  'payment-applied-invoice',
+  'payment-chain-source',
+  'journey-edge',
   'current',
 ]);
 
@@ -456,9 +446,30 @@ function validateTransactionRecord(
     hasOnlyKeys(
       value,
       ['relationship'],
-      ['amount', 'date', 'recordId', 'recordType', 'source', 'statusText', 'text', 'tranId', 'url'],
+      ['amount', 'date', 'parentSalesOrderId', 'recordId', 'recordType', 'source', 'statusText', 'text', 'title', 'tranId', 'url', 'viaRecordId', 'viaRecordType'],
     ) &&
     TRANSACTION_RELATIONSHIPS.has(String(value.relationship)) &&
+    (value.relationship !== 'payment-applied-invoice' || (target?.recordType === 'customerpayment' && value.recordType === 'invoice' &&
+      (value.source === 'N/query' || value.source === 'N/search'))) &&
+    (value.relationship === 'payment-chain-source' ? (
+      target?.recordType === 'customerpayment' && value.source === 'N/query' && isNetSuiteInternalId(value.viaRecordId) && value.viaRecordId !== value.recordId &&
+      ((value.viaRecordType === 'invoice' && value.recordType === 'salesorder') ||
+        (value.viaRecordType === 'salesorder' && (value.recordType === 'estimate' || value.recordType === 'opportunity')) ||
+        (value.viaRecordType === 'estimate' && value.recordType === 'opportunity'))
+    ) : value.relationship === 'journey-edge' ? (
+      value.source === 'N/query' && isNetSuiteInternalId(value.viaRecordId) && value.viaRecordId !== value.recordId &&
+      value.recordId !== target?.id && typeof value.viaRecordType === 'string' &&
+      (value.recordType !== 'itemfulfillment' || value.parentSalesOrderId === value.viaRecordId)
+    ) : value.viaRecordId === undefined && value.viaRecordType === undefined) &&
+    (value.parentSalesOrderId === undefined || (
+      !current &&
+      value.recordType === 'itemfulfillment' &&
+      isNetSuiteInternalId(value.parentSalesOrderId) &&
+      (value.relationship === 'created-from-source' || (value.relationship === 'journey-edge' && value.viaRecordType === 'salesorder' && value.parentSalesOrderId === value.viaRecordId) || (
+        (value.relationship === 'created-from-current' || value.relationship === 'line-link-next') &&
+        target?.recordType === 'salesorder' && target.id === value.parentSalesOrderId
+      ))
+    )) &&
     (current ? value.relationship === 'current' : value.relationship !== 'current') &&
     isOptionalString(value.amount, 256) &&
     isOptionalString(value.date, 256) &&
@@ -468,6 +479,7 @@ function validateTransactionRecord(
     (value.source === undefined || value.source === 'N/query' || value.source === 'N/search') &&
     isOptionalString(value.statusText, 2_000) &&
     isOptionalString(value.text, 2_000) &&
+    isOptionalString(value.title, 256) &&
     isOptionalString(value.tranId, 256) &&
     isNonEmptyString(value.url, 4_096) &&
     (() => {
@@ -489,6 +501,51 @@ function validateTransactionRecord(
   );
 }
 
+function hasJourneyRelationshipEvidence(records: UnknownRecord[], current: UnknownRecord): boolean {
+  const root = current.recordType;
+  const payment = root === 'customerpayment';
+  const keys = new Set(records.map(r => [r.relationship, r.recordType, r.recordId].join(':')));
+  if (!records.every(r => {
+    if (r.relationship === 'payment-chain-source') {
+      const viaRelationship = r.viaRecordType === 'invoice' ? 'payment-applied-invoice' : 'payment-chain-source';
+      return keys.has([viaRelationship, r.viaRecordType, r.viaRecordId].join(':'));
+    }
+    if (r.relationship !== 'created-from-source') return true;
+    if (r.parentSalesOrderId === undefined) return !payment || r.recordType !== 'itemfulfillment';
+    return keys.has([payment ? 'payment-chain-source' : 'created-from', 'salesorder', r.parentSalesOrderId].join(':'));
+  })) return false;
+  const edges = records.filter(r => r.relationship === 'journey-edge');
+  if (!edges.length) return true;
+  const accepted = new Set<UnknownRecord>();
+  const reached = new Set([`${root}:${current.recordId}`]);
+  if (payment) for (const r of records) {
+    if (r.relationship === 'payment-applied-invoice') reached.add(`invoice:${r.recordId}`);
+  }
+  // Admit parents before descendants. A downstream payment, quote or return cannot become a new root.
+  function step(via: string, next: string) {
+    for (const r of edges) {
+      if (r.viaRecordType !== via || r.recordType !== next || !reached.has(`${via}:${r.viaRecordId}`)) continue;
+      accepted.add(r);
+      reached.add(`${next}:${r.recordId}`);
+    }
+  }
+  const sales = root === 'opportunity' || root === 'estimate' || root === 'salesorder' || root === 'itemfulfillment';
+  const returns = root === 'creditmemo' || root === 'itemreceipt' || root === 'returnauthorization';
+  if (!payment) {
+    step('creditmemo', 'returnauthorization'); step('itemreceipt', 'returnauthorization'); step('creditmemo', 'invoice');
+    step('returnauthorization', 'invoice'); step('returnauthorization', 'salesorder');
+    step('invoice', 'salesorder'); step('itemfulfillment', 'salesorder');
+    step('salesorder', 'estimate'); step('salesorder', 'opportunity'); step('estimate', 'opportunity');
+    if (root === 'opportunity') { step('opportunity', 'estimate'); step('opportunity', 'salesorder'); }
+    if (root === 'opportunity' || root === 'estimate') step('estimate', 'salesorder');
+    if (sales) { step('salesorder', 'invoice'); step('salesorder', 'returnauthorization'); }
+    step('salesorder', 'itemfulfillment'); step('invoice', 'customerpayment');
+  }
+  if (!returns) { step('invoice', 'returnauthorization'); step('invoice', 'creditmemo'); }
+  step('returnauthorization', 'itemreceipt'); step('returnauthorization', 'creditmemo');
+  return accepted.size === edges.length;
+}
+
 function validateTransactionJourneyResult(value: unknown, payload?: UnknownRecord): boolean {
   return (
     isRecord(value) &&
@@ -497,6 +554,7 @@ function validateTransactionJourneyResult(value: unknown, payload?: UnknownRecor
     Array.isArray(value.relatedTransactions) &&
     value.relatedTransactions.length <= 200 &&
     value.relatedTransactions.every((record) => validateTransactionRecord(record, payload, false)) &&
+    hasJourneyRelationshipEvidence(value.relatedTransactions, value.current as UnknownRecord) &&
     isStringArray(value.warnings, 20, 2_000)
   );
 }

@@ -1,4 +1,6 @@
 import type { FeatureGroupKey, FeatureIconKey, FeatureRiskLevel } from './feature-contract';
+import { getJourneyNextTarget, isJourneyNextRecordType } from './netsuite/journey-target';
+import { isKnownRecordEditRoute } from './netsuite/record-action-route';
 import { isHighRiskLevel } from './permissions/permission-gates';
 import { t } from '../ui/i18n';
 import { detectNetSuitePageType, getNetSuiteUrlContext, resolveSiblingEnvironmentUrl, type NetSuitePageType } from './netsuite/detector';
@@ -469,18 +471,25 @@ export const quickActionDefinitions: readonly QuickActionDefinition[] = [
     section: 'more-actions',
   },
   {
-    description: 'Show the Order-to-Cash journey band for this transaction.',
+    description: t('tjmOpenDrawer', 'Open transaction journey'),
     featureId: 'transaction-journey-map',
     groupKey: 'record-editing',
     iconKey: 'route',
     id: 'transaction-journey-map',
     kind: 'feature',
-    label: 'Transaction Journey',
+    label: t('featureTransactionJourneyMapName', 'Transaction Journey Map'),
     pageTypes: ['record'],
-    priority: 25,
+    priority: 16,
+    priorityAction: true,
     requiresTransaction: true,
-    riskLevel: 'export',
-    section: 'more-actions',
+    requiresRecordId: true,
+    isAvailable: context => {
+      const route = /^https:\/\/[^/]+\/next\/([a-z-]+)\//i.exec(context.url);
+      if (route && isJourneyNextRecordType(route[1].replace(/-/g, ''))) return !!getJourneyNextTarget(context.url);
+      return !isKnownRecordEditRoute(context.url);
+    },
+    riskLevel: 'destructive',
+    section: 'tools',
   },
   {
     commandId: 'open-gl-impact-live-simulator',

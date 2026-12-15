@@ -108,11 +108,11 @@ async function prepareNavigationLaunch(entry: FeatureEntry, featureId = 'manual'
   return runtime();
 }
 
-function createAcceptedManualChild() {
+function createAcceptedManualChild(src = '/app/common/search/search.nl?id=manual-child') {
   document.body.setAttribute('data-page-theme', 'next');
   const frame = document.createElement('iframe');
   frame.id = 'classicIframe';
-  frame.src = '/app/common/search/search.nl?id=manual-child';
+  frame.src = src;
   document.body.append(frame);
   frame.contentDocument!.body.innerHTML = '<div class="uir-page-title">Manual child</div>';
   return frame;
@@ -126,6 +126,35 @@ async function assertAcceptedManualChild(frame: HTMLIFrameElement) {
   expect(resolveNetSuiteUiAdapter(document, pageContext).contentDocument).toBe(frame.contentDocument);
   return pageContext;
 }
+
+describe('Next frame hydration during policy reads', () => {
+  it.each(['browser', 'settings'])('retires pending %s work when the child becomes unreadable before the next navigation callback', async phase => {
+    window.history.replaceState({}, '', '/next/invoice/123');
+    const frame = createAcceptedManualChild('/app/accounting/transactions/custinvc.nl?id=123&classicIframe=T');
+    await assertAcceptedManualChild(frame);
+    const enable = vi.fn();
+    control.entries.alpha = { onEnable: enable };
+    const orchestrator = await runtime();
+    const hold = holdNext(phase);
+    const opening = orchestrator.handlePageLoad(location.href);
+    await hold.started.promise;
+
+    // The shell and iframe element survive hydration, but the child document is no longer exposed.
+    Object.defineProperty(frame, 'contentDocument', { configurable: true, get: () => null });
+    hold.release.resolve();
+    await expect(opening).resolves.toBeUndefined();
+    expect(enable).not.toHaveBeenCalled();
+    await orchestrator.handlePageLoad(location.href);
+    expect(enable).toHaveBeenCalledOnce();
+  });
+
+  it('propagates a browser AbortError from the current target', async () => {
+    const failure = new DOMException('Synthetic capability read failed', 'AbortError');
+    control.holds.browser = async () => { throw failure; };
+    const orchestrator = await runtime();
+    await expect(orchestrator.handlePageLoad(location.href)).rejects.toBe(failure);
+  });
+});
 
 describe('manual navigation execution ownership and genuine enable failures', () => {
   it.each(['browser', 'toggles', 'settings', 'entry', 'enable', 'page'] as const)(

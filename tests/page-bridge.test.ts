@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Window as FixtureWindow } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const browserMock = {
@@ -651,6 +652,59 @@ describe('page bridge', () => {
       url: 'https://12345.app.netsuite.com/app/accounting/transactions/salesord.nl?id=6606&whence=secret',
     })).rejects.toThrow('Invalid direct page read envelope');
   });
+
+  it.each([
+    ...['matched', 'different invoice', 'wrong type', 'wrong shell', 'new document', 'frame replaced', 'edit view', 'blank navigation']
+      .map(state => [state, 'invoice', 'invoice', 'custinvc']),
+    ...[
+      ['opportunity', 'opportunity', 'opprtnty'], ['estimate', 'estimate', 'estimate'],
+      ['sales-order', 'salesorder', 'salesord'], ['item-fulfillment', 'itemfulfillment', 'itemship'],
+      ['customer-payment', 'customerpayment', 'custpymt'], ['return-authorization', 'returnauthorization', 'rtnauth'],
+      ['item-receipt', 'itemreceipt', 'itemrcpt'], ['credit-memo', 'creditmemo', 'custcred'],
+    ].map(row => ['matched', ...row]),
+  ])('pins the native transaction and read modules (%s, %s)', async (state, slug, recordType, file) => {
+      const origin = 'https://12345.app.netsuite.com';
+      const url = origin + '/app/accounting/transactions/' + file + '.nl?id=701';
+      const childUrl = url + '&classicIframe=T' + (state === 'edit view' ? '&e=T' : '');
+      (window as any).happyDOM.setURL(origin + '/next/' + (state === 'wrong shell' ? 'sales-order' : slug) + '/701');
+      const child = new FixtureWindow({ url: childUrl });
+      const frame = document.createElement('iframe');
+      frame.id = 'classicIframe';
+      Object.defineProperties(frame, { src: { value: childUrl }, contentWindow: { value: child }, contentDocument: { value: child.document } });
+      Object.defineProperties(child, { top: { value: window }, parent: { value: child }, frameElement: { value: frame } });
+      document.body.append(frame);
+      const hostLoader = vi.fn();
+      (window as any).require = hostLoader;
+      const runSuiteQL = vi.fn(({ query }: { query: string }) => ({ asMappedResults: () =>
+        query.includes('ntll.previousdoc = ?') ? [{ id: 801, type: 'RtnAuth', tranid: 'RMA-801' }] : [] }));
+      const loader = vi.fn(([module]: string[], success: (value: unknown) => void, failure: (error: Error) => void) => {
+        if (module === 'N/currentRecord') {
+          if (state === 'frame replaced') frame.remove();
+          success({ get: () => ({ type: state === 'wrong type' ? 'vendorpayment' : recordType, id: state === 'different invoice' ? '702' : '701' }) });
+        } else if (module === 'N/query') success({ runSuiteQL });
+        else failure(new Error('search unavailable'));
+      });
+      Object.defineProperty(child, 'require', { value: loader });
+      Object.defineProperty(child, 'performance', { value: {
+        timeOrigin: 1700000000000, getEntriesByType: () => [{ name: state === 'blank navigation' ? 'about:blank' : childUrl }],
+      } });
+      try {
+        const payload = { recordId: '701', recordType, url, documentTimeOrigin: child.performance.timeOrigin + (state === 'new document' ? 1 : 0) };
+        const result = await executePublicPageBridge<any>('transactionJourneySearch', payload);
+        expect(hostLoader).not.toHaveBeenCalled();
+        if (state === 'matched') {
+          expect(result).toMatchObject({ ok: true, data: { current: { recordId: '701' }, relatedTransactions: [
+            expect.objectContaining({ recordId: '801', recordType: 'returnauthorization', source: 'N/query' }),
+          ] } });
+          const { validatePageReadBridgeResult } = await import('../src/core/messaging/page-read-operations');
+          expect(validatePageReadBridgeResult('transactionJourneySearch', result, payload)).toBe(true);
+        } else {
+          expect(result.ok).toBe(false);
+          expect(runSuiteQL).not.toHaveBeenCalled();
+        }
+      } finally { frame.remove(); await child.happyDOM.close(); }
+    },
+  );
 
   it('returns a bounded correlated transaction journey fallback when NetSuite read modules are unavailable', async () => {
     const url = 'https://12345.app.netsuite.com/app/accounting/transactions/salesord.nl?id=6606';

@@ -297,7 +297,9 @@ describe('status-page-auto-refresh', () => {
     const refreshBtn = document.getElementById('refresh')!;
     const clickSpy = vi.spyOn(refreshBtn, 'click');
 
-    initializeStatusPageAutoRefresh();
+    initializeStatusPageAutoRefresh({
+      url: 'https://fixture.netsuite.com/app/setup/upload/csv/csvstatus.nl',
+    });
 
     const widget = document.getElementById(CONTAINER_ID);
     expect(widget).not.toBeNull();
@@ -347,5 +349,23 @@ describe('status-page-auto-refresh', () => {
 
     expect(document.getElementById(CONTAINER_ID)).toBeNull();
     expect(scope.disposed).toBe(true);
+  });
+
+  it.each([
+    '/app/site/hosting/scriptlet.nl?script=123&deploy=2',
+    '/app/common/scripting/script.nl?id=123',
+  ])('leaves a generic Refresh button alone on %s', async (path) => {
+    document.body.innerHTML = '<button type="button" data-action="refresh">Refresh</button>';
+    const refresh = document.querySelector('button')!;
+    const click = vi.spyOn(refresh, 'click');
+    const entry = await definition.loaders.content!();
+    const context = { url: `https://fixture.netsuite.com${path}` };
+
+    await entry.onEnable?.(context);
+    await entry.onPageLoad?.(context);
+    vi.advanceTimersByTime(30_000);
+
+    expect(document.getElementById(CONTAINER_ID)).toBeNull();
+    expect(click).not.toHaveBeenCalled();
   });
 });

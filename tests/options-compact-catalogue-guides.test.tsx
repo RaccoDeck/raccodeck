@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OptionsApp } from '../src/ui/components/OptionsApp';
 import { featureRegistry } from '../src/core/feature-registry';
+import { isPreferenceSnapshotRead } from './helpers/preference-snapshot-read';
 import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-storage-keys';
 import { FeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-background';
 import { installLocalFeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-client';
@@ -23,7 +24,7 @@ const browserMock = vi.hoisted(() => ({
   storage: {
     local: {
       get: vi.fn(async (keys?: unknown) => {
-        if (native.failRead && Array.isArray(keys) && keys.length === 2) throw new Error('Unavailable preferences');
+        if (native.failRead && isPreferenceSnapshotRead(keys)) throw new Error('Unavailable preferences');
         return structuredClone(native.state);
       }),
       set: vi.fn(async (values: Record<string, unknown>) => { Object.assign(native.state, structuredClone(values)); }),

@@ -60,7 +60,7 @@ Sur toute page de fiche ou de liste prise en charge :
 
 ### [Next] — Next Experience & Iframe Wrapper
 - [ ] Ouvrir une page sous l'environnement Next Experience.
-- [ ] Vérifier que le bouton s'ancre correctement sur la barre d'action du document de contenu sans blocage d'iframe.
+- [ ] Sur une transaction client en consultation, vérifier que le bouton apparaît dans la rangée d’actions de l’en-tête Next lorsque celle-ci est prête. Tester une commande avec plusieurs actions et une autorisation de retour avec uniquement le menu « … » et l’action principale. Vérifier que le formulaire intégré et la navigation du bas restent utilisables.
 - [ ] Vérifier que l'option « Afficher le XML » est automatiquement masquée si l'environnement Next l'interdit.
 
 ### [Command Center] — Intégration Palette & RaccoDeck

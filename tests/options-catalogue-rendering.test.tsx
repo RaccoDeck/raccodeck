@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OptionsApp } from '../src/ui/components/OptionsApp';
 import { featureRegistry } from '../src/core/feature-registry';
+import { isPreferenceSnapshotRead } from './helpers/preference-snapshot-read';
 import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-toggles';
 import { FeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-background';
 import { installLocalFeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-client';
@@ -22,7 +23,7 @@ const browserMock = vi.hoisted(() => ({
   storage: {
     local: {
       get: vi.fn(async (keys?: string | string[] | Record<string, unknown>) => {
-        if (Array.isArray(keys) && keys.length === 2 && native.heldRead) return native.heldRead;
+        if (isPreferenceSnapshotRead(keys) && native.heldRead) return native.heldRead;
         const requested = typeof keys === 'string' ? [keys] : Array.isArray(keys) ? keys : Object.keys(native.state);
         return Object.fromEntries(requested.filter(key => Object.hasOwn(native.state, key)).map(key => [key, structuredClone(native.state[key])]));
       }),
@@ -123,7 +124,7 @@ describe('real catalogue rendering contracts', { timeout: 15_000 }, () => {
     expect(stored['command-palette']).toBe(true);
     expect(stored['tab-grouping']).toBe(true);
     expect(stored['field-id-overlay']).toBe(false);
-    expect(browserMock.storage.local.get.mock.calls.some(([keys]) => Array.isArray(keys) && keys.includes('featureToggles') && keys.includes('featureSettings'))).toBe(true);
+    expect(browserMock.storage.local.get.mock.calls.some(([keys]) => isPreferenceSnapshotRead(keys))).toBe(true);
   });
   it('updates related settings and holds callbacks during a new snapshot read, retaining the current input', async () => {
     await renderCatalogue();

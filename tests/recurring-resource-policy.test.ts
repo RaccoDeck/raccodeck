@@ -25,6 +25,7 @@ const animationFrameOwners = new Map([
   [normalize(join('src', 'modules', 'in-search-preview', 'lifecycle-entry.ts')), 'cancelAnimationFrame(contextBannerClearanceFrame)'],
   [normalize(join('src', 'modules', 'role-account-switcher', 'module.entry.ts')), 'cancelAnimationFrame(state.positionFrame)'],
   [normalize(join('src', 'modules', 'role-finder', 'module.entry.ts')), 'if (!enabled) return'],
+  [normalize(join('src', 'modules', 'transaction-journey-map', 'invoice-rail.ts')), 'view.cancelAnimationFrame(animation)'],
 ]);
 
 const mutationObserverOwners = new Map([
@@ -50,6 +51,8 @@ const mutationObserverOwners = new Map([
   [normalize(join('src', 'modules', 'smaller-navigation-options', 'module.entry.ts')), 'this.observer?.disconnect'],
   [normalize(join('src', 'modules', 'smaller-sublist-headers', 'module.entry.ts')), 'this.observer?.disconnect'],
   [normalize(join('src', 'modules', 'sublist-line-numbers', 'module.entry.ts')), 'this.observer?.disconnect'],
+  [normalize(join('src', 'modules', 'transaction-journey-map', 'invoice-rail.ts')), 'observer.disconnect()'],
+  [normalize(join('src', 'modules', 'transaction-journey-map', 'next-frame-channel.ts')), 'observer.disconnect()'],
   [normalize(join('src', 'modules', 'workflow-field-finder', 'workflow-explorer.ts')), 'this.#observer?.disconnect'],
 ]);
 

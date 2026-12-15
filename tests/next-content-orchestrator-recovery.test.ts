@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-storage-keys';
 import WindowBrowserContext from 'happy-dom/lib/window/WindowBrowserContext.js';
 import type { BrowserWindow } from 'happy-dom';
 
@@ -20,7 +21,6 @@ vi.mock('../src/core/browser/capabilities', () => ({
   getBrowserSupport: async () => { const hold = io.browserGate; io.browserGate = undefined; await hold?.(); return { chromium: true, firefox: false, safari: false }; },
   isFeatureSupported: () => true,
 }));
-vi.mock('../src/core/storage/feature-storage-client', () => ({ runFeatureStorageMutation: async () => undefined }));
 const fields = readFileSync('tests/fixtures/next-record-surface.html', 'utf8').match(/<body[^>]*>([\s\S]*)<\/body>/)![1];
 const MARKER = 'data-nsp-next-compact-density';
 const STYLE = 'style[data-nsp-native-bridge="next-compact-density"]';
@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.resetModules(); io.browserGate = undefined;
   (window as any).happyDOM.setURL('https://fixture.app.netsuite.com/next/sales-order/123');
   document.documentElement.innerHTML = '<head></head><body data-page-theme="next"></body>';
-  io.get.mockReset().mockResolvedValue({ featureToggles: { 'next-compact-density': true }, featureSettings: {} });
+  io.get.mockReset().mockResolvedValue({ featureToggleMigrationVersion: FEATURE_TOGGLE_MIGRATION_VERSION, featureToggles: { 'next-compact-density': true }, featureSettings: {} });
   io.send.mockReset().mockRejectedValue(new Error('No native receiver in this fixture'));
 });
 afterEach(async () => {

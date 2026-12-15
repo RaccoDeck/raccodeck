@@ -13,9 +13,12 @@ import {
 import { getNetSuiteUrlContext } from '../../core/netsuite/detector';
 import { writeClipboardText } from '../../core/clipboard';
 import { extractMenuPath } from '../../core/netsuite/menu-path';
+import { getJourneyNativeTarget, getJourneyNextTarget } from '../../core/netsuite/journey-target';
+import { getJourneyStandardViewUrl, isJourneyFormUnavailable } from '../transaction-journey-map/next-frame-channel';
 import { resolveNetSuiteUiAdapter } from '../../core/netsuite/ui-adapter';
 import {
   findNativeRecordActionBarTarget,
+  getNextRecordRoute,
   getNetSuiteRecordActionContext,
   isNetSuiteNoticePage,
   type NativeRecordActionBarTarget,
@@ -46,6 +49,9 @@ const HOVER_OPEN_DELAY_MS = 120;
 const HOVER_CLOSE_DELAY_MS = 220;
 const MOUNT_RETRY_DELAY_MS = 250;
 const MAX_MOUNT_RETRIES = 24;
+const NEXT_ACTION_TOOLBAR = '.ns-ui-toolkit-header__actions oj-toolbar';
+const NEXT_WIDE_ACTIONS = NEXT_ACTION_TOOLBAR + ' .ns-ui-toolkit-header-actions__secondary-buttons';
+const NEXT_COMPACT_ACTIONS = NEXT_ACTION_TOOLBAR + ' > .ns-ui-toolkit-header-actions__secondary[data-automation-type="header-secondary-actions"]';
 
 function isSupportedSearchResultPath(pathname: string): boolean {
   return /\/app\/common\/search\/(?:adhocsearchresults|savedsearchresults|searchresults|search)\.nl$/i.test(pathname);
@@ -69,6 +75,7 @@ export interface ContextualActionsToolbarDependencies {
 let activeContext: FeatureContext | undefined;
 let activeDependencies: ContextualActionsToolbarDependencies = {};
 let activeDocument: Document | undefined;
+let observedFrame: HTMLIFrameElement | undefined;
 let unsubscribeMutations: (() => void) | undefined;
 let remountTimer: number | undefined;
 let mountRetryTimer: number | undefined;
@@ -82,7 +89,7 @@ let popoverOpenSource: 'hover' | 'click' | undefined;
 let lastHoverOpenTime = 0;
 let documentPointerListener: ((event: PointerEvent) => void) | undefined;
 let documentKeyListener: ((event: KeyboardEvent) => void) | undefined;
-let documentViewportListener: (() => void) | undefined;
+let documentViewportListener: ((event: Event) => void) | undefined;
 let quickActionRuntimeState = {
   enabledFeatureIds: new Set<string>(),
 };
@@ -801,7 +808,7 @@ async function runToolbarAction(
         context.url || getContextDocument(context).location.href,
         context.frame ?? { isTopFrame: true },
         {
-          activateIfDisabled: true,
+          activateIfDisabled: featureId !== 'transaction-journey-map',
           confirmActivation: (message) => getDocumentWindow(getContextDocument(context)).confirm(message),
         },
       );
@@ -1265,6 +1272,27 @@ function appendActionButton(
     } catch (error) {
       status.dataset.tone = 'error';
       status.textContent = error instanceof Error ? error.message : `Could not run ${action.label}.`;
+      const view = root.defaultView;
+      if (action.featureId === 'transaction-journey-map' && error instanceof Error && isJourneyFormUnavailable(error.message)
+        && view && context.url === view.location.href && getJourneyNextTarget(context.url)) {
+        const url = getJourneyStandardViewUrl(view);
+        if (url && status.isConnected) {
+          const link = root.createElement('a');
+          link.textContent = getJourneyNextTarget(context.url)?.recordType === 'invoice'
+            ? t('quickActionJourneyStandardInvoice', 'Open invoice in standard view')
+            : t('quickActionJourneyStandardTransaction', 'Open transaction in standard view');
+          link.href = url;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.addEventListener('click', event => {
+            if (context.url !== view.location.href || getJourneyStandardViewUrl(view) !== url) {
+              event.preventDefault();
+              link.remove();
+            }
+          });
+          status.append(' ', link);
+        }
+      }
     } finally {
       setBusyActionId(undefined);
       button.disabled = false;
@@ -1299,12 +1327,13 @@ function renderPopover(
   content.className = 'nsp-qat-popover';
   content.dataset.nspUiMode = host.dataset.nspUiMode ?? 'next';
 
-  const pageContext = getNetSuiteUrlContext(context.url || root.location.href, getContextDocument(context));
+  const pageContext = getNetSuiteUrlContext(context.url || root.location.href, context.uiAdapter?.hostDocument ?? root);
+  const shellMode = isNextHeaderContext(context) ? 'next' : pageContext.uiMode;
   const contextHeader = root.createElement('button');
   contextHeader.type = 'button';
   contextHeader.className = 'nsp-qat-context-header';
   contextHeader.setAttribute('role', 'menuitem');
-  contextHeader.textContent = `${pageContext.accountId ?? 'Account?'} · ${environmentBadgeLabel(pageContext.environment)} · ${pageContext.uiMode}`;
+  contextHeader.textContent = `${pageContext.accountId ?? 'Account?'} · ${environmentBadgeLabel(pageContext.environment)} · ${shellMode}`;
   contextHeader.title = 'Open Environment Context and Page Diagnostics';
   contextHeader.addEventListener('click', async () => {
     try {
@@ -1385,7 +1414,7 @@ function createHost(
   const root = target.element.ownerDocument;
   const adapter = context.uiAdapter ?? resolveNetSuiteUiAdapter(root);
   const isHostElement = Boolean(adapter.hostDocument && root === adapter.hostDocument);
-  const uiMode = isHostElement
+  const uiMode = isNextCustomerTransactionShell(context) ? 'next' : isHostElement
     ? adapter.mode
     : (adapter.mode === 'next' && adapter.contentDocument !== adapter.hostDocument && adapter.contentMode === 'unknown'
         ? 'classic'
@@ -1522,7 +1551,8 @@ function attachGlobalListeners(root: Document): void {
     root.addEventListener('keydown', documentKeyListener, true);
   }
   if (!documentViewportListener) {
-    documentViewportListener = () => {
+    documentViewportListener = (event) => {
+      if (event.type === 'resize' && (isNextHeaderContext(activeContext) || isNextCustomerTransactionShell(activeContext))) scheduleRemount();
       const host = root.getElementById(HOST_ID);
       const trigger = host ? toolbarTrigger(host) : null;
       const popover = activePopover();
@@ -1552,22 +1582,104 @@ function detachGlobalListeners(root: Document = activeDocument ?? document): voi
 
 function scheduleRemount(): void {
   if (!activeContext || remountTimer !== undefined) return;
-  const root = activeDocument ?? activeContext.uiAdapter?.hostDocument ?? getContextDocument(activeContext);
+  const root = activeContext.uiAdapter?.hostDocument ?? activeDocument ?? getContextDocument(activeContext);
   remountTimer = getDocumentWindow(root).setTimeout(() => {
     remountTimer = undefined;
-    const hostDoc = activeContext?.uiAdapter?.hostDocument ?? root;
-    const contentDoc = activeContext?.uiAdapter?.contentDocument ?? hostDoc;
-    if (hostDoc.getElementById(HOST_ID)?.isConnected || contentDoc.getElementById(HOST_ID)?.isConnected) return;
-    mountContextualActionsToolbar(activeContext!, activeDependencies);
+    if (activeContext) mountContextualActionsToolbar(activeContext, activeDependencies);
   }, 150);
+}
+
+const NEXT_RECORD_HEADER_ACTIONS = 'header[data-automation-id="header-title-wrapper"] [data-automation-id="header-actions"], header[data-testid="record-header"] [data-automation-id="header-actions"]';
+const NEXT_NATIVE_HEADER_ACTIONS = 'body > header > [data-automation-id="header-actions"]';
+const NEXT_TRANSACTION_ACTION_GROUPS = [NEXT_WIDE_ACTIONS, NEXT_COMPACT_ACTIONS, NEXT_RECORD_HEADER_ACTIONS, NEXT_NATIVE_HEADER_ACTIONS];
+const NATIVE_ACTION = ':scope > :is(oj-c-button, oj-button, button, input[type="button"], input[type="submit"], a[role="button"])';
+
+function isNextCustomerTransactionShell(context: FeatureContext | undefined): boolean {
+  if (!context || context.frame?.isTopFrame === false) return false;
+  if (getJourneyNextTarget(context.url)) return true;
+  // Invoice also owns its header on existing create/edit routes.
+  try { return getNextRecordRoute(new URL(context.url))?.slug === 'invoice'; }
+  catch { return false; }
+}
+
+function isEmbeddedNextCustomerTransaction(context: FeatureContext): boolean {
+  if (context.frame?.isTopFrame !== false) return false;
+  if (getJourneyNativeTarget(context.url)) return true;
+  try {
+    const url = new URL(context.url);
+    return url.pathname === '/app/accounting/transactions/custinvc.nl' && url.searchParams.get('classicIframe') === 'T';
+  } catch { return false; }
+}
+
+function nextHeaderActionTarget(doc: Document | undefined, requiresRecordHeader = false): ToolbarInsertionTarget | undefined {
+  if (!doc) return undefined;
+  // Next may retain both rows while a responsive breakpoint hides one of them.
+  for (const selector of requiresRecordHeader ? NEXT_TRANSACTION_ACTION_GROUPS : [NEXT_WIDE_ACTIONS, NEXT_COMPACT_ACTIONS]) {
+    const groups = doc.querySelectorAll<HTMLElement>(selector);
+    if (selector === NEXT_NATIVE_HEADER_ACTIONS && (groups.length !== 1 || doc.querySelector('iframe#classicIframe') ||
+      !doc.querySelector(':is(main,[role="main"]) > :is(oj-form-layout,oj-table)'))) continue;
+    for (const group of groups) {
+      const neighbour = group.querySelector<HTMLElement>(requiresRecordHeader ? NATIVE_ACTION : ':scope > oj-c-button');
+      if (requiresRecordHeader && !neighbour) continue;
+      if (group.closest('[hidden], [aria-hidden="true"], [inert], [data-nsp-overlay-portal], [data-nsp-injected], [data-nsp-shadow-surface]')) continue;
+      let visible = true;
+      for (let element: HTMLElement | null = group; element; element = element.parentElement) {
+        const style = doc.defaultView?.getComputedStyle(element);
+        if (style?.display === 'none' || style?.visibility === 'hidden') {
+          visible = false;
+          break;
+        }
+        if (!requiresRecordHeader && element.matches('.ns-ui-toolkit-header__actions')) break;
+      }
+      if (!visible) continue;
+      // The unwrapped secondary group stacks its own button and menu vertically.
+      // Insert beside the entire group to keep the toolbar on one line.
+      if (requiresRecordHeader && group.matches(NEXT_COMPACT_ACTIONS)
+        && group.querySelector(':scope > oj-menu') && !group.querySelector(':scope > .ns-ui-toolkit-header-actions__secondary-buttons')) {
+        const toolbar = group.parentElement!;
+        const next = group.nextElementSibling;
+        const primary = next?.id === HOST_ID ? next.nextElementSibling : next;
+        if (!primary?.matches('.ns-ui-toolkit-header-actions__primary') || !['flex', 'inline-flex'].includes(doc.defaultView?.getComputedStyle(toolbar).display ?? '')) continue;
+        return { element: group, mode: 'after' };
+      }
+      return neighbour ? { element: neighbour, mode: 'after' } : { element: group, mode: 'append' };
+    }
+  }
+  return undefined;
 }
 
 function scheduleRemountIfHostMissing(): void {
   const hostDoc = activeContext?.uiAdapter?.hostDocument ?? (typeof document !== 'undefined' ? document : undefined);
   const contentDoc = activeContext?.uiAdapter?.contentDocument ?? hostDoc;
-  const hasHost = hostDoc?.getElementById(HOST_ID)?.isConnected || contentDoc?.getElementById(HOST_ID)?.isConnected;
-  if (hasHost) return;
+  const host = hostDoc?.getElementById(HOST_ID) ?? contentDoc?.getElementById(HOST_ID);
+  if (isNextCustomerTransactionShell(activeContext)) {
+    if (host?.isConnected && !host.parentElement?.matches(NEXT_TRANSACTION_ACTION_GROUPS.join(','))
+      && !(host.parentElement?.matches(NEXT_ACTION_TOOLBAR) && host.previousElementSibling?.matches(NEXT_COMPACT_ACTIONS))) {
+      host.remove();
+    }
+    scheduleRemount();
+    return;
+  }
+  if (host?.isConnected) {
+    if (!isNextHeaderContext(activeContext)) return;
+    // Mutation callbacks also run for ordinary record content. Keep visibility
+    // reads in the debounced mount when a suitable action group has appeared.
+    if (host.parentElement?.matches(NEXT_WIDE_ACTIONS)) return;
+    if (!hostDoc?.querySelector(NEXT_WIDE_ACTIONS)
+      && (host.parentElement?.matches(NEXT_COMPACT_ACTIONS) || !hostDoc?.querySelector(NEXT_COMPACT_ACTIONS))) return;
+  }
   scheduleRemount();
+}
+
+function isNextHeaderContext(context?: FeatureContext): boolean {
+  return Boolean(context?.frame?.isTopFrame && /^https?:\/\/[^/?#]+\/next\//i.test(context.url));
+}
+
+function observeFrame(frame: HTMLIFrameElement | null): void {
+  if (frame === observedFrame) return;
+  observedFrame?.removeEventListener('load', scheduleRemount);
+  observedFrame = frame ?? undefined;
+  observedFrame?.addEventListener('load', scheduleRemount);
 }
 
 function clearMountRetry(): void {
@@ -1636,45 +1748,59 @@ export function mountContextualActionsToolbar(
   context: FeatureContext,
   dependencies: ContextualActionsToolbarDependencies = {},
 ): HTMLElement | undefined {
+  if (isEmbeddedNextCustomerTransaction(context)) {
+    cleanupContextualActionsToolbar();
+    return undefined;
+  }
   const hostDoc = context.uiAdapter?.hostDocument ?? (typeof document !== 'undefined' ? document : undefined);
   const contentDoc = context.uiAdapter?.contentDocument ?? hostDoc;
+  if (activeContext && activeContext.url !== context.url) cleanupContextualActionsToolbar();
   activeContext = context;
   activeDependencies = dependencies;
 
-  // Listen for iframe load event to immediately remount if content was pending
-  if (hostDoc) {
-    const iframe = hostDoc.querySelector<HTMLIFrameElement>('iframe#classicIframe');
-    if (iframe && !(iframe as any).__nspQatBound) {
-      (iframe as any).__nspQatBound = true;
-      iframe.addEventListener('load', () => {
-        scheduleRemount();
-      }, { passive: true });
+  observeFrame(hostDoc?.querySelector<HTMLIFrameElement>('iframe#classicIframe') ?? null);
+  const requiresRecordHeader = isNextCustomerTransactionShell(context);
+  const nextTarget = requiresRecordHeader || isNextHeaderContext(context) ? nextHeaderActionTarget(hostDoc, requiresRecordHeader) : undefined;
+  const existing = hostDoc?.getElementById(HOST_ID) ?? contentDoc?.getElementById(HOST_ID);
+  if (existing?.isConnected && (nextTarget
+    ? (nextTarget.mode === 'after' ? existing.previousElementSibling === nextTarget.element : existing.parentElement === nextTarget.element)
+    : !requiresRecordHeader)) {
+    clearMountRetry();
+    return existing;
+  }
+  const resolved = nextTarget ? { targetDocument: nextTarget.element.ownerDocument, target: nextTarget }
+    : requiresRecordHeader ? undefined : resolveToolbarDocumentAndTarget(context);
+  if (!resolved && requiresRecordHeader && hostDoc) {
+    if (activeDocument && (activeDocument !== hostDoc || activeDocument.getElementById(STYLE_ID))) {
+      cleanupContextualActionsToolbar();
     }
+    activeDocument = hostDoc;
+    activeContext = context;
+    activeDependencies = dependencies;
+    attachGlobalListeners(hostDoc);
+    unsubscribeMutations ??= (dependencies.subscribe ?? subscribeDomMutations)(
+      OBSERVER_ID, scheduleRemountIfHostMissing, hostDoc.documentElement,
+      { attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] },
+    );
+    return undefined;
   }
-
-  const existingHost = hostDoc?.getElementById(HOST_ID);
-  const existingContent = contentDoc?.getElementById(HOST_ID);
-  if (existingHost?.isConnected) {
-    clearMountRetry();
-    return existingHost;
-  }
-  if (existingContent?.isConnected) {
-    clearMountRetry();
-    return existingContent;
-  }
-
-  const resolved = resolveToolbarDocumentAndTarget(context);
   if (!resolved) {
+    if (hostDoc && isNextHeaderContext(context)) {
+      unsubscribeMutations ??= (dependencies.subscribe ?? subscribeDomMutations)(
+        OBSERVER_ID, scheduleRemountIfHostMissing, hostDoc.documentElement,
+      );
+    }
     if (mountRetriesRemaining === 0) mountRetriesRemaining = MAX_MOUNT_RETRIES;
     scheduleMountRetry(context, dependencies);
     return undefined;
   }
 
   const { target, targetDocument: root } = resolved;
-  if (activeDocument && activeDocument !== root) cleanupContextualActionsToolbar();
+  if (activeDocument && (activeDocument !== root || existing)) cleanupContextualActionsToolbar();
   activeContext = context;
   activeDependencies = dependencies;
   activeDocument = root;
+  observeFrame(hostDoc?.querySelector<HTMLIFrameElement>('iframe#classicIframe') ?? null);
 
   const currentUrl = context.url || root.location?.href || hostDoc?.location?.href || '';
   const recordContext = getNetSuiteRecordActionContext(currentUrl, root);
@@ -1709,21 +1835,22 @@ export function mountContextualActionsToolbar(
   unsubscribeMutations ??= (dependencies.subscribe ?? subscribeDomMutations)(
     OBSERVER_ID,
     scheduleRemountIfHostMissing,
-    root.documentElement,
+    (hostDoc ?? root).documentElement,
+    requiresRecordHeader ? { attributeFilter: ['class', 'style', 'hidden', 'aria-hidden'] } : undefined,
   );
   return host;
 }
 
 export function cleanupContextualActionsToolbar(): void {
+  observeFrame(null);
   disposeDensityControl?.();
   disposeDensityControl = undefined;
   const root = activeDocument ?? document;
-  const rootWindow = getDocumentWindow(root);
   clearHoverTimers();
   clearActionCloseTimer(root);
   clearMountRetry();
   if (remountTimer !== undefined) {
-    rootWindow.clearTimeout(remountTimer);
+    getDocumentWindow(activeContext?.uiAdapter?.hostDocument ?? root).clearTimeout(remountTimer);
     remountTimer = undefined;
   }
   unsubscribeMutations?.();

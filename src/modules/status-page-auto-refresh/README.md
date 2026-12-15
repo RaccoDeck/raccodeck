@@ -22,10 +22,9 @@ NetSuite background processing pages (such as SuiteScript Status, CSV Import Sta
 - SuiteScript Status (`/app/common/scripting/scriptstatus.nl`, `/app/common/scripting/mapreducestatus.nl`)
 - CSV Import Status (`/app/setup/upload/csv/csvstatus.nl`)
 - Search Job Status (`/app/common/search/searchjobstatus.nl`)
-- Any NetSuite administration page exposing native refresh inputs (`#refresh`).
-- Script execution-log forms exposing the unique visible native `#refreshscriptnote` inside `form#scriptnote_main_form.uir-machine-form > .uir-list-control-bar`.
+- Script records and deployments with a unique visible native `#refreshscriptnote` inside `form#scriptnote_main_form.uir-machine-form > .uir-list-control-bar`.
 
-On that Script surface, all three refresh-related modules share an extension-owned wrapping row immediately after the native control bar, inside the same form. Status, archive shortcut, and Live Mode have deterministic independent slots. Native button tables, caps, inputs and styles remain untouched; ambiguous, hidden, foreign-form or missing Script anchors produce no widget rather than a generic fallback. Generic administration-page placement and refresh behavior remain available on other pages.
+On Script records, Status, archive shortcut, and Live Mode share an extension-owned wrapping row with independent slots immediately after the native control bar. The Script action requires a visible, unambiguous Refresh control in that form. The module checks the page route before looking for a Refresh button. Suitelets and other unrelated pages are excluded from injection and polling.
 
 The existing autostart preference still defaults to true when absent. Structural placement tests explicitly set it to false and do not invoke native Refresh or archive navigation. Anchor replacement uses the shared observer bus to rediscover the control row. Cleanup removes only this module's slot and stale lifecycle cleanup preserves a newer owner and peers.
 

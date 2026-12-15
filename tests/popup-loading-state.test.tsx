@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { PopupApp } from '../src/ui/components/PopupApp';
 import { FeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-background';
 import { installLocalFeatureStorageMutationExecutor } from '../src/core/storage/feature-storage-client';
+import { isPreferenceSnapshotRead } from './helpers/preference-snapshot-read';
 import { FEATURE_TOGGLE_MIGRATION_VERSION } from '../src/core/storage/feature-storage-keys';
 
 type FixtureTab = { id?: number; title: string; url: string };
@@ -62,8 +63,6 @@ const activeTab: FixtureTab = {
   title: 'Sales Order - NetSuite (Example Company)',
   url: 'https://td3050000.app.netsuite.com/app/accounting/transactions/salesord.nl?id=123',
 };
-const isPreferenceRead = (keys?: string | string[]) => Array.isArray(keys) && keys.length === 2
-  && keys.includes('featureToggles') && keys.includes('featureSettings');
 
 async function render(element: React.ReactElement): Promise<{ container: HTMLDivElement; root: Root }> {
   const container = document.createElement('div');
@@ -121,12 +120,19 @@ describe('popup initial loading state', () => {
   });
 
   it('keeps a stable loading state until storage and active tab context resolve', async () => {
-    const storageReads: Array<(value: Record<string, unknown>) => void> = [];
+    let releaseVerifiedSnapshot: (() => void) | undefined;
+    let releaseRepairContext: (() => void) | undefined;
     let resolveTabs: (value: FixtureTab[]) => void = () => undefined;
 
     browserMock.storage.local.get.mockImplementation(async (keys) => {
-      if (isPreferenceRead(keys)) return new Promise<Record<string, unknown>>((resolve) => storageReads.push(resolve));
-      return readStorage(keys);
+      const stored = readStorage(keys);
+      if (isPreferenceSnapshotRead(keys) && stored.featureToggleMigrationVersion === FEATURE_TOGGLE_MIGRATION_VERSION) {
+        return new Promise<Record<string, unknown>>(resolve => { releaseVerifiedSnapshot = () => resolve(stored); });
+      }
+      if (Array.isArray(keys) && keys.length === 2 && keys.includes('featureToggles') && keys.includes('featureSettings')) {
+        return new Promise<Record<string, unknown>>(resolve => { releaseRepairContext = () => resolve(stored); });
+      }
+      return stored;
     });
     browserMock.tabs.query.mockImplementationOnce(
       () =>
@@ -148,19 +154,20 @@ describe('popup initial loading state', () => {
     const loadingStyle = container.querySelector('[data-nsp-style="popup-loading"]');
     expect(loadingStyle?.textContent).toContain('min-height: 552px');
     expect(loadingStyle?.textContent).toContain('min-height: 204px');
-    expect(storageReads).toHaveLength(2);
+    expect(releaseRepairContext).toBeTypeOf('function');
+    expect(releaseVerifiedSnapshot).toBeTypeOf('function');
     expect(storageState.values.featureToggleMigrationVersion).toBe(FEATURE_TOGGLE_MIGRATION_VERSION);
 
     await act(async () => {
       resolveTabs([activeTab]);
-      storageReads[0](readStorage(['featureToggles', 'featureSettings']));
+      releaseRepairContext!();
       await flush();
     });
     expect(commandButton.disabled).toBe(true);
     expect(container.querySelectorAll('.nsp-module-row-skeleton')).toHaveLength(5);
 
     await act(async () => {
-      storageReads[1](readStorage(['featureToggles', 'featureSettings']));
+      releaseVerifiedSnapshot!();
       await flush();
       await flush();
     });
@@ -186,7 +193,7 @@ describe('popup initial loading state', () => {
   it('keeps actions disabled when the actual native preference read fails', async () => {
     browserMock.tabs.query.mockResolvedValue([activeTab]);
     browserMock.storage.local.get.mockImplementation(async (keys) => {
-      if (isPreferenceRead(keys)) throw new Error('native storage read refused');
+      if (isPreferenceSnapshotRead(keys)) throw new Error('native storage read refused');
       return readStorage(keys);
     });
     const { container } = await render(<PopupApp />);

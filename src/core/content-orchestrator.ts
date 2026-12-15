@@ -200,8 +200,11 @@ function reportSuccessfulInitialization(featureId: string): void {
 }
 
 function revalidateContentRequestTarget(request: ContentRequest, featureId?: string): boolean {
-  return isContentRequestCurrent(request, featureId)
-    && sameContentTarget(request.target, captureContentTarget(request.url, request.frame));
+  if (!isContentRequestCurrent(request, featureId)) return false;
+  if (sameContentTarget(request.target, captureContentTarget(request.url, request.frame))) return true;
+  // Hydration can change the child document before the navigation watcher runs.
+  request.controller.abort();
+  return false;
 }
 
 function updateContentTarget(url: string, frame: FrameContext): boolean {
@@ -415,7 +418,7 @@ async function reconcileContentFeatures(
   if (!revalidateContentRequestTarget(request)) return;
   let preferences: Awaited<ReturnType<typeof getFeaturePreferencesSnapshot>>;
   try {
-    preferences = await waitForContentRequest(request, getFeaturePreferencesSnapshot());
+    preferences = await waitForContentRequest(request, getFeaturePreferencesSnapshot(() => revalidateContentRequestTarget(request)));
   } catch (error) {
     if (revalidateContentRequestTarget(request)) {
       // A failed full snapshot also invalidates owners outside a targeted update.

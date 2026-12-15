@@ -47,7 +47,7 @@ function runCleanupSteps(steps: ReadonlyArray<() => void>): void {
   if (firstUnexpectedError !== undefined) throw firstUnexpectedError;
 }
 
-function subscribeToHistoryChanges(target: Window, listener: () => void): () => void {
+export function subscribeToHistoryChanges(target: Window, listener: () => void): () => void {
   const history = target.history;
   let state = historyPatches.get(target);
   // A WindowProxy survives an iframe navigation; its History need not. Keep

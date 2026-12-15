@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import fieldMaxlengthCounterEntry, {
   attachCounterToField,
   collectMaxlengthFields,
@@ -170,5 +170,50 @@ describe('field-maxlength-counter', () => {
     expect(panelContainer.textContent).toContain('Description');
     expect(panelContainer.textContent).toContain('300');
     expect(panelContainer.textContent).toContain('1,000');
+  });
+
+  it('keeps a Suitelet form intact and shows one out-of-flow counter for the focused field', async () => {
+    document.body.innerHTML = `
+      <form style="display:grid">
+        <label>Plan name <input maxlength="110"></label>
+        <label>Location <select><option>Warehouse</option></select></label>
+      </form>
+    `;
+    const form = document.querySelector('form')!;
+    const input = form.querySelector('input')!;
+    const select = form.querySelector('select')!;
+    const originalMarkup = form.outerHTML;
+    const counterSelector = '[data-nsp-maxlength-counter="1"]';
+    const context = { url: 'https://fixture.netsuite.com/app/site/hosting/scriptlet.nl?script=123&deploy=2' };
+
+    vi.spyOn(input, 'getBoundingClientRect').mockReturnValue(new DOMRect(20, 24, 200, 36));
+    await fieldMaxlengthCounterEntry.onEnable?.(context);
+    try {
+      expect(document.querySelector(counterSelector)).toBeNull();
+      expect(collectMaxlengthFields()).toMatchObject([{ maxLength: 110, currentLength: 0 }]);
+
+      input.focus();
+      const counter = document.querySelector<HTMLElement>(counterSelector)!;
+      const overlay = counter.parentElement!;
+      expect(overlay.getAttribute('data-nsp-overlay-owner')).toBe('field-maxlength-counter');
+      expect(overlay.style.position).toBe('fixed');
+      expect(overlay.style.pointerEvents).toBe('none');
+      expect(counter.textContent).toBe('0 / 110');
+      expect(form.outerHTML).toBe(originalMarkup);
+
+      input.value = 'Count A';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      expect(counter.textContent).toBe('7 / 110');
+
+      select.focus();
+      expect(document.querySelector(counterSelector)).toBeNull();
+      expect(overlay.isConnected).toBe(false);
+      input.focus();
+      expect(document.querySelector(counterSelector)).toBe(counter);
+      input.remove();
+      await vi.waitFor(() => expect(document.querySelector(counterSelector)).toBeNull());
+    } finally {
+      await fieldMaxlengthCounterEntry.onDisable?.(context);
+    }
   });
 });
