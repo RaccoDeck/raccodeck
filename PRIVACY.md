@@ -50,10 +50,33 @@ The extension is scoped to the selected NetSuite host profile. Production
 artifacts accept only `https://*.netsuite.com/*`; internal-staging artifacts
 accept only `https://*.netsuite-staging.com/*`. The profiles are disjoint.
 
-The extension does not send extension state to third-party services. NetSuite
-page interaction happens in the current browser tab or through an optional
-browser capability explicitly enabled by the user. The extension never reads or
-stores NetSuite credentials.
+Enabled tools use your signed-in NetSuite session to request records, run
+queries, download files and, for write tools, submit changes. Some lookups
+run when a page opens. NetSuite receives the requests under your current
+account and role. The browser manages the session. RaccoDeck does not ask
+for your NetSuite password or send your data to its maintainers.
+
+### Firefox data permissions
+
+Firefox desktop 140 or later asks for data permissions at installation.
+RaccoDeck declares the following categories for its NetSuite operations.
+
+- Website content includes page and record identifiers, query text, files
+  and values supplied to NetSuite.
+- Personally identifying information can include names, contact details
+  and identifiers in records or queries.
+- Financial and payment information can include amounts, transactions
+  and payment history in queries and updates.
+
+The data involved depends on the tools you enable and the records you use.
+Disable unneeded tools in Modules. Disable or remove the extension in Firefox
+to stop all extension activity. Removing it does not undo changes in NetSuite
+or remove files you have downloaded.
+
+External links you open can include a reference such as an order ID in the
+destination URL. Check the destination before opening it. Code you choose
+to run in developer tools can also make requests of its own. Only run code
+you understand. Redact exports, issue reports and screenshots before sharing.
 
 ## Audit Logs
 
